@@ -1,36 +1,51 @@
-# [Project name]
+# Plataforma de Cursos
 
-_Replace the heading above with the project's name, and this line with one sentence describing what this app does for users._
+Plataforma de aprendizado online onde instrutores (admins) publicam cursos com módulos e materiais (PDFs, formulários, checklists), e alunos se matriculam e acompanham o progresso.
 
 ## Run & Operate
 
-- `pnpm --filter @workspace/api-server run dev` — run the API server (port 5000)
-- `pnpm run typecheck` — full typecheck across all packages
-- `pnpm run build` — typecheck + build all packages
-- `pnpm --filter @workspace/api-spec run codegen` — regenerate API hooks and Zod schemas from the OpenAPI spec
-- `pnpm --filter @workspace/db run push` — push DB schema changes (dev only)
-- Required env: `DATABASE_URL` — Postgres connection string
+- `pnpm --filter @workspace/api-server run dev` — rodar o servidor API (porta 8080)
+- `pnpm --filter @workspace/cursos run dev` — rodar o frontend (porta 23603)
+- `pnpm run typecheck` — typecheck completo em todos os pacotes
+- `pnpm run build` — typecheck + build de todos os pacotes
+- `pnpm --filter @workspace/api-spec run codegen` — regenerar hooks e schemas Zod do spec OpenAPI
+- `pnpm --filter @workspace/db run push` — aplicar mudanças de schema no banco (só dev)
+- Required env: `DATABASE_URL` — string de conexão Postgres
 
 ## Stack
 
 - pnpm workspaces, Node.js 24, TypeScript 5.9
 - API: Express 5
 - DB: PostgreSQL + Drizzle ORM
-- Validation: Zod (`zod/v4`), `drizzle-zod`
-- API codegen: Orval (from OpenAPI spec)
+- Auth: Replit Auth (OpenID Connect com PKCE) + sessões em PostgreSQL
+- Armazenamento de arquivos: Replit Object Storage (GCS) para PDFs
+- Validação: Zod (zod/v4), drizzle-zod
+- API codegen: Orval (do spec OpenAPI)
+- Frontend: React + Vite + TailwindCSS + React Query
 - Build: esbuild (CJS bundle)
 
 ## Where things live
 
-_Populate as you build — short repo map plus pointers to the source-of-truth file for DB schema, API contracts, theme files, etc._
+- `lib/api-spec/openapi.yaml` — spec OpenAPI (source of truth)
+- `lib/db/src/schema/` — schema do banco (Drizzle)
+  - `auth.ts` — tabelas users e sessions (Replit Auth)
+  - `courses.ts` — tabelas courses, modules, materials, enrollments, progress, form_responses, checklist_responses
+- `artifacts/api-server/src/routes/` — rotas da API
+- `artifacts/cursos/src/` — frontend React
 
 ## Architecture decisions
 
-_Populate as you build — non-obvious choices a reader couldn't infer from the code (3-5 bullets)._
+- O primeiro usuário a fazer login vira admin automaticamente
+- PDFs são armazenados no Object Storage (GCS) com presigned URLs — nunca passam pelo backend
+- Formulários e checklists têm estrutura JSON armazenada na coluna `content` da tabela materials
+- Sessions são armazenadas no PostgreSQL (não em memória)
+- Role (admin/student) fica na sessão e também no DB para consultas admin
 
 ## Product
 
-_Describe the high-level user-facing capabilities of this app once they exist._
+- **Alunos:** se matriculam em cursos, acessam materiais sequencialmente, marcam progresso, respondem formulários e checklists
+- **Admins:** criam cursos com módulos e materiais, publicam cursos, acompanham alunos e progresso
+- **Materiais suportados:** PDF (upload direto para GCS), Formulário (campos configuráveis), Checklist (itens marcáveis)
 
 ## User preferences
 
@@ -38,8 +53,13 @@ _Populate as you build — explicit user instructions worth remembering across s
 
 ## Gotchas
 
-_Populate as you build — sharp edges, "always run X before Y" rules._
+- Sempre rodar codegen após mudar `lib/api-spec/openapi.yaml`
+- O primeiro usuário a logar via Replit Auth vira admin — em produção, faça login antes dos alunos
+- PDFs são servidos via `/api/storage/objects/<objectPath>`
+- Não usar `console.log` no servidor — usar `req.log` nas rotas ou `logger` fora de contexto de request
 
 ## Pointers
 
 - See the `pnpm-workspace` skill for workspace structure, TypeScript setup, and package details
+- See the `replit-auth` skill for auth configuration
+- See the `object-storage` skill for file storage setup

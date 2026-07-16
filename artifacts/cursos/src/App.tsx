@@ -1,0 +1,70 @@
+import { AppLayout } from "@/components/layout/Shell";
+import { Route, Switch, Router as WouterRouter } from "wouter";
+import { ProtectedRoute } from "@/components/layout/ProtectedRoute";
+import { AdminRoute } from "@/components/layout/AdminRoute";
+import Home from "@/pages/Home";
+import Dashboard from "@/pages/Dashboard";
+import Catalog from "@/pages/Catalog";
+import CourseDetail from "@/pages/CourseDetail";
+import Learn from "@/pages/Learn";
+import AdminDashboard from "@/pages/admin/AdminDashboard";
+import AdminCourses from "@/pages/admin/AdminCourses";
+import AdminCourseEditor from "@/pages/admin/AdminCourseEditor";
+import AdminStudents from "@/pages/admin/AdminStudents";
+import NotFound from "@/pages/not-found";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { Toaster } from "@/components/ui/toaster";
+import { TooltipProvider } from "@/components/ui/tooltip";
+
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      retry: 1,
+      refetchOnWindowFocus: false,
+    },
+  },
+});
+
+function Router() {
+  return (
+    <Switch>
+      <Route path="/" component={Home} />
+      
+      {/* App Routes wrapped in Layout */}
+      <Route path="/(.*)">
+        {(params) => (
+          <AppLayout>
+            <Switch>
+              <ProtectedRoute path="/dashboard" component={Dashboard} />
+              <ProtectedRoute path="/courses" component={Catalog} />
+              <ProtectedRoute path="/courses/:courseId" component={CourseDetail} />
+              <ProtectedRoute path="/learn/:enrollmentId" component={Learn} />
+              
+              <AdminRoute path="/admin" component={AdminDashboard} />
+              <AdminRoute path="/admin/courses" component={AdminCourses} />
+              <AdminRoute path="/admin/courses/:courseId" component={AdminCourseEditor} />
+              <AdminRoute path="/admin/students" component={AdminStudents} />
+              
+              <Route component={NotFound} />
+            </Switch>
+          </AppLayout>
+        )}
+      </Route>
+    </Switch>
+  );
+}
+
+function App() {
+  return (
+    <QueryClientProvider client={queryClient}>
+      <TooltipProvider>
+        <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, '')}>
+          <Router />
+        </WouterRouter>
+        <Toaster />
+      </TooltipProvider>
+    </QueryClientProvider>
+  );
+}
+
+export default App;

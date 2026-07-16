@@ -1,0 +1,27 @@
+kind = "web"
+previewPath = "/"
+title = "Plataforma de Cursos"
+version = "1.0.0"
+id = "artifacts/cursos"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 23603
+
+[services.development]
+run = "pnpm --filter @workspace/cursos run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/cursos", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/cursos/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "23603"
+BASE_PATH = "/"

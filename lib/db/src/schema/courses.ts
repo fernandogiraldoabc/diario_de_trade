@@ -1,0 +1,104 @@
+import { pgTable, serial, text, boolean, integer, timestamp, jsonb, pgEnum } from "drizzle-orm/pg-core";
+import { createInsertSchema } from "drizzle-zod";
+import { z } from "zod/v4";
+import { usersTable } from "./auth";
+
+export const materialTypeEnum = pgEnum("material_type", ["pdf", "form", "checklist"]);
+
+export const coursesTable = pgTable("courses", {
+  id: serial("id").primaryKey(),
+  title: text("title").notNull(),
+  description: text("description").notNull().default(""),
+  thumbnailUrl: text("thumbnail_url"),
+  published: boolean("published").notNull().default(false),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true })
+    .notNull()
+    .defaultNow()
+    .$onUpdate(() => new Date()),
+});
+
+export const modulesTable = pgTable("modules", {
+  id: serial("id").primaryKey(),
+  courseId: integer("course_id")
+    .notNull()
+    .references(() => coursesTable.id, { onDelete: "cascade" }),
+  title: text("title").notNull(),
+  description: text("description"),
+  order: integer("order").notNull().default(0),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const materialsTable = pgTable("materials", {
+  id: serial("id").primaryKey(),
+  moduleId: integer("module_id")
+    .notNull()
+    .references(() => modulesTable.id, { onDelete: "cascade" }),
+  title: text("title").notNull(),
+  type: materialTypeEnum("type").notNull(),
+  fileUrl: text("file_url"),
+  content: jsonb("content"),
+  order: integer("order").notNull().default(0),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const enrollmentsTable = pgTable("enrollments", {
+  id: serial("id").primaryKey(),
+  studentId: text("student_id")
+    .notNull()
+    .references(() => usersTable.id, { onDelete: "cascade" }),
+  courseId: integer("course_id")
+    .notNull()
+    .references(() => coursesTable.id, { onDelete: "cascade" }),
+  enrolledAt: timestamp("enrolled_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const progressTable = pgTable("progress", {
+  id: serial("id").primaryKey(),
+  enrollmentId: integer("enrollment_id")
+    .notNull()
+    .references(() => enrollmentsTable.id, { onDelete: "cascade" }),
+  materialId: integer("material_id")
+    .notNull()
+    .references(() => materialsTable.id, { onDelete: "cascade" }),
+  completedAt: timestamp("completed_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const formResponsesTable = pgTable("form_responses", {
+  id: serial("id").primaryKey(),
+  enrollmentId: integer("enrollment_id")
+    .notNull()
+    .references(() => enrollmentsTable.id, { onDelete: "cascade" }),
+  materialId: integer("material_id")
+    .notNull()
+    .references(() => materialsTable.id, { onDelete: "cascade" }),
+  response: jsonb("response").notNull().default({}),
+  submittedAt: timestamp("submitted_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const checklistResponsesTable = pgTable("checklist_responses", {
+  id: serial("id").primaryKey(),
+  enrollmentId: integer("enrollment_id")
+    .notNull()
+    .references(() => enrollmentsTable.id, { onDelete: "cascade" }),
+  materialId: integer("material_id")
+    .notNull()
+    .references(() => materialsTable.id, { onDelete: "cascade" }),
+  checkedItems: text("checked_items").array().notNull().default([]),
+  updatedAt: timestamp("updated_at", { withTimezone: true })
+    .notNull()
+    .defaultNow()
+    .$onUpdate(() => new Date()),
+});
+
+export const insertCourseSchema = createInsertSchema(coursesTable).omit({ id: true, createdAt: true, updatedAt: true });
+export type InsertCourse = z.infer<typeof insertCourseSchema>;
+export type Course = typeof coursesTable.$inferSelect;
+
+export const insertModuleSchema = createInsertSchema(modulesTable).omit({ id: true, createdAt: true });
+export type InsertModule = z.infer<typeof insertModuleSchema>;
+export type Module = typeof modulesTable.$inferSelect;
+
+export const insertMaterialSchema = createInsertSchema(materialsTable).omit({ id: true, createdAt: true });
+export type InsertMaterial = z.infer<typeof insertMaterialSchema>;
+export type Material = typeof materialsTable.$inferSelect;

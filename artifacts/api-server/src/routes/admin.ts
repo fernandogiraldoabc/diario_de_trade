@@ -1,0 +1,90 @@
+import { Router, type IRouter } from "express";
+import { eq, sql } from "drizzle-orm";
+import { db, coursesTable, enrollmentsTable, materialsTable, modulesTable, usersTable } from "@workspace/db";
+
+const router: IRouter = Router();
+
+function requireAdmin(req: any, res: any): boolean {
+  if (!req.isAuthenticated() || req.user.role !== "admin") {
+    res.status(403).json({ error: "Forbidden" });
+    return false;
+  }
+  return true;
+}
+
+// GET /admin/stats
+router.get("/admin/stats", async (req, res): Promise<void> => {
+  if (!requireAdmin(req, res)) return;
+
+  const [totalCourses] = await db.select({ count: sql<number>`count(*)::int` }).from(coursesTable);
+  const [publishedCourses] = await db
+    .select({ count: sql<number>`count(*)::int` })
+    .from(coursesTable)
+    .where(eq(coursesTable.published, true));
+  const [totalStudents] = await db
+    .select({ count: sql<number>`count(*)::int` })
+    .from(usersTable)
+    .where(eq(usersTable.role, "student"));
+  const [totalEnrollments] = await db.select({ count: sql<number>`count(*)::int` }).from(enrollmentsTable);
+  const [totalMaterials] = await db.select({ count: sql<number>`count(*)::int` }).from(materialsTable);
+
+  res.json({
+    totalCourses: totalCourses?.count ?? 0,
+    publishedCourses: publishedCourses?.count ?? 0,
+    totalStudents: totalStudents?.count ?? 0,
+    totalEnrollments: totalEnrollments?.count ?? 0,
+    totalMaterials: totalMaterials?.count ?? 0,
+  });
+});
+
+// GET /admin/enrollments
+router.get("/admin/enrollments", async (req, res): Promise<void> => {
+  if (!requireAdmin(req, res)) return;
+
+  const rows = await db
+    .select({
+      id: enrollmentsTable.id,
+      courseId: enrollmentsTable.courseId,
+      courseTitle: coursesTable.title,
+      studentId: enrollmentsTable.studentId,
+      studentName: sql<string>`concat(${usersTable.firstName}, ' ', ${usersTable.lastName})`,
+      studentEmail: usersTable.email,
+      enrolledAt: enrollmentsTable.enrolledAt,
+    })
+    .from(enrollmentsTable)
+    .leftJoin(coursesTable, eq(enrollmentsTable.courseId, coursesTable.id))
+    .leftJoin(usersTable, eq(enrollmentsTable.studentId, usersTable.id))
+    .orderBy(enrollmentsTable.enrolledAt);
+
+  // For each enrollment, calculate progress
+  const result = await Promise.all(
+    rows.map(async (row) => {
+      const modules = await db
+        .select({ id: modulesTable.id })
+        .from(modulesTable)
+        .where(eq(modulesTable.courseId, row.courseId));
+
+      let totalMaterials = 0;
+      if (modules.length > 0) {
+        const moduleIds = modules.map((m) => m.id);
+        const mats = await db
+          .select({ count: sql<number>`count(*)::int` })
+          .from(materialsTable)
+          .where(sql`${materialsTable.moduleId} = ANY(${sql.raw(`ARRAY[${moduleIds.join(",")}]::int[]`)})`);
+        totalMaterials = mats[0]?.count ?? 0;
+      }
+      const [completed] = await db
+        .select({ count: sql<number>`count(*)::int` })
+        .from(sql`progress`)
+        .where(sql`enrollment_id = ${row.id}`);
+      const completedCount = completed?.count ?? 0;
+      const progressPercent = totalMaterials > 0 ? Math.round((completedCount / totalMaterials) * 100) : 0;
+
+      return { ...row, progressPercent };
+    }),
+  );
+
+  res.json(result);
+});
+
+export default router;

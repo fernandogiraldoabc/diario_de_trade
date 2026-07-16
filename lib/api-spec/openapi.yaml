@@ -3,20 +3,36 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Plataforma de Cursos API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: Auth
+    description: Browser authentication endpoints
+  - name: courses
+    description: Course management
+  - name: modules
+    description: Module management
+  - name: materials
+    description: Material management
+  - name: enrollments
+    description: Enrollment management
+  - name: progress
+    description: Progress tracking
+  - name: admin
+    description: Admin operations
+  - name: storage
+    description: File storage
+
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,7 +40,667 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  # Auth (Replit Auth)
+  /auth/user:
+    get:
+      tags: [Auth]
+      operationId: getCurrentAuthUser
+      summary: Get the currently authenticated user
+      parameters:
+        - $ref: "#/components/parameters/AuthorizationSessionHeader"
+        - $ref: "#/components/parameters/SessionCookie"
+      responses:
+        "200":
+          description: Auth status resolved successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthUserEnvelope"
+
+  /login:
+    get:
+      tags: [Auth]
+      operationId: beginBrowserLogin
+      summary: Start the browser OIDC login flow
+      parameters:
+        - name: returnTo
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        "302":
+          description: Redirect to the OIDC authorization endpoint
+
+  /callback:
+    get:
+      tags: [Auth]
+      operationId: handleBrowserLoginCallback
+      summary: Complete the browser OIDC login flow
+      parameters:
+        - name: code
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: state
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: iss
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        "302":
+          description: Redirect on success or failure
+
+  /logout:
+    get:
+      tags: [Auth]
+      operationId: logoutBrowserSession
+      summary: Clear session and OIDC logout
+      parameters:
+        - $ref: "#/components/parameters/AuthorizationSessionHeader"
+        - $ref: "#/components/parameters/SessionCookie"
+        - name: returnTo
+          in: query
+          required: false
+          schema:
+            type: string
+            default: /
+      responses:
+        "302":
+          description: Redirect to OIDC provider logout URL
+
+  # Courses
+  /courses:
+    get:
+      operationId: listCourses
+      tags: [courses]
+      summary: List courses
+      responses:
+        "200":
+          description: List of courses
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Course"
+    post:
+      operationId: createCourse
+      tags: [courses]
+      summary: Create a new course (admin only)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CourseInput"
+      responses:
+        "201":
+          description: Created course
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Course"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /courses/{courseId}:
+    get:
+      operationId: getCourse
+      tags: [courses]
+      summary: Get a course with its modules and materials
+      parameters:
+        - name: courseId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Course detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CourseDetail"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    patch:
+      operationId: updateCourse
+      tags: [courses]
+      summary: Update a course (admin only)
+      parameters:
+        - name: courseId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CourseUpdate"
+      responses:
+        "200":
+          description: Updated course
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Course"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    delete:
+      operationId: deleteCourse
+      tags: [courses]
+      summary: Delete a course (admin only)
+      parameters:
+        - name: courseId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  # Modules
+  /courses/{courseId}/modules:
+    get:
+      operationId: listModules
+      tags: [modules]
+      summary: List modules for a course
+      parameters:
+        - name: courseId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of modules
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Module"
+    post:
+      operationId: createModule
+      tags: [modules]
+      summary: Create a module in a course (admin only)
+      parameters:
+        - name: courseId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ModuleInput"
+      responses:
+        "201":
+          description: Created module
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Module"
+
+  /modules/{moduleId}:
+    patch:
+      operationId: updateModule
+      tags: [modules]
+      summary: Update a module (admin only)
+      parameters:
+        - name: moduleId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ModuleUpdate"
+      responses:
+        "200":
+          description: Updated module
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Module"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    delete:
+      operationId: deleteModule
+      tags: [modules]
+      summary: Delete a module (admin only)
+      parameters:
+        - name: moduleId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  # Materials
+  /modules/{moduleId}/materials:
+    get:
+      operationId: listMaterials
+      tags: [materials]
+      summary: List materials in a module
+      parameters:
+        - name: moduleId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of materials
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Material"
+    post:
+      operationId: createMaterial
+      tags: [materials]
+      summary: Create a material in a module (admin only)
+      parameters:
+        - name: moduleId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MaterialInput"
+      responses:
+        "201":
+          description: Created material
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Material"
+
+  /materials/{materialId}:
+    get:
+      operationId: getMaterial
+      tags: [materials]
+      summary: Get a material by ID
+      parameters:
+        - name: materialId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Material detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Material"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    patch:
+      operationId: updateMaterial
+      tags: [materials]
+      summary: Update a material (admin only)
+      parameters:
+        - name: materialId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MaterialUpdate"
+      responses:
+        "200":
+          description: Updated material
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Material"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    delete:
+      operationId: deleteMaterial
+      tags: [materials]
+      summary: Delete a material (admin only)
+      parameters:
+        - name: materialId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  # Enrollments
+  /enrollments:
+    get:
+      operationId: listEnrollments
+      tags: [enrollments]
+      summary: List my enrollments with progress
+      responses:
+        "200":
+          description: My enrollments
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/EnrollmentWithProgress"
+    post:
+      operationId: enrollInCourse
+      tags: [enrollments]
+      summary: Enroll in a course
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EnrollmentInput"
+      responses:
+        "201":
+          description: Enrollment created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EnrollmentWithProgress"
+        "409":
+          description: Already enrolled
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /enrollments/{enrollmentId}:
+    delete:
+      operationId: unenroll
+      tags: [enrollments]
+      summary: Unenroll from a course
+      parameters:
+        - name: enrollmentId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Unenrolled
+
+  /enrollments/{enrollmentId}/progress:
+    get:
+      operationId: getEnrollmentProgress
+      tags: [enrollments]
+      summary: Get detailed progress for an enrollment
+      parameters:
+        - name: enrollmentId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Enrollment progress detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EnrollmentProgressDetail"
+
+  # Progress
+  /progress:
+    post:
+      operationId: markMaterialComplete
+      tags: [progress]
+      summary: Mark a material as complete
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProgressInput"
+      responses:
+        "201":
+          description: Progress recorded
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MaterialProgress"
+
+  /progress/{materialId}:
+    delete:
+      operationId: unmarkMaterialComplete
+      tags: [progress]
+      summary: Unmark a material as complete
+      parameters:
+        - name: materialId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Progress removed
+
+  # Form responses
+  /materials/{materialId}/form-response:
+    get:
+      operationId: getFormResponse
+      tags: [materials]
+      summary: Get my form response for a material
+      parameters:
+        - name: materialId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Form response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FormResponse"
+        "404":
+          description: Not submitted yet
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    post:
+      operationId: submitFormResponse
+      tags: [materials]
+      summary: Submit or update a form response
+      parameters:
+        - name: materialId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/FormResponseInput"
+      responses:
+        "200":
+          description: Form response saved
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FormResponse"
+
+  # Checklist responses
+  /materials/{materialId}/checklist-response:
+    get:
+      operationId: getChecklistResponse
+      tags: [materials]
+      summary: Get my checklist response for a material
+      parameters:
+        - name: materialId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Checklist response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChecklistResponse"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    post:
+      operationId: updateChecklistResponse
+      tags: [materials]
+      summary: Update checklist checked items
+      parameters:
+        - name: materialId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ChecklistResponseInput"
+      responses:
+        "200":
+          description: Checklist response saved
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChecklistResponse"
+
+  # Admin
+  /admin/stats:
+    get:
+      operationId: getAdminStats
+      tags: [admin]
+      summary: Get platform statistics (admin only)
+      responses:
+        "200":
+          description: Admin stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminStats"
+
+  /admin/enrollments:
+    get:
+      operationId: listAllEnrollments
+      tags: [admin]
+      summary: List all enrollments across all courses (admin only)
+      responses:
+        "200":
+          description: All enrollments
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AdminEnrollment"
+
+  # Storage
+  /storage/uploads/request-url:
+    post:
+      operationId: requestUploadUrl
+      tags: [storage]
+      summary: Request a presigned URL for PDF upload
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RequestUploadUrl"
+      responses:
+        "200":
+          description: Presigned upload URL
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UploadUrlResponse"
+
 components:
+  parameters:
+    AuthorizationSessionHeader:
+      name: Authorization
+      in: header
+      required: false
+      description: Opaque session token — Bearer <sid>
+      schema:
+        type: string
+    SessionCookie:
+      name: sid
+      in: cookie
+      required: false
+      description: Browser session cookie
+      schema:
+        type: string
+
   schemas:
     HealthStatus:
       type: object
@@ -34,3 +710,423 @@ components:
       required:
         - status
 
+    ErrorResponse:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: string
+
+    # Auth schemas
+    AuthUser:
+      type: object
+      required: [id, email, firstName, lastName, profileImageUrl, role]
+      properties:
+        id:
+          type: string
+        email:
+          type: ["string", "null"]
+        firstName:
+          type: ["string", "null"]
+        lastName:
+          type: ["string", "null"]
+        profileImageUrl:
+          type: ["string", "null"]
+        role:
+          type: string
+          enum: [admin, student]
+    AuthUserEnvelope:
+      type: object
+      required: [user]
+      properties:
+        user:
+          oneOf:
+            - $ref: "#/components/schemas/AuthUser"
+            - type: "null"
+
+    # Course schemas
+    Course:
+      type: object
+      required: [id, title, description, published, createdAt, updatedAt]
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        description:
+          type: string
+        thumbnailUrl:
+          type: ["string", "null"]
+        published:
+          type: boolean
+        enrollmentCount:
+          type: integer
+        moduleCount:
+          type: integer
+        materialCount:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    CourseDetail:
+      type: object
+      required: [id, title, description, published, modules, createdAt, updatedAt]
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        description:
+          type: string
+        thumbnailUrl:
+          type: ["string", "null"]
+        published:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+        modules:
+          type: array
+          items:
+            $ref: "#/components/schemas/ModuleWithMaterials"
+
+    CourseInput:
+      type: object
+      required: [title, description]
+      properties:
+        title:
+          type: string
+          minLength: 1
+        description:
+          type: string
+        thumbnailUrl:
+          type: ["string", "null"]
+        published:
+          type: boolean
+
+    CourseUpdate:
+      type: object
+      properties:
+        title:
+          type: string
+          minLength: 1
+        description:
+          type: string
+        thumbnailUrl:
+          type: ["string", "null"]
+        published:
+          type: boolean
+
+    # Module schemas
+    Module:
+      type: object
+      required: [id, courseId, title, order, createdAt]
+      properties:
+        id:
+          type: integer
+        courseId:
+          type: integer
+        title:
+          type: string
+        description:
+          type: ["string", "null"]
+        order:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+
+    ModuleWithMaterials:
+      type: object
+      required: [id, courseId, title, order, createdAt, materials]
+      properties:
+        id:
+          type: integer
+        courseId:
+          type: integer
+        title:
+          type: string
+        description:
+          type: ["string", "null"]
+        order:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+        materials:
+          type: array
+          items:
+            $ref: "#/components/schemas/Material"
+
+    ModuleInput:
+      type: object
+      required: [title]
+      properties:
+        title:
+          type: string
+          minLength: 1
+        description:
+          type: ["string", "null"]
+        order:
+          type: integer
+
+    ModuleUpdate:
+      type: object
+      properties:
+        title:
+          type: string
+          minLength: 1
+        description:
+          type: ["string", "null"]
+        order:
+          type: integer
+
+    # Material schemas
+    Material:
+      type: object
+      required: [id, moduleId, title, type, order, createdAt]
+      properties:
+        id:
+          type: integer
+        moduleId:
+          type: integer
+        title:
+          type: string
+        type:
+          type: string
+          enum: [pdf, form, checklist]
+        fileUrl:
+          type: ["string", "null"]
+        content:
+          description: JSON content - form fields or checklist items
+        order:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+
+    MaterialInput:
+      type: object
+      required: [title, type]
+      properties:
+        title:
+          type: string
+          minLength: 1
+        type:
+          type: string
+          enum: [pdf, form, checklist]
+        fileUrl:
+          type: ["string", "null"]
+        content:
+          description: JSON content for form or checklist
+        order:
+          type: integer
+
+    MaterialUpdate:
+      type: object
+      properties:
+        title:
+          type: string
+          minLength: 1
+        fileUrl:
+          type: ["string", "null"]
+        content:
+          description: JSON content
+        order:
+          type: integer
+        published:
+          type: boolean
+
+    # Enrollment schemas
+    EnrollmentWithProgress:
+      type: object
+      required: [id, courseId, enrolledAt, progressPercent, completedMaterials, totalMaterials]
+      properties:
+        id:
+          type: integer
+        courseId:
+          type: integer
+        course:
+          $ref: "#/components/schemas/Course"
+        enrolledAt:
+          type: string
+          format: date-time
+        progressPercent:
+          type: integer
+        completedMaterials:
+          type: integer
+        totalMaterials:
+          type: integer
+
+    EnrollmentInput:
+      type: object
+      required: [courseId]
+      properties:
+        courseId:
+          type: integer
+
+    EnrollmentProgressDetail:
+      type: object
+      required: [enrollmentId, courseId, progressPercent, completedMaterialIds, modules]
+      properties:
+        enrollmentId:
+          type: integer
+        courseId:
+          type: integer
+        progressPercent:
+          type: integer
+        completedMaterialIds:
+          type: array
+          items:
+            type: integer
+        modules:
+          type: array
+          items:
+            $ref: "#/components/schemas/ModuleWithMaterials"
+
+    # Progress schemas
+    MaterialProgress:
+      type: object
+      required: [id, enrollmentId, materialId, completedAt]
+      properties:
+        id:
+          type: integer
+        enrollmentId:
+          type: integer
+        materialId:
+          type: integer
+        completedAt:
+          type: string
+          format: date-time
+
+    ProgressInput:
+      type: object
+      required: [enrollmentId, materialId]
+      properties:
+        enrollmentId:
+          type: integer
+        materialId:
+          type: integer
+
+    # Form response schemas
+    FormResponse:
+      type: object
+      required: [id, enrollmentId, materialId, submittedAt]
+      properties:
+        id:
+          type: integer
+        enrollmentId:
+          type: integer
+        materialId:
+          type: integer
+        response:
+          description: JSON key-value map of field responses
+        submittedAt:
+          type: string
+          format: date-time
+
+    FormResponseInput:
+      type: object
+      required: [enrollmentId, response]
+      properties:
+        enrollmentId:
+          type: integer
+        response:
+          description: JSON key-value map of responses
+
+    # Checklist response schemas
+    ChecklistResponse:
+      type: object
+      required: [id, enrollmentId, materialId, checkedItems, updatedAt]
+      properties:
+        id:
+          type: integer
+        enrollmentId:
+          type: integer
+        materialId:
+          type: integer
+        checkedItems:
+          type: array
+          items:
+            type: string
+          description: Array of checked item IDs
+        updatedAt:
+          type: string
+          format: date-time
+
+    ChecklistResponseInput:
+      type: object
+      required: [enrollmentId, checkedItems]
+      properties:
+        enrollmentId:
+          type: integer
+        checkedItems:
+          type: array
+          items:
+            type: string
+
+    # Admin schemas
+    AdminStats:
+      type: object
+      required: [totalCourses, publishedCourses, totalStudents, totalEnrollments, totalMaterials]
+      properties:
+        totalCourses:
+          type: integer
+        publishedCourses:
+          type: integer
+        totalStudents:
+          type: integer
+        totalEnrollments:
+          type: integer
+        totalMaterials:
+          type: integer
+
+    AdminEnrollment:
+      type: object
+      required: [id, courseId, studentId, enrolledAt, progressPercent]
+      properties:
+        id:
+          type: integer
+        courseId:
+          type: integer
+        courseTitle:
+          type: string
+        studentId:
+          type: string
+        studentName:
+          type: ["string", "null"]
+        studentEmail:
+          type: ["string", "null"]
+        enrolledAt:
+          type: string
+          format: date-time
+        progressPercent:
+          type: integer
+
+    # Storage schemas
+    RequestUploadUrl:
+      type: object
+      required: [name, size, contentType]
+      properties:
+        name:
+          type: string
+        size:
+          type: integer
+        contentType:
+          type: string
+
+    UploadUrlResponse:
+      type: object
+      required: [uploadURL, objectPath]
+      properties:
+        uploadURL:
+          type: string
+        objectPath:
+          type: string
