@@ -42,7 +42,7 @@ function PdfViewer({ material }: { material: Material }) {
   
   return (
     <iframe 
-      src={`/api/storage/objects${material.fileUrl}`} 
+      src={`/api/storage${material.fileUrl}`} 
       className="w-full h-full min-h-[600px] border-0" 
       title={material.title} 
     />
