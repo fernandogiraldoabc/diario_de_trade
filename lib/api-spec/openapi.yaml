@@ -664,6 +664,27 @@ paths:
                 items:
                   $ref: "#/components/schemas/AdminEnrollment"
 
+  /admin/enrollments/{enrollmentId}/progress:
+    get:
+      operationId: getAdminEnrollmentProgress
+      tags: [admin]
+      summary: Get detailed progress for a specific enrollment (admin only)
+      parameters:
+        - name: enrollmentId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Detailed enrollment progress
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminEnrollmentProgress"
+        "404":
+          description: Enrollment not found
+
   # Storage
   /storage/uploads/request-url:
     post:
@@ -1118,6 +1139,34 @@ components:
           format: date-time
         progressPercent:
           type: integer
+
+    AdminEnrollmentProgress:
+      type: object
+      required: [enrollmentId, courseId, courseTitle, studentName, studentEmail, progressPercent, completedMaterialIds, modules]
+      properties:
+        enrollmentId:
+          type: integer
+        courseId:
+          type: integer
+        courseTitle:
+          type: string
+        studentName:
+          type: ["string", "null"]
+        studentEmail:
+          type: ["string", "null"]
+        enrolledAt:
+          type: string
+          format: date-time
+        progressPercent:
+          type: integer
+        completedMaterialIds:
+          type: array
+          items:
+            type: integer
+        modules:
+          type: array
+          items:
+            $ref: "#/components/schemas/ModuleWithMaterials"
 
     # Storage schemas
     RequestUploadUrl:

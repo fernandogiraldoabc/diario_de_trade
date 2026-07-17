@@ -261,6 +261,20 @@ export interface AdminEnrollment {
   progressPercent: number;
 }
 
+export interface AdminEnrollmentProgress {
+  enrollmentId: number;
+  courseId: number;
+  courseTitle: string;
+  /** @nullable */
+  studentName: string | null;
+  /** @nullable */
+  studentEmail: string | null;
+  enrolledAt?: string;
+  progressPercent: number;
+  completedMaterialIds: number[];
+  modules: ModuleWithMaterials[];
+}
+
 export interface RequestUploadUrl {
   name: string;
   size: number;

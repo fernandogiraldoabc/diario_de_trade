@@ -11,6 +11,7 @@ import AdminDashboard from "@/pages/admin/AdminDashboard";
 import AdminCourses from "@/pages/admin/AdminCourses";
 import AdminCourseEditor from "@/pages/admin/AdminCourseEditor";
 import AdminStudents from "@/pages/admin/AdminStudents";
+import AdminStudentProgress from "@/pages/admin/AdminStudentProgress";
 import NotFound from "@/pages/not-found";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
@@ -44,6 +45,7 @@ function Router() {
               <AdminRoute path="/admin/courses" component={AdminCourses} />
               <AdminRoute path="/admin/courses/:courseId" component={AdminCourseEditor} />
               <AdminRoute path="/admin/students" component={AdminStudents} />
+              <AdminRoute path="/admin/students/:enrollmentId" component={AdminStudentProgress} />
               
               <Route component={NotFound} />
             </Switch>

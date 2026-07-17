@@ -619,6 +619,45 @@ export const ListAllEnrollmentsResponse = zod.array(ListAllEnrollmentsResponseIt
 
 
 /**
+ * @summary Get detailed progress for a specific enrollment (admin only)
+ */
+export const GetAdminEnrollmentProgressParams = zod.object({
+  "enrollmentId": zod.coerce.number()
+})
+
+export const GetAdminEnrollmentProgressResponse = zod.object({
+  "enrollmentId": zod.number(),
+  "courseId": zod.number(),
+  "courseTitle": zod.string(),
+  "studentName": zod.string().nullable(),
+  "studentEmail": zod.string().nullable(),
+  "enrolledAt": zod.coerce.date().optional(),
+  "progressPercent": zod.number(),
+  "completedMaterialIds": zod.array(zod.number()),
+  "modules": zod.array(zod.object({
+  "id": zod.number(),
+  "courseId": zod.number(),
+  "title": zod.string(),
+  "description": zod.string().nullish(),
+  "order": zod.number(),
+  "isUnlocked": zod.boolean(),
+  "isAccessible": zod.boolean().optional().describe('Computed for student context: isUnlocked AND previous module fully completed'),
+  "createdAt": zod.coerce.date(),
+  "materials": zod.array(zod.object({
+  "id": zod.number(),
+  "moduleId": zod.number(),
+  "title": zod.string(),
+  "type": zod.enum(['pdf', 'form', 'checklist']),
+  "fileUrl": zod.string().nullish(),
+  "content": zod.unknown().optional().describe('JSON content - form fields or checklist items'),
+  "order": zod.number(),
+  "createdAt": zod.coerce.date()
+}))
+}))
+})
+
+
+/**
  * @summary Request a presigned URL for PDF upload
  */
 export const RequestUploadUrlBody = zod.object({

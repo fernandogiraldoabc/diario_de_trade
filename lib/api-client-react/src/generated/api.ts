@@ -21,6 +21,7 @@ import type {
 
 import type {
   AdminEnrollment,
+  AdminEnrollmentProgress,
   AdminStats,
   AuthUserEnvelope,
   BeginBrowserLoginParams,
@@ -2391,6 +2392,83 @@ export function useListAllEnrollments<TData = Awaited<ReturnType<typeof listAllE
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
 
   const queryOptions = getListAllEnrollmentsQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetAdminEnrollmentProgressUrl = (enrollmentId: number,) => {
+
+
+
+
+  return `/api/admin/enrollments/${enrollmentId}/progress`
+}
+
+/**
+ * @summary Get detailed progress for a specific enrollment (admin only)
+ */
+export const getAdminEnrollmentProgress = async (enrollmentId: number, options?: RequestInit): Promise<AdminEnrollmentProgress> => {
+
+  return customFetch<AdminEnrollmentProgress>(getGetAdminEnrollmentProgressUrl(enrollmentId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetAdminEnrollmentProgressQueryKey = (enrollmentId: number,) => {
+    return [
+    `/api/admin/enrollments/${enrollmentId}/progress`
+    ] as const;
+    }
+
+
+export const getGetAdminEnrollmentProgressQueryOptions = <TData = Awaited<ReturnType<typeof getAdminEnrollmentProgress>>, TError = ErrorType<void>>(enrollmentId: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAdminEnrollmentProgress>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetAdminEnrollmentProgressQueryKey(enrollmentId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getAdminEnrollmentProgress>>> = ({ signal }) => getAdminEnrollmentProgress(enrollmentId, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: enrollmentId !== null && enrollmentId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAdminEnrollmentProgress>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetAdminEnrollmentProgressQueryResult = NonNullable<Awaited<ReturnType<typeof getAdminEnrollmentProgress>>>
+export type GetAdminEnrollmentProgressQueryError = ErrorType<void>
+
+
+/**
+ * @summary Get detailed progress for a specific enrollment (admin only)
+ */
+
+export function useGetAdminEnrollmentProgress<TData = Awaited<ReturnType<typeof getAdminEnrollmentProgress>>, TError = ErrorType<void>>(
+ enrollmentId: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAdminEnrollmentProgress>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetAdminEnrollmentProgressQueryOptions(enrollmentId,options)
 
   const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
 

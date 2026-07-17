@@ -7,6 +7,7 @@
  */
 
 export * from './adminEnrollment';
+export * from './adminEnrollmentProgress';
 export * from './adminStats';
 export * from './authorizationSessionHeaderParameter';
 export * from './authUser';

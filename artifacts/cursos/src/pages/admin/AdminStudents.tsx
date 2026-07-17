@@ -3,13 +3,16 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Progress } from "@/components/ui/progress";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
 import { format } from "date-fns";
-import { Search, Users } from "lucide-react";
+import { Search, Users, BarChart2 } from "lucide-react";
 import { useState } from "react";
+import { useLocation } from "wouter";
 
 export default function AdminStudents() {
   const { data: enrollments, isLoading } = useListAllEnrollments();
   const [search, setSearch] = useState("");
+  const [, setLocation] = useLocation();
 
   const filtered = enrollments?.filter(e => {
     const term = search.toLowerCase();
@@ -51,30 +54,31 @@ export default function AdminStudents() {
         <Table>
           <TableHeader className="bg-secondary/30">
             <TableRow>
-              <TableHead>Student</TableHead>
-              <TableHead>Course</TableHead>
-              <TableHead>Enrolled</TableHead>
-              <TableHead className="w-[200px]">Progress</TableHead>
+              <TableHead>Aluno</TableHead>
+              <TableHead>Curso</TableHead>
+              <TableHead>Matrícula</TableHead>
+              <TableHead className="w-[200px]">Progresso</TableHead>
+              <TableHead className="w-[60px]"></TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {filtered?.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={4} className="h-40 text-center">
+                <TableCell colSpan={5} className="h-40 text-center">
                   <Users className="h-8 w-8 text-muted-foreground mx-auto mb-2 opacity-50" />
-                  <p className="text-muted-foreground">No students found matching your search.</p>
+                  <p className="text-muted-foreground">Nenhum aluno encontrado.</p>
                 </TableCell>
               </TableRow>
             ) : (
               filtered?.map(env => (
-                <TableRow key={env.id}>
+                <TableRow key={env.id} className="hover:bg-secondary/30 cursor-pointer" onClick={() => setLocation(`/admin/students/${env.id}`)}>
                   <TableCell>
-                    <div className="font-medium text-foreground">{env.studentName || "Unnamed Student"}</div>
+                    <div className="font-medium text-foreground">{env.studentName || "Aluno sem nome"}</div>
                     <div className="text-xs text-muted-foreground">{env.studentEmail}</div>
                   </TableCell>
                   <TableCell className="font-medium text-primary">{env.courseTitle}</TableCell>
                   <TableCell className="text-muted-foreground text-sm">
-                    {format(new Date(env.enrolledAt), "MMM d, yyyy")}
+                    {format(new Date(env.enrolledAt), "dd/MM/yyyy")}
                   </TableCell>
                   <TableCell>
                     <div className="flex items-center gap-3">
@@ -83,6 +87,16 @@ export default function AdminStudents() {
                         {Math.round(env.progressPercent)}%
                       </span>
                     </div>
+                  </TableCell>
+                  <TableCell>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="h-8 w-8 text-muted-foreground hover:text-primary"
+                      onClick={(e) => { e.stopPropagation(); setLocation(`/admin/students/${env.id}`); }}
+                    >
+                      <BarChart2 className="h-4 w-4" />
+                    </Button>
                   </TableCell>
                 </TableRow>
               ))
