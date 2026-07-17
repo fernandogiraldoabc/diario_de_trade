@@ -81,6 +81,9 @@ export interface ModuleWithMaterials {
   /** @nullable */
   description?: string | null;
   order: number;
+  isUnlocked: boolean;
+  /** Computed for student context: isUnlocked AND previous module fully completed */
+  isAccessible?: boolean;
   createdAt: string;
   materials: Material[];
 }
@@ -122,6 +125,7 @@ export interface Module {
   /** @nullable */
   description?: string | null;
   order: number;
+  isUnlocked: boolean;
   createdAt: string;
 }
 
@@ -139,6 +143,7 @@ export interface ModuleUpdate {
   /** @nullable */
   description?: string | null;
   order?: number;
+  isUnlocked?: boolean;
 }
 
 export type MaterialInputType = typeof MaterialInputType[keyof typeof MaterialInputType];

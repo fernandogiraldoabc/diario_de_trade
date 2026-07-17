@@ -26,6 +26,7 @@ export const modulesTable = pgTable("modules", {
   title: text("title").notNull(),
   description: text("description"),
   order: integer("order").notNull().default(0),
+  isUnlocked: boolean("is_unlocked").notNull().default(false),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 

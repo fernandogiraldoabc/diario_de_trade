@@ -139,6 +139,8 @@ export const GetCourseResponse = zod.object({
   "title": zod.string(),
   "description": zod.string().nullish(),
   "order": zod.number(),
+  "isUnlocked": zod.boolean(),
+  "isAccessible": zod.boolean().optional().describe('Computed for student context: isUnlocked AND previous module fully completed'),
   "createdAt": zod.coerce.date(),
   "materials": zod.array(zod.object({
   "id": zod.number(),
@@ -208,6 +210,7 @@ export const ListModulesResponseItem = zod.object({
   "title": zod.string(),
   "description": zod.string().nullish(),
   "order": zod.number(),
+  "isUnlocked": zod.boolean(),
   "createdAt": zod.coerce.date()
 })
 export const ListModulesResponse = zod.array(ListModulesResponseItem)
@@ -235,6 +238,7 @@ export const CreateModuleResponse = zod.object({
   "title": zod.string(),
   "description": zod.string().nullish(),
   "order": zod.number(),
+  "isUnlocked": zod.boolean(),
   "createdAt": zod.coerce.date()
 })
 
@@ -252,7 +256,8 @@ export const UpdateModuleParams = zod.object({
 export const UpdateModuleBody = zod.object({
   "title": zod.string().min(1).optional(),
   "description": zod.string().nullish(),
-  "order": zod.number().optional()
+  "order": zod.number().optional(),
+  "isUnlocked": zod.boolean().optional()
 })
 
 export const UpdateModuleResponse = zod.object({
@@ -261,6 +266,7 @@ export const UpdateModuleResponse = zod.object({
   "title": zod.string(),
   "description": zod.string().nullish(),
   "order": zod.number(),
+  "isUnlocked": zod.boolean(),
   "createdAt": zod.coerce.date()
 })
 
@@ -467,6 +473,8 @@ export const GetEnrollmentProgressResponse = zod.object({
   "title": zod.string(),
   "description": zod.string().nullish(),
   "order": zod.number(),
+  "isUnlocked": zod.boolean(),
+  "isAccessible": zod.boolean().optional().describe('Computed for student context: isUnlocked AND previous module fully completed'),
   "createdAt": zod.coerce.date(),
   "materials": zod.array(zod.object({
   "id": zod.number(),

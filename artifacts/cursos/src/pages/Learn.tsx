@@ -15,7 +15,7 @@ import { Progress } from "@/components/ui/progress";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Separator } from "@/components/ui/separator";
-import { ArrowLeft, CheckCircle2, Circle, FileText, CheckSquare, AlignLeft, Menu, X, ArrowRight } from "lucide-react";
+import { ArrowLeft, CheckCircle2, Circle, FileText, CheckSquare, AlignLeft, Menu, ArrowRight, Lock } from "lucide-react";
 import { MaterialViewer } from "@/components/learn/MaterialViewer";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 
@@ -118,47 +118,62 @@ export default function Learn() {
       
       <ScrollArea className="flex-1">
         <div className="p-4 md:p-6 pt-2">
-          {progress.modules.map((module, mIdx) => (
-            <div key={module.id} className="mb-6 last:mb-0">
-              <h3 className="font-serif font-medium text-sm text-muted-foreground mb-3 sticky top-0 bg-[#F9F8F4] py-1 z-10">
-                {mIdx + 1}. {module.title}
-              </h3>
-              <div className="space-y-1 pl-2 border-l border-border/60 ml-2">
-                {module.materials.map((material) => {
-                  const isActive = material.id === activeMaterialId;
-                  const isDone = progress.completedMaterialIds.includes(material.id);
-                  
-                  return (
-                    <button
-                      key={material.id}
-                      onClick={() => {
-                        setActiveMaterialId(material.id);
-                        setSidebarOpen(false);
-                      }}
-                      className={cn(
-                        "w-full text-left px-3 py-2 rounded-md text-sm transition-colors flex items-start gap-3 group relative -left-[17px]",
-                        isActive ? "bg-primary/10 text-primary font-medium" : "hover:bg-secondary/50 text-foreground"
-                      )}
-                    >
-                      <div className="mt-0.5 shrink-0 bg-[#F9F8F4] py-1">
-                        {isDone ? (
-                          <CheckCircle2 className="h-4 w-4 text-primary" />
-                        ) : (
-                          <Circle className={cn("h-4 w-4", isActive ? "text-primary" : "text-muted-foreground group-hover:text-foreground")} />
+          {progress.modules.map((module, mIdx) => {
+            const isAccessible = module.isAccessible !== false;
+            return (
+              <div key={module.id} className="mb-6 last:mb-0">
+                <h3 className={cn(
+                  "font-serif font-medium text-sm mb-3 sticky top-0 bg-[#F9F8F4] py-1 z-10 flex items-center gap-2",
+                  isAccessible ? "text-muted-foreground" : "text-muted-foreground/50"
+                )}>
+                  {mIdx + 1}. {module.title}
+                  {!isAccessible && <Lock className="h-3 w-3 shrink-0" />}
+                </h3>
+                <div className="space-y-1 pl-2 border-l border-border/60 ml-2">
+                  {module.materials.map((material) => {
+                    const isActive = material.id === activeMaterialId;
+                    const isDone = progress.completedMaterialIds.includes(material.id);
+                    
+                    return (
+                      <button
+                        key={material.id}
+                        disabled={!isAccessible}
+                        onClick={() => {
+                          if (!isAccessible) return;
+                          setActiveMaterialId(material.id);
+                          setSidebarOpen(false);
+                        }}
+                        className={cn(
+                          "w-full text-left px-3 py-2 rounded-md text-sm transition-colors flex items-start gap-3 group relative -left-[17px]",
+                          !isAccessible
+                            ? "opacity-40 cursor-not-allowed"
+                            : isActive
+                              ? "bg-primary/10 text-primary font-medium"
+                              : "hover:bg-secondary/50 text-foreground"
                         )}
-                      </div>
-                      <div className="flex-1 flex flex-col pt-0.5">
-                        <span className="line-clamp-2 leading-snug">{material.title}</span>
-                        <span className="text-[10px] uppercase tracking-wider text-muted-foreground mt-1 flex items-center gap-1">
-                          {getIconForType(material.type)} {material.type}
-                        </span>
-                      </div>
-                    </button>
-                  );
-                })}
+                      >
+                        <div className="mt-0.5 shrink-0 bg-[#F9F8F4] py-1">
+                          {!isAccessible ? (
+                            <Lock className="h-4 w-4 text-muted-foreground" />
+                          ) : isDone ? (
+                            <CheckCircle2 className="h-4 w-4 text-primary" />
+                          ) : (
+                            <Circle className={cn("h-4 w-4", isActive ? "text-primary" : "text-muted-foreground group-hover:text-foreground")} />
+                          )}
+                        </div>
+                        <div className="flex-1 flex flex-col pt-0.5">
+                          <span className="line-clamp-2 leading-snug">{material.title}</span>
+                          <span className="text-[10px] uppercase tracking-wider text-muted-foreground mt-1 flex items-center gap-1">
+                            {getIconForType(material.type)} {material.type}
+                          </span>
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       </ScrollArea>
     </div>

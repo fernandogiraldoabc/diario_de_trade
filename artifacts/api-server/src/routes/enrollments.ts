@@ -152,7 +152,20 @@ router.get("/enrollments/:enrollmentId/progress", async (req, res): Promise<void
     }),
   );
 
-  const totalMaterials = modulesWithMaterials.reduce((sum, m) => sum + m.materials.length, 0);
+  // Compute isAccessible per module:
+  // A module is accessible if: isUnlocked=true AND (it's the first module OR all materials
+  // in the previous module have been completed by this student).
+  const modulesWithAccess = modulesWithMaterials.map((m, idx) => {
+    if (!m.isUnlocked) return { ...m, isAccessible: false };
+    if (idx === 0) return { ...m, isAccessible: true };
+    const prevModule = modulesWithMaterials[idx - 1];
+    const prevAllCompleted = prevModule.materials.every((mat) =>
+      completedMaterialIds.includes(mat.id)
+    );
+    return { ...m, isAccessible: prevAllCompleted };
+  });
+
+  const totalMaterials = modulesWithAccess.reduce((sum, m) => sum + m.materials.length, 0);
   const progressPercent = totalMaterials > 0 ? Math.round((completedMaterialIds.length / totalMaterials) * 100) : 0;
 
   res.json({
@@ -160,7 +173,7 @@ router.get("/enrollments/:enrollmentId/progress", async (req, res): Promise<void
     courseId: enrollment.courseId,
     progressPercent,
     completedMaterialIds,
-    modules: modulesWithMaterials,
+    modules: modulesWithAccess,
   });
 });
 

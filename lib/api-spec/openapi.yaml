@@ -827,7 +827,7 @@ components:
     # Module schemas
     Module:
       type: object
-      required: [id, courseId, title, order, createdAt]
+      required: [id, courseId, title, order, isUnlocked, createdAt]
       properties:
         id:
           type: integer
@@ -839,13 +839,15 @@ components:
           type: ["string", "null"]
         order:
           type: integer
+        isUnlocked:
+          type: boolean
         createdAt:
           type: string
           format: date-time
 
     ModuleWithMaterials:
       type: object
-      required: [id, courseId, title, order, createdAt, materials]
+      required: [id, courseId, title, order, isUnlocked, createdAt, materials]
       properties:
         id:
           type: integer
@@ -857,6 +859,11 @@ components:
           type: ["string", "null"]
         order:
           type: integer
+        isUnlocked:
+          type: boolean
+        isAccessible:
+          type: boolean
+          description: "Computed for student context: isUnlocked AND previous module fully completed"
         createdAt:
           type: string
           format: date-time
@@ -887,6 +894,8 @@ components:
           type: ["string", "null"]
         order:
           type: integer
+        isUnlocked:
+          type: boolean
 
     # Material schemas
     Material:

@@ -14,6 +14,9 @@ export interface ModuleWithMaterials {
   /** @nullable */
   description?: string | null;
   order: number;
+  isUnlocked: boolean;
+  /** Computed for student context: isUnlocked AND previous module fully completed */
+  isAccessible?: boolean;
   createdAt: Date;
   materials: Material[];
 }

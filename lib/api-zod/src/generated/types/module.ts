@@ -13,5 +13,6 @@ export interface Module {
   /** @nullable */
   description?: string | null;
   order: number;
+  isUnlocked: boolean;
   createdAt: Date;
 }

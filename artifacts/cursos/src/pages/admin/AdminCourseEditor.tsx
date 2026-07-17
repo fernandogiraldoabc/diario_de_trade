@@ -24,7 +24,7 @@ import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from "@/components/ui/dialog";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { useToast } from "@/hooks/use-toast";
-import { ArrowLeft, Save, Plus, GripVertical, FileText, AlignLeft, CheckSquare, Trash2, Edit2, UploadCloud, Loader2, X, Settings2 } from "lucide-react";
+import { ArrowLeft, Save, Plus, GripVertical, FileText, AlignLeft, CheckSquare, Trash2, Edit2, UploadCloud, Loader2, X, Settings2, Lock, Unlock } from "lucide-react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 export default function AdminCourseEditor({ params }: { params: { courseId: string } }) {
@@ -51,7 +51,15 @@ export default function AdminCourseEditor({ params }: { params: { courseId: stri
       onSuccess: () => {
         setNewModuleOpen(false);
         setNewModuleTitle("");
-        toast({ description: "Module added" });
+        toast({ description: "Módulo adicionado" });
+        queryClient.invalidateQueries({ queryKey: getGetCourseQueryKey(courseId) });
+      }
+    }
+  });
+
+  const updateModule = useUpdateModule({
+    mutation: {
+      onSuccess: () => {
         queryClient.invalidateQueries({ queryKey: getGetCourseQueryKey(courseId) });
       }
     }
@@ -166,9 +174,27 @@ export default function AdminCourseEditor({ params }: { params: { courseId: stri
               {course.modules.map((module, mIdx) => (
                 <AccordionItem key={module.id} value={module.id.toString()} className="border border-border/60 rounded-xl bg-card overflow-hidden shadow-sm">
                   <AccordionTrigger className="px-5 py-4 hover:no-underline hover:bg-secondary/20 transition-colors">
-                    <div className="flex items-center gap-3 text-left">
-                      <div className="text-sm font-medium text-primary bg-primary/10 px-2 py-0.5 rounded">Mod {mIdx + 1}</div>
-                      <span className="font-serif text-lg">{module.title}</span>
+                    <div className="flex items-center gap-3 text-left flex-1 min-w-0">
+                      <div className="text-sm font-medium text-primary bg-primary/10 px-2 py-0.5 rounded shrink-0">Mod {mIdx + 1}</div>
+                      <span className="font-serif text-lg truncate">{module.title}</span>
+                      <div className="ml-auto mr-4 shrink-0" onClick={e => e.stopPropagation()}>
+                        <button
+                          type="button"
+                          onClick={() => updateModule.mutate({ moduleId: module.id, data: { isUnlocked: !module.isUnlocked } })}
+                          className={cn(
+                            "flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-full border transition-colors",
+                            module.isUnlocked
+                              ? "bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100"
+                              : "bg-secondary text-muted-foreground border-border hover:bg-secondary/80"
+                          )}
+                          disabled={updateModule.isPending}
+                        >
+                          {module.isUnlocked
+                            ? <><Unlock className="h-3 w-3" /> Liberado</>
+                            : <><Lock className="h-3 w-3" /> Bloqueado</>
+                          }
+                        </button>
+                      </div>
                     </div>
                   </AccordionTrigger>
                   <AccordionContent className="px-5 pb-5 pt-2">

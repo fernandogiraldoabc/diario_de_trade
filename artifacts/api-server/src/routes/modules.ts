@@ -50,9 +50,12 @@ router.post("/courses/:courseId/modules", async (req, res): Promise<void> => {
     .where(eq(modulesTable.courseId, params.data.courseId));
   const order = parsed.data.order ?? existingModules.length;
 
+  // First module of a course is auto-unlocked so students can start immediately
+  const isFirstModule = existingModules.length === 0;
+
   const [module_] = await db
     .insert(modulesTable)
-    .values({ ...parsed.data, courseId: params.data.courseId, order })
+    .values({ ...parsed.data, courseId: params.data.courseId, order, isUnlocked: isFirstModule })
     .returning();
   res.status(201).json(module_);
 });
