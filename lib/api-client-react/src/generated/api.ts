@@ -39,6 +39,11 @@ import type {
   FormResponseInput,
   HandleBrowserLoginCallbackParams,
   HealthStatus,
+  JournalDay,
+  JournalDayInput,
+  JournalDayWithTrades,
+  JournalTrade,
+  JournalTradeInput,
   LogoutBrowserSessionParams,
   Material,
   MaterialInput,
@@ -2250,6 +2255,447 @@ export const useUpdateChecklistResponse = <TError = ErrorType<unknown>,
       return useMutation(getUpdateChecklistResponseMutationOptions(options));
     }
 
+export const getListJournalDaysUrl = () => {
+
+
+
+
+  return `/api/journal`
+}
+
+/**
+ * @summary List all journal days for the authenticated student (most recent first)
+ */
+export const listJournalDays = async ( options?: RequestInit): Promise<JournalDay[]> => {
+
+  return customFetch<JournalDay[]>(getListJournalDaysUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListJournalDaysQueryKey = () => {
+    return [
+    `/api/journal`
+    ] as const;
+    }
+
+
+export const getListJournalDaysQueryOptions = <TData = Awaited<ReturnType<typeof listJournalDays>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listJournalDays>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListJournalDaysQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listJournalDays>>> = ({ signal }) => listJournalDays({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listJournalDays>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListJournalDaysQueryResult = NonNullable<Awaited<ReturnType<typeof listJournalDays>>>
+export type ListJournalDaysQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary List all journal days for the authenticated student (most recent first)
+ */
+
+export function useListJournalDays<TData = Awaited<ReturnType<typeof listJournalDays>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listJournalDays>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListJournalDaysQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetJournalDayUrl = (date: string,) => {
+
+
+
+
+  return `/api/journal/${date}`
+}
+
+/**
+ * @summary Get (or auto-create) a journal day by date (YYYY-MM-DD)
+ */
+export const getJournalDay = async (date: string, options?: RequestInit): Promise<JournalDayWithTrades> => {
+
+  return customFetch<JournalDayWithTrades>(getGetJournalDayUrl(date),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetJournalDayQueryKey = (date: string,) => {
+    return [
+    `/api/journal/${date}`
+    ] as const;
+    }
+
+
+export const getGetJournalDayQueryOptions = <TData = Awaited<ReturnType<typeof getJournalDay>>, TError = ErrorType<unknown>>(date: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getJournalDay>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetJournalDayQueryKey(date);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getJournalDay>>> = ({ signal }) => getJournalDay(date, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: date !== null && date !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getJournalDay>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetJournalDayQueryResult = NonNullable<Awaited<ReturnType<typeof getJournalDay>>>
+export type GetJournalDayQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary Get (or auto-create) a journal day by date (YYYY-MM-DD)
+ */
+
+export function useGetJournalDay<TData = Awaited<ReturnType<typeof getJournalDay>>, TError = ErrorType<unknown>>(
+ date: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getJournalDay>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetJournalDayQueryOptions(date,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getUpsertJournalDayUrl = (date: string,) => {
+
+
+
+
+  return `/api/journal/${date}`
+}
+
+/**
+ * @summary Create or update a journal day
+ */
+export const upsertJournalDay = async (date: string,
+    journalDayInput: JournalDayInput, options?: RequestInit): Promise<JournalDay> => {
+
+  return customFetch<JournalDay>(getUpsertJournalDayUrl(date),
+  {
+    ...options,
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(journalDayInput)
+  }
+);}
+
+
+
+
+
+export const getUpsertJournalDayMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof upsertJournalDay>>, TError,{date: string;data: BodyType<JournalDayInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof upsertJournalDay>>, TError,{date: string;data: BodyType<JournalDayInput>}, TContext> => {
+
+const mutationKey = ['upsertJournalDay'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof upsertJournalDay>>, {date: string;data: BodyType<JournalDayInput>}> = (props) => {
+          const {date,data} = props ?? {};
+
+          return  upsertJournalDay(date,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpsertJournalDayMutationResult = NonNullable<Awaited<ReturnType<typeof upsertJournalDay>>>
+    export type UpsertJournalDayMutationBody = BodyType<JournalDayInput>
+    export type UpsertJournalDayMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Create or update a journal day
+ */
+export const useUpsertJournalDay = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof upsertJournalDay>>, TError,{date: string;data: BodyType<JournalDayInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof upsertJournalDay>>,
+        TError,
+        {date: string;data: BodyType<JournalDayInput>},
+        TContext
+      > => {
+      return useMutation(getUpsertJournalDayMutationOptions(options));
+    }
+
+export const getCreateJournalTradeUrl = (date: string,) => {
+
+
+
+
+  return `/api/journal/${date}/trades`
+}
+
+/**
+ * @summary Add a trade to a journal day
+ */
+export const createJournalTrade = async (date: string,
+    journalTradeInput: JournalTradeInput, options?: RequestInit): Promise<JournalTrade> => {
+
+  return customFetch<JournalTrade>(getCreateJournalTradeUrl(date),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(journalTradeInput)
+  }
+);}
+
+
+
+
+
+export const getCreateJournalTradeMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createJournalTrade>>, TError,{date: string;data: BodyType<JournalTradeInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createJournalTrade>>, TError,{date: string;data: BodyType<JournalTradeInput>}, TContext> => {
+
+const mutationKey = ['createJournalTrade'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createJournalTrade>>, {date: string;data: BodyType<JournalTradeInput>}> = (props) => {
+          const {date,data} = props ?? {};
+
+          return  createJournalTrade(date,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateJournalTradeMutationResult = NonNullable<Awaited<ReturnType<typeof createJournalTrade>>>
+    export type CreateJournalTradeMutationBody = BodyType<JournalTradeInput>
+    export type CreateJournalTradeMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Add a trade to a journal day
+ */
+export const useCreateJournalTrade = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createJournalTrade>>, TError,{date: string;data: BodyType<JournalTradeInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof createJournalTrade>>,
+        TError,
+        {date: string;data: BodyType<JournalTradeInput>},
+        TContext
+      > => {
+      return useMutation(getCreateJournalTradeMutationOptions(options));
+    }
+
+export const getUpdateJournalTradeUrl = (tradeId: number,) => {
+
+
+
+
+  return `/api/journal/trades/${tradeId}`
+}
+
+/**
+ * @summary Update a trade
+ */
+export const updateJournalTrade = async (tradeId: number,
+    journalTradeInput: JournalTradeInput, options?: RequestInit): Promise<JournalTrade> => {
+
+  return customFetch<JournalTrade>(getUpdateJournalTradeUrl(tradeId),
+  {
+    ...options,
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(journalTradeInput)
+  }
+);}
+
+
+
+
+
+export const getUpdateJournalTradeMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateJournalTrade>>, TError,{tradeId: number;data: BodyType<JournalTradeInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateJournalTrade>>, TError,{tradeId: number;data: BodyType<JournalTradeInput>}, TContext> => {
+
+const mutationKey = ['updateJournalTrade'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateJournalTrade>>, {tradeId: number;data: BodyType<JournalTradeInput>}> = (props) => {
+          const {tradeId,data} = props ?? {};
+
+          return  updateJournalTrade(tradeId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateJournalTradeMutationResult = NonNullable<Awaited<ReturnType<typeof updateJournalTrade>>>
+    export type UpdateJournalTradeMutationBody = BodyType<JournalTradeInput>
+    export type UpdateJournalTradeMutationError = ErrorType<void>
+
+    /**
+ * @summary Update a trade
+ */
+export const useUpdateJournalTrade = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateJournalTrade>>, TError,{tradeId: number;data: BodyType<JournalTradeInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof updateJournalTrade>>,
+        TError,
+        {tradeId: number;data: BodyType<JournalTradeInput>},
+        TContext
+      > => {
+      return useMutation(getUpdateJournalTradeMutationOptions(options));
+    }
+
+export const getDeleteJournalTradeUrl = (tradeId: number,) => {
+
+
+
+
+  return `/api/journal/trades/${tradeId}`
+}
+
+/**
+ * @summary Delete a trade
+ */
+export const deleteJournalTrade = async (tradeId: number, options?: RequestInit): Promise<void> => {
+
+  return customFetch<void>(getDeleteJournalTradeUrl(tradeId),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+
+export const getDeleteJournalTradeMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteJournalTrade>>, TError,{tradeId: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof deleteJournalTrade>>, TError,{tradeId: number}, TContext> => {
+
+const mutationKey = ['deleteJournalTrade'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteJournalTrade>>, {tradeId: number}> = (props) => {
+          const {tradeId} = props ?? {};
+
+          return  deleteJournalTrade(tradeId,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteJournalTradeMutationResult = NonNullable<Awaited<ReturnType<typeof deleteJournalTrade>>>
+
+    export type DeleteJournalTradeMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Delete a trade
+ */
+export const useDeleteJournalTrade = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteJournalTrade>>, TError,{tradeId: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof deleteJournalTrade>>,
+        TError,
+        {tradeId: number},
+        TContext
+      > => {
+      return useMutation(getDeleteJournalTradeMutationOptions(options));
+    }
+
 export const getGetAdminStatsUrl = () => {
 
 
@@ -2392,6 +2838,165 @@ export function useListAllEnrollments<TData = Awaited<ReturnType<typeof listAllE
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
 
   const queryOptions = getListAllEnrollmentsQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetAdminEnrollmentJournalUrl = (enrollmentId: number,) => {
+
+
+
+
+  return `/api/admin/enrollments/${enrollmentId}/journal`
+}
+
+/**
+ * @summary List all journal days for a student enrollment (admin only)
+ */
+export const getAdminEnrollmentJournal = async (enrollmentId: number, options?: RequestInit): Promise<JournalDay[]> => {
+
+  return customFetch<JournalDay[]>(getGetAdminEnrollmentJournalUrl(enrollmentId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetAdminEnrollmentJournalQueryKey = (enrollmentId: number,) => {
+    return [
+    `/api/admin/enrollments/${enrollmentId}/journal`
+    ] as const;
+    }
+
+
+export const getGetAdminEnrollmentJournalQueryOptions = <TData = Awaited<ReturnType<typeof getAdminEnrollmentJournal>>, TError = ErrorType<void>>(enrollmentId: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAdminEnrollmentJournal>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetAdminEnrollmentJournalQueryKey(enrollmentId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getAdminEnrollmentJournal>>> = ({ signal }) => getAdminEnrollmentJournal(enrollmentId, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: enrollmentId !== null && enrollmentId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAdminEnrollmentJournal>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetAdminEnrollmentJournalQueryResult = NonNullable<Awaited<ReturnType<typeof getAdminEnrollmentJournal>>>
+export type GetAdminEnrollmentJournalQueryError = ErrorType<void>
+
+
+/**
+ * @summary List all journal days for a student enrollment (admin only)
+ */
+
+export function useGetAdminEnrollmentJournal<TData = Awaited<ReturnType<typeof getAdminEnrollmentJournal>>, TError = ErrorType<void>>(
+ enrollmentId: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAdminEnrollmentJournal>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetAdminEnrollmentJournalQueryOptions(enrollmentId,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetAdminEnrollmentJournalDayUrl = (enrollmentId: number,
+    date: string,) => {
+
+
+
+
+  return `/api/admin/enrollments/${enrollmentId}/journal/${date}`
+}
+
+/**
+ * @summary Get a specific journal day for a student (admin only)
+ */
+export const getAdminEnrollmentJournalDay = async (enrollmentId: number,
+    date: string, options?: RequestInit): Promise<JournalDayWithTrades> => {
+
+  return customFetch<JournalDayWithTrades>(getGetAdminEnrollmentJournalDayUrl(enrollmentId,date),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetAdminEnrollmentJournalDayQueryKey = (enrollmentId: number,
+    date: string,) => {
+    return [
+    `/api/admin/enrollments/${enrollmentId}/journal/${date}`
+    ] as const;
+    }
+
+
+export const getGetAdminEnrollmentJournalDayQueryOptions = <TData = Awaited<ReturnType<typeof getAdminEnrollmentJournalDay>>, TError = ErrorType<void>>(enrollmentId: number,
+    date: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAdminEnrollmentJournalDay>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetAdminEnrollmentJournalDayQueryKey(enrollmentId,date);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getAdminEnrollmentJournalDay>>> = ({ signal }) => getAdminEnrollmentJournalDay(enrollmentId,date, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: enrollmentId !== null && enrollmentId !== undefined && date !== null && date !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAdminEnrollmentJournalDay>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetAdminEnrollmentJournalDayQueryResult = NonNullable<Awaited<ReturnType<typeof getAdminEnrollmentJournalDay>>>
+export type GetAdminEnrollmentJournalDayQueryError = ErrorType<void>
+
+
+/**
+ * @summary Get a specific journal day for a student (admin only)
+ */
+
+export function useGetAdminEnrollmentJournalDay<TData = Awaited<ReturnType<typeof getAdminEnrollmentJournalDay>>, TError = ErrorType<void>>(
+ enrollmentId: number,
+    date: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAdminEnrollmentJournalDay>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetAdminEnrollmentJournalDayQueryOptions(enrollmentId,date,options)
 
   const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
 

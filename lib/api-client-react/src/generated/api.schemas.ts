@@ -240,6 +240,69 @@ export interface ChecklistResponseInput {
   checkedItems: string[];
 }
 
+export interface JournalTrade {
+  id: number;
+  journalDayId: number;
+  /** @nullable */
+  imageUrl?: string | null;
+  /** @nullable */
+  text?: string | null;
+  order: number;
+  createdAt: string;
+}
+
+export interface JournalTradeInput {
+  /** @nullable */
+  imageUrl?: string | null;
+  /** @nullable */
+  text?: string | null;
+  order?: number;
+}
+
+export interface JournalDay {
+  id: number;
+  studentId: string;
+  date: string;
+  /** @nullable */
+  bestOfDay?: string | null;
+  /** @nullable */
+  worstOfDay?: string | null;
+  /** @nullable */
+  performanceImageUrl?: string | null;
+  /** @nullable */
+  performanceText?: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface JournalDayWithTrades {
+  id: number;
+  studentId: string;
+  date: string;
+  /** @nullable */
+  bestOfDay?: string | null;
+  /** @nullable */
+  worstOfDay?: string | null;
+  /** @nullable */
+  performanceImageUrl?: string | null;
+  /** @nullable */
+  performanceText?: string | null;
+  createdAt: string;
+  updatedAt: string;
+  trades: JournalTrade[];
+}
+
+export interface JournalDayInput {
+  /** @nullable */
+  bestOfDay?: string | null;
+  /** @nullable */
+  worstOfDay?: string | null;
+  /** @nullable */
+  performanceImageUrl?: string | null;
+  /** @nullable */
+  performanceText?: string | null;
+}
+
 export interface AdminStats {
   totalCourses: number;
   publishedCourses: number;

@@ -6,7 +6,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
 import {
   ArrowLeft, CheckCircle2, Circle, FileText, AlignLeft,
-  CheckSquare, Lock, User, BookOpen, ChevronDown, ChevronRight,
+  CheckSquare, Lock, User, BookOpen, ChevronDown, ChevronRight, TrendingUp,
 } from "lucide-react";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
@@ -231,10 +231,16 @@ export default function AdminStudentProgress({ params }: { params: { enrollmentI
         <Button variant="ghost" size="icon" asChild className="-ml-2">
           <Link href="/admin/students"><ArrowLeft className="h-5 w-5" /></Link>
         </Button>
-        <div>
+        <div className="flex-1 min-w-0">
           <h1 className="text-3xl font-serif font-bold tracking-tight">Evolução do Aluno</h1>
           <p className="text-muted-foreground mt-1">Progresso detalhado por módulo e material.</p>
         </div>
+        <Button variant="outline" size="sm" asChild className="gap-2 shrink-0">
+          <Link href={`/admin/students/${enrollmentId}/journal`}>
+            <TrendingUp className="h-4 w-4" />
+            Meu Caminho
+          </Link>
+        </Button>
       </div>
 
       {/* Student & course info card */}

@@ -9,6 +9,7 @@ import enrollmentsRouter from "./enrollments";
 import progressRouter from "./progress";
 import usersRouter from "./users";
 import adminRouter from "./admin";
+import journalRouter from "./journal";
 
 const router: IRouter = Router();
 
@@ -22,5 +23,6 @@ router.use(enrollmentsRouter);
 router.use(progressRouter);
 router.use(usersRouter);
 router.use(adminRouter);
+router.use(journalRouter);
 
 export default router;

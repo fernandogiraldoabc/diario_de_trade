@@ -92,6 +92,36 @@ export const checklistResponsesTable = pgTable("checklist_responses", {
     .$onUpdate(() => new Date()),
 });
 
+// ─── Journal ──────────────────────────────────────────────────────────────────
+
+export const journalDaysTable = pgTable("journal_days", {
+  id: serial("id").primaryKey(),
+  studentId: text("student_id")
+    .notNull()
+    .references(() => usersTable.id, { onDelete: "cascade" }),
+  date: text("date").notNull(), // YYYY-MM-DD
+  bestOfDay: text("best_of_day"),
+  worstOfDay: text("worst_of_day"),
+  performanceImageUrl: text("performance_image_url"),
+  performanceText: text("performance_text"),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true })
+    .notNull()
+    .defaultNow()
+    .$onUpdate(() => new Date()),
+});
+
+export const journalTradesTable = pgTable("journal_trades", {
+  id: serial("id").primaryKey(),
+  journalDayId: integer("journal_day_id")
+    .notNull()
+    .references(() => journalDaysTable.id, { onDelete: "cascade" }),
+  imageUrl: text("image_url"),
+  text: text("text"),
+  order: integer("order").notNull().default(0),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
 export const insertCourseSchema = createInsertSchema(coursesTable).omit({ id: true, createdAt: true, updatedAt: true });
 export type InsertCourse = z.infer<typeof insertCourseSchema>;
 export type Course = typeof coursesTable.$inferSelect;

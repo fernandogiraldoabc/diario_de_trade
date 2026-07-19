@@ -12,6 +12,10 @@ import AdminCourses from "@/pages/admin/AdminCourses";
 import AdminCourseEditor from "@/pages/admin/AdminCourseEditor";
 import AdminStudents from "@/pages/admin/AdminStudents";
 import AdminStudentProgress from "@/pages/admin/AdminStudentProgress";
+import MeuCaminho from "@/pages/MeuCaminho";
+import MeuCaminhoDay from "@/pages/MeuCaminhoDay";
+import AdminStudentJournal from "@/pages/admin/AdminStudentJournal";
+import AdminStudentJournalDay from "@/pages/admin/AdminStudentJournalDay";
 import NotFound from "@/pages/not-found";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
@@ -40,12 +44,16 @@ function Router() {
               <ProtectedRoute path="/courses" component={Catalog} />
               <ProtectedRoute path="/courses/:courseId" component={CourseDetail} />
               <ProtectedRoute path="/learn/:enrollmentId" component={Learn} />
-              
+              <ProtectedRoute path="/meu-caminho" component={MeuCaminho} />
+              <ProtectedRoute path="/meu-caminho/:date" component={MeuCaminhoDay} />
+
               <AdminRoute path="/admin" component={AdminDashboard} />
               <AdminRoute path="/admin/courses" component={AdminCourses} />
               <AdminRoute path="/admin/courses/:courseId" component={AdminCourseEditor} />
               <AdminRoute path="/admin/students" component={AdminStudents} />
               <AdminRoute path="/admin/students/:enrollmentId" component={AdminStudentProgress} />
+              <AdminRoute path="/admin/students/:enrollmentId/journal" component={AdminStudentJournal} />
+              <AdminRoute path="/admin/students/:enrollmentId/journal/:date" component={AdminStudentJournalDay} />
               
               <Route component={NotFound} />
             </Switch>

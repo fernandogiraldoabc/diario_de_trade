@@ -591,6 +591,134 @@ export const UpdateChecklistResponseResponse = zod.object({
 
 
 /**
+ * @summary List all journal days for the authenticated student (most recent first)
+ */
+export const ListJournalDaysResponseItem = zod.object({
+  "id": zod.number(),
+  "studentId": zod.string(),
+  "date": zod.string(),
+  "bestOfDay": zod.string().nullish(),
+  "worstOfDay": zod.string().nullish(),
+  "performanceImageUrl": zod.string().nullish(),
+  "performanceText": zod.string().nullish(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+})
+export const ListJournalDaysResponse = zod.array(ListJournalDaysResponseItem)
+
+
+/**
+ * @summary Get (or auto-create) a journal day by date (YYYY-MM-DD)
+ */
+export const GetJournalDayParams = zod.object({
+  "date": zod.coerce.string()
+})
+
+export const GetJournalDayResponse = zod.object({
+  "id": zod.number(),
+  "studentId": zod.string(),
+  "date": zod.string(),
+  "bestOfDay": zod.string().nullish(),
+  "worstOfDay": zod.string().nullish(),
+  "performanceImageUrl": zod.string().nullish(),
+  "performanceText": zod.string().nullish(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date(),
+  "trades": zod.array(zod.object({
+  "id": zod.number(),
+  "journalDayId": zod.number(),
+  "imageUrl": zod.string().nullish(),
+  "text": zod.string().nullish(),
+  "order": zod.number(),
+  "createdAt": zod.coerce.date()
+}))
+})
+
+
+/**
+ * @summary Create or update a journal day
+ */
+export const UpsertJournalDayParams = zod.object({
+  "date": zod.coerce.string()
+})
+
+export const UpsertJournalDayBody = zod.object({
+  "bestOfDay": zod.string().nullish(),
+  "worstOfDay": zod.string().nullish(),
+  "performanceImageUrl": zod.string().nullish(),
+  "performanceText": zod.string().nullish()
+})
+
+export const UpsertJournalDayResponse = zod.object({
+  "id": zod.number(),
+  "studentId": zod.string(),
+  "date": zod.string(),
+  "bestOfDay": zod.string().nullish(),
+  "worstOfDay": zod.string().nullish(),
+  "performanceImageUrl": zod.string().nullish(),
+  "performanceText": zod.string().nullish(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+})
+
+
+/**
+ * @summary Add a trade to a journal day
+ */
+export const CreateJournalTradeParams = zod.object({
+  "date": zod.coerce.string()
+})
+
+export const CreateJournalTradeBody = zod.object({
+  "imageUrl": zod.string().nullish(),
+  "text": zod.string().nullish(),
+  "order": zod.number().optional()
+})
+
+export const CreateJournalTradeResponse = zod.object({
+  "id": zod.number(),
+  "journalDayId": zod.number(),
+  "imageUrl": zod.string().nullish(),
+  "text": zod.string().nullish(),
+  "order": zod.number(),
+  "createdAt": zod.coerce.date()
+})
+
+
+/**
+ * @summary Update a trade
+ */
+export const UpdateJournalTradeParams = zod.object({
+  "tradeId": zod.coerce.number()
+})
+
+export const UpdateJournalTradeBody = zod.object({
+  "imageUrl": zod.string().nullish(),
+  "text": zod.string().nullish(),
+  "order": zod.number().optional()
+})
+
+export const UpdateJournalTradeResponse = zod.object({
+  "id": zod.number(),
+  "journalDayId": zod.number(),
+  "imageUrl": zod.string().nullish(),
+  "text": zod.string().nullish(),
+  "order": zod.number(),
+  "createdAt": zod.coerce.date()
+})
+
+
+/**
+ * @summary Delete a trade
+ */
+export const DeleteJournalTradeParams = zod.object({
+  "tradeId": zod.coerce.number()
+})
+
+export const DeleteJournalTradeResponse = zod.void()
+
+
+/**
  * @summary Get platform statistics (admin only)
  */
 export const GetAdminStatsResponse = zod.object({
@@ -616,6 +744,56 @@ export const ListAllEnrollmentsResponseItem = zod.object({
   "progressPercent": zod.number()
 })
 export const ListAllEnrollmentsResponse = zod.array(ListAllEnrollmentsResponseItem)
+
+
+/**
+ * @summary List all journal days for a student enrollment (admin only)
+ */
+export const GetAdminEnrollmentJournalParams = zod.object({
+  "enrollmentId": zod.coerce.number()
+})
+
+export const GetAdminEnrollmentJournalResponseItem = zod.object({
+  "id": zod.number(),
+  "studentId": zod.string(),
+  "date": zod.string(),
+  "bestOfDay": zod.string().nullish(),
+  "worstOfDay": zod.string().nullish(),
+  "performanceImageUrl": zod.string().nullish(),
+  "performanceText": zod.string().nullish(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+})
+export const GetAdminEnrollmentJournalResponse = zod.array(GetAdminEnrollmentJournalResponseItem)
+
+
+/**
+ * @summary Get a specific journal day for a student (admin only)
+ */
+export const GetAdminEnrollmentJournalDayParams = zod.object({
+  "enrollmentId": zod.coerce.number(),
+  "date": zod.coerce.string()
+})
+
+export const GetAdminEnrollmentJournalDayResponse = zod.object({
+  "id": zod.number(),
+  "studentId": zod.string(),
+  "date": zod.string(),
+  "bestOfDay": zod.string().nullish(),
+  "worstOfDay": zod.string().nullish(),
+  "performanceImageUrl": zod.string().nullish(),
+  "performanceText": zod.string().nullish(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date(),
+  "trades": zod.array(zod.object({
+  "id": zod.number(),
+  "journalDayId": zod.number(),
+  "imageUrl": zod.string().nullish(),
+  "text": zod.string().nullish(),
+  "order": zod.number(),
+  "createdAt": zod.coerce.date()
+}))
+})
 
 
 /**

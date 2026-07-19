@@ -22,6 +22,8 @@ tags:
     description: Enrollment management
   - name: progress
     description: Progress tracking
+  - name: journal
+    description: Student trading journal
   - name: admin
     description: Admin operations
   - name: storage
@@ -635,6 +637,129 @@ paths:
               schema:
                 $ref: "#/components/schemas/ChecklistResponse"
 
+  # Journal
+  /journal:
+    get:
+      operationId: listJournalDays
+      tags: [journal]
+      summary: List all journal days for the authenticated student (most recent first)
+      responses:
+        "200":
+          description: Journal days
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/JournalDay"
+
+  /journal/{date}:
+    get:
+      operationId: getJournalDay
+      tags: [journal]
+      summary: Get (or auto-create) a journal day by date (YYYY-MM-DD)
+      parameters:
+        - name: date
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Journal day with trades
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JournalDayWithTrades"
+    put:
+      operationId: upsertJournalDay
+      tags: [journal]
+      summary: Create or update a journal day
+      parameters:
+        - name: date
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/JournalDayInput"
+      responses:
+        "200":
+          description: Updated journal day
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JournalDay"
+
+  /journal/{date}/trades:
+    post:
+      operationId: createJournalTrade
+      tags: [journal]
+      summary: Add a trade to a journal day
+      parameters:
+        - name: date
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/JournalTradeInput"
+      responses:
+        "201":
+          description: Created trade
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JournalTrade"
+
+  /journal/trades/{tradeId}:
+    put:
+      operationId: updateJournalTrade
+      tags: [journal]
+      summary: Update a trade
+      parameters:
+        - name: tradeId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/JournalTradeInput"
+      responses:
+        "200":
+          description: Updated trade
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JournalTrade"
+        "404":
+          description: Not found
+    delete:
+      operationId: deleteJournalTrade
+      tags: [journal]
+      summary: Delete a trade
+      parameters:
+        - name: tradeId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
   # Admin
   /admin/stats:
     get:
@@ -663,6 +788,55 @@ paths:
                 type: array
                 items:
                   $ref: "#/components/schemas/AdminEnrollment"
+
+  /admin/enrollments/{enrollmentId}/journal:
+    get:
+      operationId: getAdminEnrollmentJournal
+      tags: [admin]
+      summary: List all journal days for a student enrollment (admin only)
+      parameters:
+        - name: enrollmentId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Journal days for the student
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/JournalDay"
+        "404":
+          description: Enrollment not found
+
+  /admin/enrollments/{enrollmentId}/journal/{date}:
+    get:
+      operationId: getAdminEnrollmentJournalDay
+      tags: [admin]
+      summary: Get a specific journal day for a student (admin only)
+      parameters:
+        - name: enrollmentId
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: date
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Journal day with trades
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JournalDayWithTrades"
+        "404":
+          description: Not found
 
   /admin/enrollments/{enrollmentId}/progress:
     get:
@@ -1101,6 +1275,101 @@ components:
           type: array
           items:
             type: string
+
+    # Journal schemas
+    JournalTrade:
+      type: object
+      required: [id, journalDayId, order, createdAt]
+      properties:
+        id:
+          type: integer
+        journalDayId:
+          type: integer
+        imageUrl:
+          type: ["string", "null"]
+        text:
+          type: ["string", "null"]
+        order:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+
+    JournalTradeInput:
+      type: object
+      properties:
+        imageUrl:
+          type: ["string", "null"]
+        text:
+          type: ["string", "null"]
+        order:
+          type: integer
+
+    JournalDay:
+      type: object
+      required: [id, studentId, date, createdAt, updatedAt]
+      properties:
+        id:
+          type: integer
+        studentId:
+          type: string
+        date:
+          type: string
+        bestOfDay:
+          type: ["string", "null"]
+        worstOfDay:
+          type: ["string", "null"]
+        performanceImageUrl:
+          type: ["string", "null"]
+        performanceText:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    JournalDayWithTrades:
+      type: object
+      required: [id, studentId, date, createdAt, updatedAt, trades]
+      properties:
+        id:
+          type: integer
+        studentId:
+          type: string
+        date:
+          type: string
+        bestOfDay:
+          type: ["string", "null"]
+        worstOfDay:
+          type: ["string", "null"]
+        performanceImageUrl:
+          type: ["string", "null"]
+        performanceText:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+        trades:
+          type: array
+          items:
+            $ref: "#/components/schemas/JournalTrade"
+
+    JournalDayInput:
+      type: object
+      properties:
+        bestOfDay:
+          type: ["string", "null"]
+        worstOfDay:
+          type: ["string", "null"]
+        performanceImageUrl:
+          type: ["string", "null"]
+        performanceText:
+          type: ["string", "null"]
 
     # Admin schemas
     AdminStats:
