@@ -29,14 +29,14 @@ export function MaterialViewer({ material, enrollmentId, isCompleted, onAutoMark
   if (material.type === "checklist") {
     return <ChecklistViewer material={material} enrollmentId={enrollmentId} isCompleted={isCompleted} onAutoMarkComplete={onAutoMarkComplete} />;
   }
-  return <div className="p-8 text-center text-muted-foreground">Unsupported material type</div>;
+  return <div className="p-8 text-center text-muted-foreground">Tipo de material não suportado</div>;
 }
 
 function PdfViewer({ material }: { material: Material }) {
   if (!material.fileUrl) {
     return <div className="p-12 flex flex-col items-center justify-center text-center h-full">
       <FileText className="h-12 w-12 text-muted-foreground opacity-20 mb-4" />
-      <p className="text-muted-foreground">PDF file not available.</p>
+      <p className="text-muted-foreground">Arquivo PDF não disponível.</p>
     </div>;
   }
   
@@ -62,12 +62,12 @@ function FormViewer({ material, enrollmentId, onAutoMarkComplete }: { material: 
   const submitForm = useSubmitFormResponse({
     mutation: {
       onSuccess: () => {
-        toast({ description: "Response saved successfully." });
+        toast({ description: "Resposta salva com sucesso." });
         queryClient.invalidateQueries({ queryKey: getGetFormResponseQueryKey(material.id) });
         onAutoMarkComplete();
       },
       onError: () => {
-        toast({ variant: "destructive", description: "Failed to save response." });
+        toast({ variant: "destructive", description: "Falha ao salvar resposta." });
       }
     }
   });
@@ -143,7 +143,7 @@ function FormViewer({ material, enrollmentId, onAutoMarkComplete }: { material: 
           <div className="pt-4 border-t border-border/50">
             <Button type="submit" disabled={submitForm.isPending}>
               {submitForm.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              Submit Response
+              Enviar resposta
             </Button>
           </div>
         </form>
@@ -189,7 +189,6 @@ function ChecklistViewer({ material, enrollmentId, isCompleted, onAutoMarkComple
     
     setCheckedIds(next);
     
-    // Auto-save logic
     if (saveTimeoutRef.current) clearTimeout(saveTimeoutRef.current);
     saveTimeoutRef.current = setTimeout(() => {
       const arr = Array.from(next);
@@ -198,7 +197,6 @@ function ChecklistViewer({ material, enrollmentId, isCompleted, onAutoMarkComple
         data: { enrollmentId, checkedItems: arr } 
       }, {
         onSuccess: () => {
-          // If all items are checked and material wasn't complete, auto-mark it
           if (arr.length === items.length && items.length > 0 && !isCompleted) {
             onAutoMarkComplete();
           }
@@ -216,8 +214,8 @@ function ChecklistViewer({ material, enrollmentId, isCompleted, onAutoMarkComple
         
         <div className="mb-8">
           <div className="flex justify-between text-sm font-medium mb-2 text-muted-foreground">
-            <span>Progress</span>
-            <span>{checkedIds.size} of {items.length} completed</span>
+            <span>Progresso</span>
+            <span>{checkedIds.size} de {items.length} concluídos</span>
           </div>
           <Progress value={progress} className="h-2" />
         </div>

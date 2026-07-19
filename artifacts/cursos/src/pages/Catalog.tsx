@@ -29,16 +29,16 @@ export default function Catalog() {
   return (
     <div className="p-8 md:p-12 max-w-6xl mx-auto space-y-10">
       <header className="max-w-2xl">
-        <h1 className="text-4xl md:text-5xl font-serif font-bold text-foreground">Course Catalog</h1>
+        <h1 className="text-4xl md:text-5xl font-serif font-bold text-foreground">Catálogo de Cursos</h1>
         <p className="text-muted-foreground mt-4 text-lg leading-relaxed">
-          Browse our collection of thoughtfully crafted courses. Pick a topic and start your journey today.
+          Explore nossa coleção de cursos elaborados com cuidado. Escolha um tema e comece sua jornada hoje.
         </p>
       </header>
 
       {publishedCourses.length === 0 ? (
         <div className="py-20 text-center border-2 border-dashed border-border/50 rounded-2xl bg-secondary/10">
           <BookOpen className="h-12 w-12 text-muted-foreground mx-auto mb-4 opacity-50" />
-          <h3 className="text-xl font-serif font-medium text-muted-foreground">No courses available yet</h3>
+          <h3 className="text-xl font-serif font-medium text-muted-foreground">Nenhum curso disponível ainda</h3>
         </div>
       ) : (
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -58,7 +58,7 @@ export default function Catalog() {
                   )}
                   {isEnrolled && (
                     <Badge className="absolute top-4 right-4 bg-primary text-primary-foreground shadow-sm">
-                      Enrolled
+                      Matriculado
                     </Badge>
                   )}
                 </div>
@@ -76,11 +76,11 @@ export default function Catalog() {
                   <div className="flex items-center gap-4 text-xs text-muted-foreground mb-4">
                     <div className="flex items-center gap-1">
                       <Layout className="h-3.5 w-3.5" />
-                      <span>{course.moduleCount || 0} modules</span>
+                      <span>{course.moduleCount || 0} módulos</span>
                     </div>
                     <div className="flex items-center gap-1">
                       <Users className="h-3.5 w-3.5" />
-                      <span>{course.enrollmentCount || 0} students</span>
+                      <span>{course.enrollmentCount || 0} alunos</span>
                     </div>
                   </div>
                 </CardContent>
@@ -89,15 +89,15 @@ export default function Catalog() {
                   {isEnrolled ? (
                     <div className="w-full flex items-center justify-between">
                       <span className="text-sm font-medium text-muted-foreground">
-                        {Math.round(enrollment?.progressPercent || 0)}% complete
+                        {Math.round(enrollment?.progressPercent || 0)}% concluído
                       </span>
                       <Button asChild variant="secondary" size="sm">
-                        <Link href={`/learn/${enrollment?.id}`}>Continue</Link>
+                        <Link href={`/learn/${enrollment?.id}`}>Continuar</Link>
                       </Button>
                     </div>
                   ) : (
                     <Button asChild className="w-full">
-                      <Link href={`/courses/${course.id}`}>View Details</Link>
+                      <Link href={`/courses/${course.id}`}>Ver detalhes</Link>
                     </Button>
                   )}
                 </CardFooter>

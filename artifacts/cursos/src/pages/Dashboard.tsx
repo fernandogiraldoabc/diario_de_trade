@@ -31,13 +31,13 @@ export default function Dashboard() {
   return (
     <div className="p-8 md:p-12 max-w-6xl mx-auto space-y-12">
       <header>
-        <h1 className="text-4xl font-serif font-bold text-foreground">Your Desk</h1>
-        <p className="text-muted-foreground mt-2 text-lg">Pick up right where you left off.</p>
+        <h1 className="text-4xl font-serif font-bold text-foreground">Minha Área</h1>
+        <p className="text-muted-foreground mt-2 text-lg">Continue de onde parou.</p>
       </header>
 
       {activeEnrollments.length > 0 && (
         <section className="space-y-6">
-          <h2 className="text-2xl font-serif font-semibold border-b border-border/50 pb-2">Continuing Learning</h2>
+          <h2 className="text-2xl font-serif font-semibold border-b border-border/50 pb-2">Cursos em andamento</h2>
           <div className="grid md:grid-cols-2 gap-6">
             {activeEnrollments.map(enrollment => (
               <Card key={enrollment.id} className="overflow-hidden hover-elevate transition-all border-border/60">
@@ -50,7 +50,7 @@ export default function Dashboard() {
                     </div>
                   )}
                   <div className="absolute top-4 right-4 bg-background/90 backdrop-blur text-xs font-medium px-2 py-1 rounded-md shadow-sm">
-                    {enrollment.completedMaterials} / {enrollment.totalMaterials} steps
+                    {enrollment.completedMaterials} / {enrollment.totalMaterials} etapas
                   </div>
                 </div>
                 <CardHeader className="pb-3">
@@ -58,7 +58,7 @@ export default function Dashboard() {
                 </CardHeader>
                 <CardContent>
                   <div className="flex justify-between text-sm text-muted-foreground mb-2">
-                    <span>Progress</span>
+                    <span>Progresso</span>
                     <span className="font-medium text-foreground">{Math.round(enrollment.progressPercent)}%</span>
                   </div>
                   <Progress value={enrollment.progressPercent} className="h-2 bg-secondary" />
@@ -66,7 +66,7 @@ export default function Dashboard() {
                 <CardFooter>
                   <Button asChild className="w-full">
                     <Link href={`/learn/${enrollment.id}`}>
-                      <PlayCircle className="mr-2 h-4 w-4" /> Continue
+                      <PlayCircle className="mr-2 h-4 w-4" /> Continuar
                     </Link>
                   </Button>
                 </CardFooter>
@@ -79,12 +79,12 @@ export default function Dashboard() {
       {activeEnrollments.length === 0 && enrollments?.length === 0 && (
         <div className="py-16 text-center border-2 border-dashed border-border/50 rounded-2xl bg-secondary/20">
           <Compass className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
-          <h3 className="text-2xl font-serif font-medium mb-2">Your desk is empty</h3>
+          <h3 className="text-2xl font-serif font-medium mb-2">Sua área está vazia</h3>
           <p className="text-muted-foreground max-w-md mx-auto mb-6">
-            You aren't enrolled in any courses yet. Browse our catalog to find something that sparks your interest.
+            Você ainda não está matriculado em nenhum curso. Explore o catálogo para encontrar algo do seu interesse.
           </p>
           <Button asChild size="lg">
-            <Link href="/courses">Explore Courses</Link>
+            <Link href="/courses">Explorar cursos</Link>
           </Button>
         </div>
       )}
@@ -92,9 +92,9 @@ export default function Dashboard() {
       {availableCourses.length > 0 && (
         <section className="space-y-6 pt-8">
           <div className="flex items-center justify-between border-b border-border/50 pb-2">
-            <h2 className="text-2xl font-serif font-semibold">Discover</h2>
+            <h2 className="text-2xl font-serif font-semibold">Descobrir</h2>
             <Button variant="ghost" asChild>
-              <Link href="/courses">View all</Link>
+              <Link href="/courses">Ver todos</Link>
             </Button>
           </div>
           <div className="grid md:grid-cols-3 gap-6">
@@ -106,7 +106,7 @@ export default function Dashboard() {
                 </CardHeader>
                 <CardFooter>
                   <Button variant="secondary" asChild className="w-full">
-                    <Link href={`/courses/${course.id}`}>View Details</Link>
+                    <Link href={`/courses/${course.id}`}>Ver detalhes</Link>
                   </Button>
                 </CardFooter>
               </Card>
@@ -117,7 +117,7 @@ export default function Dashboard() {
 
       {completedEnrollments.length > 0 && (
         <section className="space-y-6 pt-8">
-          <h2 className="text-2xl font-serif font-semibold border-b border-border/50 pb-2">Completed</h2>
+          <h2 className="text-2xl font-serif font-semibold border-b border-border/50 pb-2">Concluídos</h2>
           <div className="grid md:grid-cols-3 gap-4">
             {completedEnrollments.map(enrollment => (
               <Link key={enrollment.id} href={`/learn/${enrollment.id}`}>

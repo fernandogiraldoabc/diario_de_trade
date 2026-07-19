@@ -41,8 +41,8 @@ export default function CourseDetail({ params }: { params: { courseId: string } 
   if (!course) {
     return (
       <div className="p-12 text-center">
-        <h2 className="text-2xl font-serif">Course not found</h2>
-        <Button asChild variant="link" className="mt-4"><Link href="/courses">Back to catalog</Link></Button>
+        <h2 className="text-2xl font-serif">Curso não encontrado</h2>
+        <Button asChild variant="link" className="mt-4"><Link href="/courses">Voltar ao catálogo</Link></Button>
       </div>
     );
   }
@@ -55,7 +55,7 @@ export default function CourseDetail({ params }: { params: { courseId: string } 
       <div className="bg-secondary/30 border-b border-border/50 pt-8 pb-16">
         <div className="max-w-4xl mx-auto px-6 md:px-8">
           <Button asChild variant="ghost" size="sm" className="mb-8 -ml-3 text-muted-foreground hover:text-foreground">
-            <Link href="/courses"><ArrowLeft className="mr-2 h-4 w-4" /> Back to Catalog</Link>
+            <Link href="/courses"><ArrowLeft className="mr-2 h-4 w-4" /> Voltar ao catálogo</Link>
           </Button>
           
           <div className="grid md:grid-cols-[1fr_300px] gap-10 items-start">
@@ -80,12 +80,12 @@ export default function CourseDetail({ params }: { params: { courseId: string } 
               <div className="space-y-4 mb-6">
                 <div className="flex items-center text-sm">
                   <Layers className="h-4 w-4 text-primary mr-3" />
-                  <span className="font-medium text-foreground">{course.modules.length} Modules</span>
+                  <span className="font-medium text-foreground">{course.modules.length} Módulos</span>
                 </div>
                 <div className="flex items-center text-sm">
                   <FileText className="h-4 w-4 text-primary mr-3" />
                   <span className="font-medium text-foreground">
-                    {course.modules.reduce((acc, m) => acc + m.materials.length, 0)} Materials
+                    {course.modules.reduce((acc, m) => acc + m.materials.length, 0)} Materiais
                   </span>
                 </div>
               </div>
@@ -93,10 +93,10 @@ export default function CourseDetail({ params }: { params: { courseId: string } 
               {isEnrolled ? (
                 <div className="space-y-3">
                   <div className="bg-secondary/50 text-secondary-foreground text-sm font-medium py-2 px-3 rounded-md text-center flex items-center justify-center">
-                    <CheckCircle2 className="h-4 w-4 mr-2 text-primary" /> Enrolled
+                    <CheckCircle2 className="h-4 w-4 mr-2 text-primary" /> Matriculado
                   </div>
                   <Button asChild className="w-full hover-elevate">
-                    <Link href={`/learn/${enrollment.id}`}>Continue Learning</Link>
+                    <Link href={`/learn/${enrollment.id}`}>Continuar aprendendo</Link>
                   </Button>
                 </div>
               ) : (
@@ -106,7 +106,7 @@ export default function CourseDetail({ params }: { params: { courseId: string } 
                   onClick={() => enrollMutation.mutate({ data: { courseId: course.id } })}
                   disabled={enrollMutation.isPending}
                 >
-                  {enrollMutation.isPending ? "Enrolling..." : "Enroll Now"}
+                  {enrollMutation.isPending ? "Matriculando…" : "Matricular-se"}
                 </Button>
               )}
             </div>
@@ -115,16 +115,16 @@ export default function CourseDetail({ params }: { params: { courseId: string } 
       </div>
 
       <div className="max-w-4xl mx-auto px-6 md:px-8 mt-16">
-        <h2 className="text-2xl font-serif font-semibold mb-8">Course Syllabus</h2>
+        <h2 className="text-2xl font-serif font-semibold mb-8">Ementa do curso</h2>
         
         <div className="space-y-6">
           {course.modules.length === 0 ? (
-            <p className="text-muted-foreground italic">Syllabus is being prepared.</p>
+            <p className="text-muted-foreground italic">A ementa está sendo preparada.</p>
           ) : (
             course.modules.map((module, idx) => (
               <div key={module.id} className="border border-border/60 rounded-xl overflow-hidden bg-card">
                 <div className="p-5 bg-secondary/10 border-b border-border/40">
-                  <div className="text-sm font-medium text-primary mb-1">Module {idx + 1}</div>
+                  <div className="text-sm font-medium text-primary mb-1">Módulo {idx + 1}</div>
                   <h3 className="text-lg font-serif font-medium">{module.title}</h3>
                   {module.description && (
                     <p className="text-muted-foreground text-sm mt-2">{module.description}</p>
@@ -132,7 +132,7 @@ export default function CourseDetail({ params }: { params: { courseId: string } 
                 </div>
                 <div className="divide-y divide-border/30">
                   {module.materials.length === 0 ? (
-                    <div className="p-4 text-sm text-muted-foreground italic">No materials added yet.</div>
+                    <div className="p-4 text-sm text-muted-foreground italic">Nenhum material adicionado ainda.</div>
                   ) : (
                     module.materials.map((material, mIdx) => (
                       <div key={material.id} className="p-4 flex items-start gap-4">

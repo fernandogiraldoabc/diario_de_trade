@@ -28,14 +28,14 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
 
   const studentLinks = [
     { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
-    { href: "/courses", label: "Discover", icon: Compass },
+    { href: "/courses", label: "Descobrir", icon: Compass },
     { href: "/meu-caminho", label: "Meu Caminho", icon: TrendingUp },
   ];
 
   const adminLinks = [
-    { href: "/admin", label: "Overview", icon: LayoutDashboard },
-    { href: "/admin/courses", label: "Manage Courses", icon: BookOpen },
-    { href: "/admin/students", label: "Students", icon: Users },
+    { href: "/admin", label: "Visão Geral", icon: LayoutDashboard },
+    { href: "/admin/courses", label: "Gerenciar Cursos", icon: BookOpen },
+    { href: "/admin/students", label: "Alunos", icon: Users },
   ];
 
   const links = isAdmin ? adminLinks : studentLinks;
@@ -83,12 +83,12 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
               </Avatar>
               <div className="flex flex-col overflow-hidden">
                 <span className="text-sm font-medium truncate">{user?.firstName} {user?.lastName}</span>
-                <span className="text-xs text-muted-foreground truncate">{isAdmin ? "Administrator" : "Student"}</span>
+                <span className="text-xs text-muted-foreground truncate">{isAdmin ? "Administrador" : "Aluno"}</span>
               </div>
             </div>
             <Button variant="ghost" className="w-full justify-start text-muted-foreground hover:text-foreground" onClick={logout}>
               <LogOut className="mr-2 h-4 w-4" />
-              Log out
+              Sair
             </Button>
           </SidebarFooter>
         </Sidebar>
