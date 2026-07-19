@@ -44,6 +44,9 @@ import type {
   JournalDayWithTrades,
   JournalTrade,
   JournalTradeInput,
+  LocalAuthResponse,
+  LocalLoginInput,
+  LocalRegisterInput,
   LogoutBrowserSessionParams,
   Material,
   MaterialInput,
@@ -2253,6 +2256,148 @@ export const useUpdateChecklistResponse = <TError = ErrorType<unknown>,
         TContext
       > => {
       return useMutation(getUpdateChecklistResponseMutationOptions(options));
+    }
+
+export const getRegisterLocalUrl = () => {
+
+
+
+
+  return `/api/auth/register-local`
+}
+
+/**
+ * @summary Register a new local (email + password) account
+ */
+export const registerLocal = async (localRegisterInput: LocalRegisterInput, options?: RequestInit): Promise<LocalAuthResponse> => {
+
+  return customFetch<LocalAuthResponse>(getRegisterLocalUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(localRegisterInput)
+  }
+);}
+
+
+
+
+
+export const getRegisterLocalMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof registerLocal>>, TError,{data: BodyType<LocalRegisterInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof registerLocal>>, TError,{data: BodyType<LocalRegisterInput>}, TContext> => {
+
+const mutationKey = ['registerLocal'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof registerLocal>>, {data: BodyType<LocalRegisterInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  registerLocal(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RegisterLocalMutationResult = NonNullable<Awaited<ReturnType<typeof registerLocal>>>
+    export type RegisterLocalMutationBody = BodyType<LocalRegisterInput>
+    export type RegisterLocalMutationError = ErrorType<void>
+
+    /**
+ * @summary Register a new local (email + password) account
+ */
+export const useRegisterLocal = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof registerLocal>>, TError,{data: BodyType<LocalRegisterInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof registerLocal>>,
+        TError,
+        {data: BodyType<LocalRegisterInput>},
+        TContext
+      > => {
+      return useMutation(getRegisterLocalMutationOptions(options));
+    }
+
+export const getLoginLocalUrl = () => {
+
+
+
+
+  return `/api/auth/login-local`
+}
+
+/**
+ * @summary Sign in with email + password
+ */
+export const loginLocal = async (localLoginInput: LocalLoginInput, options?: RequestInit): Promise<LocalAuthResponse> => {
+
+  return customFetch<LocalAuthResponse>(getLoginLocalUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(localLoginInput)
+  }
+);}
+
+
+
+
+
+export const getLoginLocalMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof loginLocal>>, TError,{data: BodyType<LocalLoginInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof loginLocal>>, TError,{data: BodyType<LocalLoginInput>}, TContext> => {
+
+const mutationKey = ['loginLocal'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof loginLocal>>, {data: BodyType<LocalLoginInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  loginLocal(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type LoginLocalMutationResult = NonNullable<Awaited<ReturnType<typeof loginLocal>>>
+    export type LoginLocalMutationBody = BodyType<LocalLoginInput>
+    export type LoginLocalMutationError = ErrorType<void>
+
+    /**
+ * @summary Sign in with email + password
+ */
+export const useLoginLocal = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof loginLocal>>, TError,{data: BodyType<LocalLoginInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof loginLocal>>,
+        TError,
+        {data: BodyType<LocalLoginInput>},
+        TContext
+      > => {
+      return useMutation(getLoginLocalMutationOptions(options));
     }
 
 export const getListJournalDaysUrl = () => {

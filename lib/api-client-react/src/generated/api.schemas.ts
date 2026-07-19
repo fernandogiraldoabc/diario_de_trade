@@ -240,6 +240,24 @@ export interface ChecklistResponseInput {
   checkedItems: string[];
 }
 
+export interface LocalRegisterInput {
+  email: string;
+  password: string;
+  firstName?: string;
+  lastName?: string;
+}
+
+export interface LocalLoginInput {
+  email: string;
+  password: string;
+}
+
+export interface LocalAuthResponse {
+  id: string;
+  email: string;
+  role: string;
+}
+
 export interface JournalTrade {
   id: number;
   journalDayId: number;

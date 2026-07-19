@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "scripts": {
-    "codegen": "orval --config ./orval.config.ts && pnpm -w run typecheck:libs"
+    "codegen": "orval --config ./orval.config.ts && node -e \"const fs=require('fs');['../../lib/api-zod/src/index.ts','../../lib/api-client-react/src/index.ts'].forEach(f=>{try{const lines=[...new Set(fs.readFileSync(f,'utf8').split('\\n'))];fs.writeFileSync(f,lines.join('\\n'));}catch{}})\" && pnpm -w run typecheck:libs"
   },
   "devDependencies": {
     "orval": "^8.21.0"

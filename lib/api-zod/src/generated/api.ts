@@ -591,6 +591,38 @@ export const UpdateChecklistResponseResponse = zod.object({
 
 
 /**
+ * @summary Register a new local (email + password) account
+ */
+export const RegisterLocalBody = zod.object({
+  "email": zod.string(),
+  "password": zod.string(),
+  "firstName": zod.string().optional(),
+  "lastName": zod.string().optional()
+})
+
+export const RegisterLocalResponse = zod.object({
+  "id": zod.string(),
+  "email": zod.string(),
+  "role": zod.string()
+})
+
+
+/**
+ * @summary Sign in with email + password
+ */
+export const LoginLocalBody = zod.object({
+  "email": zod.string(),
+  "password": zod.string()
+})
+
+export const LoginLocalResponse = zod.object({
+  "id": zod.string(),
+  "email": zod.string(),
+  "role": zod.string()
+})
+
+
+/**
  * @summary List all journal days for the authenticated student (most recent first)
  */
 export const ListJournalDaysResponseItem = zod.object({
