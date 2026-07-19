@@ -653,6 +653,20 @@ export const GetAdminEnrollmentProgressResponse = zod.object({
   "order": zod.number(),
   "createdAt": zod.coerce.date()
 }))
+})),
+  "formResponses": zod.array(zod.object({
+  "id": zod.number(),
+  "enrollmentId": zod.number(),
+  "materialId": zod.number(),
+  "response": zod.unknown().optional().describe('JSON key-value map of field responses'),
+  "submittedAt": zod.coerce.date()
+})),
+  "checklistResponses": zod.array(zod.object({
+  "id": zod.number(),
+  "enrollmentId": zod.number(),
+  "materialId": zod.number(),
+  "checkedItems": zod.array(zod.string()).describe('Array of checked item IDs'),
+  "updatedAt": zod.coerce.date()
 }))
 })
 

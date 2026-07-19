@@ -1142,7 +1142,7 @@ components:
 
     AdminEnrollmentProgress:
       type: object
-      required: [enrollmentId, courseId, courseTitle, studentName, studentEmail, progressPercent, completedMaterialIds, modules]
+      required: [enrollmentId, courseId, courseTitle, studentName, studentEmail, progressPercent, completedMaterialIds, modules, formResponses, checklistResponses]
       properties:
         enrollmentId:
           type: integer
@@ -1167,6 +1167,14 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/ModuleWithMaterials"
+        formResponses:
+          type: array
+          items:
+            $ref: "#/components/schemas/FormResponse"
+        checklistResponses:
+          type: array
+          items:
+            $ref: "#/components/schemas/ChecklistResponse"
 
     # Storage schemas
     RequestUploadUrl:

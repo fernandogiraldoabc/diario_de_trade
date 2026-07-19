@@ -5,6 +5,8 @@
  * Plataforma de Cursos API
  * OpenAPI spec version: 0.1.0
  */
+import type { ChecklistResponse } from './checklistResponse';
+import type { FormResponse } from './formResponse';
 import type { ModuleWithMaterials } from './moduleWithMaterials';
 
 export interface AdminEnrollmentProgress {
@@ -19,4 +21,6 @@ export interface AdminEnrollmentProgress {
   progressPercent: number;
   completedMaterialIds: number[];
   modules: ModuleWithMaterials[];
+  formResponses: FormResponse[];
+  checklistResponses: ChecklistResponse[];
 }

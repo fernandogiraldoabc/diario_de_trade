@@ -1,6 +1,6 @@
 import { Router, type IRouter } from "express";
 import { eq, sql } from "drizzle-orm";
-import { db, coursesTable, enrollmentsTable, materialsTable, modulesTable, progressTable, usersTable } from "@workspace/db";
+import { db, coursesTable, enrollmentsTable, materialsTable, modulesTable, progressTable, usersTable, formResponsesTable, checklistResponsesTable } from "@workspace/db";
 
 const router: IRouter = Router();
 
@@ -143,6 +143,16 @@ router.get("/admin/enrollments/:enrollmentId/progress", async (req, res): Promis
   const totalMaterials = modulesWithMaterials.reduce((sum, m) => sum + m.materials.length, 0);
   const progressPercent = totalMaterials > 0 ? Math.round((completedMaterialIds.length / totalMaterials) * 100) : 0;
 
+  const formResponses = await db
+    .select()
+    .from(formResponsesTable)
+    .where(eq(formResponsesTable.enrollmentId, enrollment.id));
+
+  const checklistResponses = await db
+    .select()
+    .from(checklistResponsesTable)
+    .where(eq(checklistResponsesTable.enrollmentId, enrollment.id));
+
   res.json({
     enrollmentId: enrollment.id,
     courseId: enrollment.courseId,
@@ -153,6 +163,8 @@ router.get("/admin/enrollments/:enrollmentId/progress", async (req, res): Promis
     progressPercent,
     completedMaterialIds,
     modules: modulesWithMaterials,
+    formResponses,
+    checklistResponses,
   });
 });
 

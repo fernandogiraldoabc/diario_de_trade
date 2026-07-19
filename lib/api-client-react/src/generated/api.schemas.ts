@@ -273,6 +273,8 @@ export interface AdminEnrollmentProgress {
   progressPercent: number;
   completedMaterialIds: number[];
   modules: ModuleWithMaterials[];
+  formResponses: FormResponse[];
+  checklistResponses: ChecklistResponse[];
 }
 
 export interface RequestUploadUrl {
