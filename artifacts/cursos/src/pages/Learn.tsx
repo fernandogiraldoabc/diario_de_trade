@@ -106,11 +106,11 @@ export default function Learn() {
     <div className="flex flex-col h-full bg-[#F9F8F4]">
       <div className="p-4 md:p-6 pb-4 border-b border-border/50 shrink-0">
         <Button asChild variant="ghost" size="sm" className="mb-4 -ml-2 text-muted-foreground h-8">
-          <Link href="/dashboard"><ArrowLeft className="mr-2 h-3.5 w-3.5" /> Dashboard</Link>
+          <Link href="/dashboard"><ArrowLeft className="mr-2 h-3.5 w-3.5" /> Início</Link>
         </Button>
-        <h2 className="font-serif font-bold text-lg mb-4 leading-tight">Course Progress</h2>
+        <h2 className="font-serif font-bold text-lg mb-4 leading-tight">Progresso do curso</h2>
         <div className="flex items-center justify-between text-xs font-medium mb-2 text-muted-foreground">
-          <span>{Math.round(progress.progressPercent)}% Complete</span>
+          <span>{Math.round(progress.progressPercent)}% concluído</span>
           <span>{progress.completedMaterialIds.length} / {allMaterials.length}</span>
         </div>
         <Progress value={progress.progressPercent} className="h-1.5 bg-border" />
@@ -220,9 +220,9 @@ export default function Learn() {
               disabled={markComplete.isPending || markIncomplete.isPending}
             >
               {isCompleted ? (
-                <><CheckCircle2 className="mr-2 h-4 w-4" /> Completed</>
+                <><CheckCircle2 className="mr-2 h-4 w-4" /> Concluído</>
               ) : (
-                "Mark Complete"
+                "Marcar como concluído"
               )}
             </Button>
           )}
@@ -244,7 +244,7 @@ export default function Learn() {
               </div>
             ) : (
               <div className="flex-1 flex items-center justify-center text-muted-foreground">
-                Select a material from the sidebar to begin.
+                Selecione um material na barra lateral para começar.
               </div>
             )}
 
@@ -256,7 +256,7 @@ export default function Learn() {
                 disabled={!prevMaterial}
                 className="bg-card"
               >
-                <ArrowLeft className="mr-2 h-4 w-4" /> Previous
+                <ArrowLeft className="mr-2 h-4 w-4" /> Anterior
               </Button>
               <Button
                 onClick={() => {
@@ -267,7 +267,7 @@ export default function Learn() {
                 }}
                 disabled={!nextMaterial}
               >
-                {isCompleted ? "Next Material" : "Complete & Continue"} <ArrowRight className="ml-2 h-4 w-4" />
+                {isCompleted ? "Próximo Material" : "Concluir & Continuar"} <ArrowRight className="ml-2 h-4 w-4" />
               </Button>
             </div>
           </div>

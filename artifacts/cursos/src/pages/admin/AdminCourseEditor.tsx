@@ -41,7 +41,7 @@ export default function AdminCourseEditor({ params }: { params: { courseId: stri
   const updateCourse = useUpdateCourse({
     mutation: {
       onSuccess: () => {
-        toast({ description: "Course updated successfully" });
+        toast({ description: "Curso atualizado com sucesso" });
         queryClient.invalidateQueries({ queryKey: getGetCourseQueryKey(courseId) });
       }
     }
@@ -69,7 +69,7 @@ export default function AdminCourseEditor({ params }: { params: { courseId: stri
   const deleteModule = useDeleteModule({
     mutation: {
       onSuccess: () => {
-        toast({ description: "Module deleted" });
+        toast({ description: "Módulo excluído" });
         queryClient.invalidateQueries({ queryKey: getGetCourseQueryKey(courseId) });
       }
     }
@@ -88,7 +88,7 @@ export default function AdminCourseEditor({ params }: { params: { courseId: stri
   }, [course]);
 
   if (isLoading) return <div className="p-8"><Skeleton className="h-[600px] w-full rounded-xl" /></div>;
-  if (!course) return <div className="p-8 text-center text-muted-foreground">Course not found</div>;
+  if (!course) return <div className="p-8 text-center text-muted-foreground">Curso não encontrado</div>;
 
   const handleSaveCourse = () => {
     updateCourse.mutate({ courseId, data: { title, description: desc } });
@@ -107,8 +107,8 @@ export default function AdminCourseEditor({ params }: { params: { courseId: stri
             <ArrowLeft className="h-5 w-5" />
           </Button>
           <div>
-            <h1 className="text-3xl font-serif font-bold tracking-tight">Edit Course</h1>
-            <p className="text-muted-foreground mt-1">Configure details and manage syllabus.</p>
+            <h1 className="text-3xl font-serif font-bold tracking-tight">Editar Curso</h1>
+            <p className="text-muted-foreground mt-1">Configure os detalhes e gerencie o conteúdo.</p>
           </div>
         </div>
         <div className="flex items-center gap-4">
@@ -118,10 +118,10 @@ export default function AdminCourseEditor({ params }: { params: { courseId: stri
               onCheckedChange={(c) => updateCourse.mutate({ courseId, data: { published: c } })}
               disabled={updateCourse.isPending}
             />
-            <span className="text-sm font-medium">{course.published ? "Published" : "Draft"}</span>
+            <span className="text-sm font-medium">{course.published ? "Publicado" : "Rascunho"}</span>
           </div>
           <Button onClick={handleSaveCourse} disabled={updateCourse.isPending} className="hover-elevate">
-            <Save className="mr-2 h-4 w-4" /> Save Details
+            <Save className="mr-2 h-4 w-4" /> Salvar
           </Button>
         </div>
       </div>
@@ -129,13 +129,13 @@ export default function AdminCourseEditor({ params }: { params: { courseId: stri
       <div className="grid md:grid-cols-3 gap-8">
         <div className="md:col-span-1 space-y-6">
           <div className="bg-card border border-border/60 rounded-xl p-6 shadow-sm space-y-4 sticky top-6">
-            <h2 className="font-serif text-lg font-semibold border-b border-border/40 pb-2">Basic Info</h2>
+            <h2 className="font-serif text-lg font-semibold border-b border-border/40 pb-2">Informações básicas</h2>
             <div className="space-y-2">
-              <Label>Title</Label>
+              <Label>Título</Label>
               <Input value={title} onChange={e => setTitle(e.target.value)} className="bg-background" />
             </div>
             <div className="space-y-2">
-              <Label>Description</Label>
+              <Label>Descrição</Label>
               <Textarea value={desc} onChange={e => setDesc(e.target.value)} rows={6} className="bg-background resize-none" />
             </div>
           </div>
@@ -143,23 +143,23 @@ export default function AdminCourseEditor({ params }: { params: { courseId: stri
 
         <div className="md:col-span-2 space-y-6">
           <div className="flex items-center justify-between">
-            <h2 className="font-serif text-2xl font-semibold">Syllabus</h2>
+            <h2 className="font-serif text-2xl font-semibold">Conteúdo</h2>
             <Dialog open={newModuleOpen} onOpenChange={setNewModuleOpen}>
               <DialogTrigger asChild>
-                <Button variant="outline" size="sm" className="bg-background"><Plus className="mr-2 h-4 w-4" /> Add Module</Button>
+                <Button variant="outline" size="sm" className="bg-background"><Plus className="mr-2 h-4 w-4" /> Adicionar módulo</Button>
               </DialogTrigger>
               <DialogContent>
                 <DialogHeader>
-                  <DialogTitle>New Module</DialogTitle>
+                  <DialogTitle>Novo Módulo</DialogTitle>
                 </DialogHeader>
                 <form onSubmit={handleAddModule} className="space-y-4 pt-4">
                   <div className="space-y-2">
-                    <Label>Module Title</Label>
-                    <Input value={newModuleTitle} onChange={e => setNewModuleTitle(e.target.value)} required placeholder="e.g. Chapter 1: Basics" />
+                    <Label>Título do módulo</Label>
+                    <Input value={newModuleTitle} onChange={e => setNewModuleTitle(e.target.value)} required placeholder="ex.: Capítulo 1: Introdução" />
                   </div>
                   <DialogFooter>
-                    <Button type="button" variant="ghost" onClick={() => setNewModuleOpen(false)}>Cancel</Button>
-                    <Button type="submit" disabled={createModule.isPending}>Add Module</Button>
+                    <Button type="button" variant="ghost" onClick={() => setNewModuleOpen(false)}>Cancelar</Button>
+                    <Button type="submit" disabled={createModule.isPending}>Adicionar módulo</Button>
                   </DialogFooter>
                 </form>
               </DialogContent>
@@ -168,7 +168,7 @@ export default function AdminCourseEditor({ params }: { params: { courseId: stri
 
           {course.modules.length === 0 ? (
             <div className="py-12 text-center border-2 border-dashed border-border/50 rounded-xl bg-secondary/10">
-              <p className="text-muted-foreground">No modules yet. Create one to start building your course.</p>
+              <p className="text-muted-foreground">Nenhum módulo ainda. Crie um para começar a montar seu curso.</p>
             </div>
           ) : (
             <Accordion type="multiple" defaultValue={course.modules.map(m => m.id.toString())} className="space-y-4">
@@ -201,7 +201,7 @@ export default function AdminCourseEditor({ params }: { params: { courseId: stri
                   <AccordionContent className="px-5 pb-5 pt-2">
                     <div className="space-y-4">
                       {module.materials.length === 0 ? (
-                        <p className="text-sm text-muted-foreground italic pl-2">No materials in this module.</p>
+                        <p className="text-sm text-muted-foreground italic pl-2">Nenhum material neste módulo.</p>
                       ) : (
                         <div className="space-y-2">
                           {module.materials.map((mat, idx) => (
@@ -217,12 +217,12 @@ export default function AdminCourseEditor({ params }: { params: { courseId: stri
                           size="sm" 
                           className="text-destructive hover:text-destructive hover:bg-destructive/10"
                           onClick={() => {
-                            if (confirm("Delete this module and all its materials?")) {
+                            if (confirm("Excluir este módulo e todos os seus materiais?")) {
                               deleteModule.mutate({ moduleId: module.id });
                             }
                           }}
                         >
-                          <Trash2 className="h-4 w-4 mr-2" /> Delete Module
+                          <Trash2 className="h-4 w-4 mr-2" /> Excluir módulo
                         </Button>
                       </div>
                     </div>
@@ -489,11 +489,11 @@ function MaterialRow({ material, index, courseId }: { material: any, index: numb
   const getItemCount = () => {
     if (material.type === 'checklist') {
       const items = (material.content as { items?: any[] } | null)?.items ?? [];
-      return items.length ? `${items.length} item${items.length > 1 ? 's' : ''}` : 'sem itens';
+      return items.length ? `${items.length} item${items.length > 1 ? 'ns' : ''}` : 'sem itens';
     }
     if (material.type === 'form') {
       const fields = (material.content as { fields?: any[] } | null)?.fields ?? [];
-      return fields.length ? `${fields.length} pergunta${fields.length > 1 ? 's' : ''}` : 'sem perguntas';
+      return fields.length ? `${fields.length} pergunta${fields.length !== 1 ? 's' : ''}` : 'sem perguntas';
     }
     return null;
   };
@@ -553,7 +553,7 @@ function AddMaterialDialog({ moduleId, courseId, nextOrder }: { moduleId: number
     mutation: {
       onSuccess: () => {
         queryClient.invalidateQueries({ queryKey: getGetCourseQueryKey(courseId) });
-        toast({ description: "Material created" });
+        toast({ description: "Material criado" });
         setOpen(false);
         reset();
       }
@@ -573,7 +573,7 @@ function AddMaterialDialog({ moduleId, courseId, nextOrder }: { moduleId: number
 
     if (type === "pdf") {
       if (!file) {
-        toast({ variant: "destructive", description: "Please select a PDF file" });
+        toast({ variant: "destructive", description: "Selecione um arquivo PDF" });
         return;
       }
       
@@ -597,19 +597,19 @@ function AddMaterialDialog({ moduleId, courseId, nextOrder }: { moduleId: number
         });
       } catch (err) {
         setIsUploading(false);
-        toast({ variant: "destructive", description: "Failed to upload file" });
+        toast({ variant: "destructive", description: "Falha ao enviar o arquivo" });
       }
     } else if (type === "checklist") {
       // Default empty checklist
       createMat.mutate({
         moduleId,
-        data: { title, type, order: nextOrder, content: { items: [{id: '1', text: 'New item'}] } }
+        data: { title, type, order: nextOrder, content: { items: [{id: '1', text: 'Novo item'}] } }
       });
     } else {
       // Default empty form
       createMat.mutate({
         moduleId,
-        data: { title, type, order: nextOrder, content: { fields: [{id: 'f1', label: 'Question 1', type: 'text', required: true}] } }
+        data: { title, type, order: nextOrder, content: { fields: [{id: 'f1', label: 'Pergunta 1', type: 'text', required: true}] } }
       });
     }
   };
@@ -617,53 +617,53 @@ function AddMaterialDialog({ moduleId, courseId, nextOrder }: { moduleId: number
   return (
     <Dialog open={open} onOpenChange={(o) => { setOpen(o); if(!o) reset(); }}>
       <DialogTrigger asChild>
-        <Button size="sm" variant="secondary"><Plus className="h-4 w-4 mr-2" /> Add Material</Button>
+        <Button size="sm" variant="secondary"><Plus className="h-4 w-4 mr-2" /> Adicionar material</Button>
       </DialogTrigger>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Add Material to Module</DialogTitle>
+          <DialogTitle>Adicionar material ao módulo</DialogTitle>
         </DialogHeader>
         <form onSubmit={handleSave} className="space-y-4 pt-4">
           <div className="space-y-2">
-            <Label>Type</Label>
+            <Label>Tipo</Label>
             <Select value={type} onValueChange={(v: any) => setType(v)}>
               <SelectTrigger>
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="pdf">PDF Document</SelectItem>
-                <SelectItem value="checklist">Interactive Checklist</SelectItem>
-                <SelectItem value="form">Form / Quiz</SelectItem>
+                <SelectItem value="pdf">Documento PDF</SelectItem>
+                <SelectItem value="checklist">Checklist Interativo</SelectItem>
+                <SelectItem value="form">Formulário / Quiz</SelectItem>
               </SelectContent>
             </Select>
           </div>
-          
+
           <div className="space-y-2">
-            <Label>Title</Label>
-            <Input value={title} onChange={e => setTitle(e.target.value)} required placeholder="e.g. Reading Assignment 1" />
+            <Label>Título</Label>
+            <Input value={title} onChange={e => setTitle(e.target.value)} required placeholder="ex.: Leitura Complementar 1" />
           </div>
 
           {type === "pdf" && (
             <div className="space-y-2">
-              <Label>PDF File</Label>
-              <Input 
-                type="file" 
+              <Label>Arquivo PDF</Label>
+              <Input
+                type="file"
                 accept="application/pdf"
                 ref={fileInputRef}
                 onChange={e => setFile(e.target.files?.[0] || null)}
                 required
               />
-              <p className="text-xs text-muted-foreground mt-1">Upload the PDF document for this material.</p>
+              <p className="text-xs text-muted-foreground mt-1">Envie o documento PDF para este material.</p>
             </div>
           )}
 
           <DialogFooter className="pt-4">
-            <Button type="button" variant="outline" onClick={() => setOpen(false)}>Cancel</Button>
+            <Button type="button" variant="outline" onClick={() => setOpen(false)}>Cancelar</Button>
             <Button type="submit" disabled={isUploading || createMat.isPending}>
               {(isUploading || createMat.isPending) ? (
-                <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> {isUploading ? "Uploading..." : "Saving..."}</>
+                <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> {isUploading ? "Enviando..." : "Salvando..."}</>
               ) : (
-                "Create Material"
+                "Criar material"
               )}
             </Button>
           </DialogFooter>

@@ -14,19 +14,20 @@ import { MoreHorizontal, Edit, Trash2, BookOpen, Plus, Eye, EyeOff } from "lucid
 import { useState } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { format } from "date-fns";
+import { ptBR } from "date-fns/locale";
 
 export default function AdminCourses() {
   const [, setLocation] = useLocation();
   const { toast } = useToast();
   const queryClient = useQueryClient();
-  
+
   const { data: courses, isLoading } = useListCourses();
-  
+
   const createCourse = useCreateCourse({
     mutation: {
       onSuccess: (course) => {
         queryClient.invalidateQueries({ queryKey: getListCoursesQueryKey() });
-        toast({ description: "Course created successfully" });
+        toast({ description: "Curso criado com sucesso" });
         setIsCreateOpen(false);
         setLocation(`/admin/courses/${course.id}`);
       }
@@ -45,7 +46,7 @@ export default function AdminCourses() {
     mutation: {
       onSuccess: () => {
         queryClient.invalidateQueries({ queryKey: getListCoursesQueryKey() });
-        toast({ description: "Course deleted successfully" });
+        toast({ description: "Curso excluído com sucesso" });
         setDeleteId(null);
       }
     }
@@ -54,7 +55,6 @@ export default function AdminCourses() {
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [newTitle, setNewTitle] = useState("");
   const [newDesc, setNewDesc] = useState("");
-  
   const [deleteId, setDeleteId] = useState<number | null>(null);
 
   const handleCreate = (e: React.FormEvent) => {
@@ -79,32 +79,32 @@ export default function AdminCourses() {
     <div className="p-8 space-y-6">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-border/50 pb-6">
         <div>
-          <h1 className="text-3xl font-serif font-bold tracking-tight">Courses</h1>
-          <p className="text-muted-foreground mt-1">Manage your curriculum and materials.</p>
+          <h1 className="text-3xl font-serif font-bold tracking-tight">Cursos</h1>
+          <p className="text-muted-foreground mt-1">Gerencie seu currículo e materiais.</p>
         </div>
-        
+
         <Dialog open={isCreateOpen} onOpenChange={setIsCreateOpen}>
           <DialogTrigger asChild>
-            <Button className="hover-elevate"><Plus className="mr-2 h-4 w-4" /> New Course</Button>
+            <Button className="hover-elevate"><Plus className="mr-2 h-4 w-4" /> Novo Curso</Button>
           </DialogTrigger>
           <DialogContent>
             <DialogHeader>
-              <DialogTitle className="font-serif text-2xl">Create Course</DialogTitle>
-              <DialogDescription>Start a new course. You can add materials later.</DialogDescription>
+              <DialogTitle className="font-serif text-2xl">Criar Curso</DialogTitle>
+              <DialogDescription>Crie um novo curso. Você pode adicionar materiais depois.</DialogDescription>
             </DialogHeader>
             <form onSubmit={handleCreate} className="space-y-4 pt-4">
               <div className="space-y-2">
-                <Label htmlFor="title">Course Title</Label>
-                <Input id="title" value={newTitle} onChange={e => setNewTitle(e.target.value)} required placeholder="e.g. Introduction to Design" />
+                <Label htmlFor="title">Título do curso</Label>
+                <Input id="title" value={newTitle} onChange={e => setNewTitle(e.target.value)} required placeholder="ex.: Introdução ao Design" />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="desc">Description</Label>
-                <Textarea id="desc" value={newDesc} onChange={e => setNewDesc(e.target.value)} rows={4} placeholder="What will students learn?" />
+                <Label htmlFor="desc">Descrição</Label>
+                <Textarea id="desc" value={newDesc} onChange={e => setNewDesc(e.target.value)} rows={4} placeholder="O que os alunos vão aprender?" />
               </div>
               <DialogFooter className="pt-4">
-                <Button type="button" variant="outline" onClick={() => setIsCreateOpen(false)}>Cancel</Button>
+                <Button type="button" variant="outline" onClick={() => setIsCreateOpen(false)}>Cancelar</Button>
                 <Button type="submit" disabled={createCourse.isPending}>
-                  {createCourse.isPending ? "Creating..." : "Create Course"}
+                  {createCourse.isPending ? "Criando..." : "Criar Curso"}
                 </Button>
               </DialogFooter>
             </form>
@@ -116,10 +116,10 @@ export default function AdminCourses() {
         <Table>
           <TableHeader className="bg-secondary/30">
             <TableRow>
-              <TableHead>Course</TableHead>
-              <TableHead>Status</TableHead>
-              <TableHead>Metrics</TableHead>
-              <TableHead>Created</TableHead>
+              <TableHead>Curso</TableHead>
+              <TableHead>Situação</TableHead>
+              <TableHead>Métricas</TableHead>
+              <TableHead>Criado em</TableHead>
               <TableHead className="w-[80px]"></TableHead>
             </TableRow>
           </TableHeader>
@@ -127,7 +127,7 @@ export default function AdminCourses() {
             {courses?.length === 0 ? (
               <TableRow>
                 <TableCell colSpan={5} className="h-32 text-center text-muted-foreground">
-                  No courses found. Create your first one!
+                  Nenhum curso encontrado. Crie o primeiro!
                 </TableCell>
               </TableRow>
             ) : (
@@ -150,24 +150,24 @@ export default function AdminCourses() {
                   </TableCell>
                   <TableCell>
                     <div className="flex items-center gap-2">
-                      <Switch 
-                        checked={course.published} 
+                      <Switch
+                        checked={course.published}
                         onCheckedChange={() => togglePublish(course.id, course.published)}
                         disabled={updateCourse.isPending}
                       />
                       <span className={`text-xs font-medium ${course.published ? 'text-green-600 dark:text-green-500' : 'text-muted-foreground'}`}>
-                        {course.published ? "Published" : "Draft"}
+                        {course.published ? "Publicado" : "Rascunho"}
                       </span>
                     </div>
                   </TableCell>
                   <TableCell>
                     <div className="text-xs space-y-1 text-muted-foreground">
-                      <div><span className="font-medium text-foreground">{course.enrollmentCount || 0}</span> students</div>
-                      <div><span className="font-medium text-foreground">{course.moduleCount || 0}</span> modules</div>
+                      <div><span className="font-medium text-foreground">{course.enrollmentCount || 0}</span> alunos</div>
+                      <div><span className="font-medium text-foreground">{course.moduleCount || 0}</span> módulos</div>
                     </div>
                   </TableCell>
                   <TableCell className="text-muted-foreground text-sm">
-                    {format(new Date(course.createdAt), "MMM d, yyyy")}
+                    {format(new Date(course.createdAt), "dd/MM/yyyy", { locale: ptBR })}
                   </TableCell>
                   <TableCell>
                     <DropdownMenu>
@@ -177,20 +177,23 @@ export default function AdminCourses() {
                         </Button>
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end" className="w-[160px]">
-                        <DropdownMenuLabel>Actions</DropdownMenuLabel>
+                        <DropdownMenuLabel>Ações</DropdownMenuLabel>
                         <DropdownMenuSeparator />
                         <DropdownMenuItem asChild>
                           <Link href={`/admin/courses/${course.id}`} className="cursor-pointer w-full flex items-center">
-                            <Edit className="mr-2 h-4 w-4" /> Edit Course
+                            <Edit className="mr-2 h-4 w-4" /> Editar curso
                           </Link>
                         </DropdownMenuItem>
                         <DropdownMenuItem onClick={() => togglePublish(course.id, course.published)}>
                           {course.published ? <EyeOff className="mr-2 h-4 w-4" /> : <Eye className="mr-2 h-4 w-4" />}
-                          {course.published ? "Unpublish" : "Publish"}
+                          {course.published ? "Despublicar" : "Publicar"}
                         </DropdownMenuItem>
                         <DropdownMenuSeparator />
-                        <DropdownMenuItem onClick={() => setDeleteId(course.id)} className="text-destructive focus:bg-destructive/10 focus:text-destructive cursor-pointer">
-                          <Trash2 className="mr-2 h-4 w-4" /> Delete
+                        <DropdownMenuItem
+                          onClick={() => setDeleteId(course.id)}
+                          className="text-destructive focus:bg-destructive/10 focus:text-destructive cursor-pointer"
+                        >
+                          <Trash2 className="mr-2 h-4 w-4" /> Excluir
                         </DropdownMenuItem>
                       </DropdownMenuContent>
                     </DropdownMenu>
@@ -205,19 +208,19 @@ export default function AdminCourses() {
       <Dialog open={!!deleteId} onOpenChange={(open) => !open && setDeleteId(null)}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Are you sure?</DialogTitle>
+            <DialogTitle>Tem certeza?</DialogTitle>
             <DialogDescription>
-              This will permanently delete the course, all its modules, materials, and student progress records. This action cannot be undone.
+              Isso excluirá permanentemente o curso, todos os seus módulos, materiais e registros de progresso dos alunos. Esta ação não pode ser desfeita.
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setDeleteId(null)}>Cancel</Button>
-            <Button 
-              variant="destructive" 
+            <Button variant="outline" onClick={() => setDeleteId(null)}>Cancelar</Button>
+            <Button
+              variant="destructive"
               onClick={() => deleteId && deleteCourse.mutate({ courseId: deleteId })}
               disabled={deleteCourse.isPending}
             >
-              {deleteCourse.isPending ? "Deleting..." : "Delete Course"}
+              {deleteCourse.isPending ? "Excluindo..." : "Excluir Curso"}
             </Button>
           </DialogFooter>
         </DialogContent>

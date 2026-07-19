@@ -27,7 +27,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
   const isAdmin = role === "admin";
 
   const studentLinks = [
-    { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
+    { href: "/dashboard", label: "Início", icon: LayoutDashboard },
     { href: "/courses", label: "Descobrir", icon: Compass },
     { href: "/meu-caminho", label: "Meu Caminho", icon: TrendingUp },
   ];

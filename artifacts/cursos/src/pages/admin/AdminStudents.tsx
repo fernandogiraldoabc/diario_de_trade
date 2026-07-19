@@ -5,6 +5,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { format } from "date-fns";
+import { ptBR } from "date-fns/locale";
 import { Search, Users, BarChart2 } from "lucide-react";
 import { useState } from "react";
 import { useLocation } from "wouter";
@@ -35,14 +36,14 @@ export default function AdminStudents() {
     <div className="p-8 space-y-6">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-border/50 pb-6">
         <div>
-          <h1 className="text-3xl font-serif font-bold tracking-tight">Students</h1>
-          <p className="text-muted-foreground mt-1">Track student progress across all courses.</p>
+          <h1 className="text-3xl font-serif font-bold tracking-tight">Alunos</h1>
+          <p className="text-muted-foreground mt-1">Acompanhe o progresso dos alunos em todos os cursos.</p>
         </div>
-        
+
         <div className="relative w-full md:w-72">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-          <Input 
-            placeholder="Search students or courses..." 
+          <Input
+            placeholder="Buscar alunos ou cursos…"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="pl-9 bg-background"
@@ -71,14 +72,18 @@ export default function AdminStudents() {
               </TableRow>
             ) : (
               filtered?.map(env => (
-                <TableRow key={env.id} className="hover:bg-secondary/30 cursor-pointer" onClick={() => setLocation(`/admin/students/${env.id}`)}>
+                <TableRow
+                  key={env.id}
+                  className="hover:bg-secondary/30 cursor-pointer"
+                  onClick={() => setLocation(`/admin/students/${env.id}`)}
+                >
                   <TableCell>
                     <div className="font-medium text-foreground">{env.studentName || "Aluno sem nome"}</div>
                     <div className="text-xs text-muted-foreground">{env.studentEmail}</div>
                   </TableCell>
                   <TableCell className="font-medium text-primary">{env.courseTitle}</TableCell>
                   <TableCell className="text-muted-foreground text-sm">
-                    {format(new Date(env.enrolledAt), "dd/MM/yyyy")}
+                    {format(new Date(env.enrolledAt), "dd/MM/yyyy", { locale: ptBR })}
                   </TableCell>
                   <TableCell>
                     <div className="flex items-center gap-3">
