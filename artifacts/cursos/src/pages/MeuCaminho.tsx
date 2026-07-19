@@ -1,11 +1,13 @@
+import { useState } from "react";
 import { useListJournalDays } from "@workspace/api-client-react";
 import { Link, useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
 import { format, parseISO } from "date-fns";
 import { ptBR } from "date-fns/locale";
-import { CalendarDays, CheckCircle2, ChevronRight, Plus, TrendingUp } from "lucide-react";
+import { CalendarDays, CheckCircle2, ChevronRight, ArrowRight, Plus, TrendingUp } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 function todayDate(): string {
@@ -16,8 +18,10 @@ export default function MeuCaminho() {
   const { data: days, isLoading } = useListJournalDays();
   const [, setLocation] = useLocation();
   const today = todayDate();
+  const [pickedDate, setPickedDate] = useState("");
 
   const handleNew = () => setLocation(`/meu-caminho/${today}`);
+  const handleGo = () => { if (pickedDate) setLocation(`/meu-caminho/${pickedDate}`); };
 
   if (isLoading) {
     return (
@@ -46,6 +50,21 @@ export default function MeuCaminho() {
         <Button onClick={handleNew} className="shrink-0 gap-2">
           <Plus className="h-4 w-4" />
           Registrar hoje
+        </Button>
+      </div>
+
+      {/* Date picker */}
+      <div className="flex items-center gap-2">
+        <Input
+          type="date"
+          max={today}
+          value={pickedDate}
+          onChange={(e) => setPickedDate(e.target.value)}
+          className="w-44"
+        />
+        <Button variant="outline" size="sm" onClick={handleGo} disabled={!pickedDate} className="gap-1.5">
+          <ArrowRight className="h-4 w-4" />
+          Ir para data
         </Button>
       </div>
 
