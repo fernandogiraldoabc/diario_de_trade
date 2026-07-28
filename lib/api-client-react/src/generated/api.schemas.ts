@@ -339,6 +339,7 @@ export interface AdminEnrollment {
   studentName?: string | null;
   /** @nullable */
   studentEmail?: string | null;
+  studentRole?: 'admin' | 'student' | 'tutor';
   enrolledAt: string;
   progressPercent: number;
 }

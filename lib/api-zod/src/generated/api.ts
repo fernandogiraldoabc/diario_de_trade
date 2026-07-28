@@ -772,6 +772,7 @@ export const ListAllEnrollmentsResponseItem = zod.object({
   "studentId": zod.string(),
   "studentName": zod.string().nullish(),
   "studentEmail": zod.string().nullish(),
+  "studentRole": zod.enum(['admin', 'student', 'tutor']).optional(),
   "enrolledAt": zod.coerce.date(),
   "progressPercent": zod.number()
 })

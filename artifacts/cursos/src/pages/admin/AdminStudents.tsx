@@ -101,7 +101,7 @@ export default function AdminStudents() {
               </TableRow>
             ) : (
               filtered?.map(env => {
-                const studentRole = (env as any).studentRole as "student" | "tutor" | "admin";
+                const studentRole = env.studentRole ?? "student";
                 const isTutor = studentRole === "tutor";
                 return (
                   <TableRow
