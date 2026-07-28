@@ -19,6 +19,7 @@ export type AuthUserRole = typeof AuthUserRole[keyof typeof AuthUserRole];
 export const AuthUserRole = {
   admin: 'admin',
   student: 'student',
+  tutor: 'tutor',
 } as const;
 
 export interface AuthUser {

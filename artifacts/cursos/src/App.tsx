@@ -2,6 +2,7 @@ import { AppLayout } from "@/components/layout/Shell";
 import { Route, Switch, Router as WouterRouter } from "wouter";
 import { ProtectedRoute } from "@/components/layout/ProtectedRoute";
 import { AdminRoute } from "@/components/layout/AdminRoute";
+import { TutorRoute } from "@/components/layout/TutorRoute";
 import Home from "@/pages/Home";
 import Dashboard from "@/pages/Dashboard";
 import Catalog from "@/pages/Catalog";
@@ -16,6 +17,9 @@ import MeuCaminho from "@/pages/MeuCaminho";
 import MeuCaminhoDay from "@/pages/MeuCaminhoDay";
 import AdminStudentJournal from "@/pages/admin/AdminStudentJournal";
 import AdminStudentJournalDay from "@/pages/admin/AdminStudentJournalDay";
+import TutorDashboard from "@/pages/tutor/TutorDashboard";
+import TutorStudentJournal from "@/pages/tutor/TutorStudentJournal";
+import TutorStudentJournalDay from "@/pages/tutor/TutorStudentJournalDay";
 import NotFound from "@/pages/not-found";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
@@ -54,6 +58,10 @@ function Router() {
               <AdminRoute path="/admin/students/:enrollmentId" component={AdminStudentProgress} />
               <AdminRoute path="/admin/students/:enrollmentId/journal" component={AdminStudentJournal} />
               <AdminRoute path="/admin/students/:enrollmentId/journal/:date" component={AdminStudentJournalDay} />
+
+              <TutorRoute path="/tutor/students" component={TutorDashboard} />
+              <TutorRoute path="/tutor/students/:enrollmentId/journal" component={TutorStudentJournal} />
+              <TutorRoute path="/tutor/students/:enrollmentId/journal/:date" component={TutorStudentJournalDay} />
               
               <Route component={NotFound} />
             </Switch>

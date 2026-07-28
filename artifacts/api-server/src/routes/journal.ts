@@ -20,6 +20,14 @@ function requireAdmin(req: any, res: any): boolean {
   return true;
 }
 
+function requireTutorOrAdmin(req: any, res: any): boolean {
+  if (!req.isAuthenticated() || (req.user.role !== "admin" && req.user.role !== "tutor")) {
+    res.status(403).json({ error: "Forbidden" });
+    return false;
+  }
+  return true;
+}
+
 // ─── helpers ─────────────────────────────────────────────────────────────────
 
 async function getDayWithTrades(dayId: number) {
@@ -221,9 +229,9 @@ router.delete("/journal/trades/:tradeId", async (req, res): Promise<void> => {
 
 // ─── Admin-only endpoints ─────────────────────────────────────────────────────
 
-// GET /admin/enrollments/:enrollmentId/journal
+// GET /admin/enrollments/:enrollmentId/journal  (admin + tutor)
 router.get("/admin/enrollments/:enrollmentId/journal", async (req, res): Promise<void> => {
-  if (!requireAdmin(req, res)) return;
+  if (!requireTutorOrAdmin(req, res)) return;
   const enrollmentId = parseInt(req.params.enrollmentId);
   if (isNaN(enrollmentId)) { res.status(400).json({ error: "Invalid enrollmentId" }); return; }
 
@@ -241,9 +249,9 @@ router.get("/admin/enrollments/:enrollmentId/journal", async (req, res): Promise
   res.json(days);
 });
 
-// GET /admin/enrollments/:enrollmentId/journal/:date
+// GET /admin/enrollments/:enrollmentId/journal/:date  (admin + tutor)
 router.get("/admin/enrollments/:enrollmentId/journal/:date", async (req, res): Promise<void> => {
-  if (!requireAdmin(req, res)) return;
+  if (!requireTutorOrAdmin(req, res)) return;
   const enrollmentId = parseInt(req.params.enrollmentId);
   if (isNaN(enrollmentId)) { res.status(400).json({ error: "Invalid enrollmentId" }); return; }
   const { date } = req.params;

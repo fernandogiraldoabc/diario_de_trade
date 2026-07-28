@@ -1,0 +1,98 @@
+import { useListAllEnrollments } from "@workspace/api-client-react";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { Search, Users, TrendingUp } from "lucide-react";
+import { useState } from "react";
+import { useLocation } from "wouter";
+
+export default function TutorDashboard() {
+  const { data: enrollments, isLoading } = useListAllEnrollments();
+  const [search, setSearch] = useState("");
+  const [, setLocation] = useLocation();
+
+  const filtered = enrollments?.filter(e => {
+    const term = search.toLowerCase();
+    const name = (e.studentName || "").toLowerCase();
+    const email = (e.studentEmail || "").toLowerCase();
+    const course = (e.courseTitle || "").toLowerCase();
+    return name.includes(term) || email.includes(term) || course.includes(term);
+  });
+
+  if (isLoading) {
+    return (
+      <div className="p-8 space-y-8">
+        <Skeleton className="h-10 w-48" />
+        <Skeleton className="h-[400px] w-full rounded-xl" />
+      </div>
+    );
+  }
+
+  return (
+    <div className="p-8 space-y-6">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-border/50 pb-6">
+        <div>
+          <h1 className="text-3xl font-serif font-bold tracking-tight">Alunos</h1>
+          <p className="text-muted-foreground mt-1">Selecione um aluno para visualizar o diário de trades.</p>
+        </div>
+
+        <div className="relative w-full md:w-72">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+          <Input
+            placeholder="Buscar alunos ou cursos…"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            className="pl-9 bg-background"
+          />
+        </div>
+      </div>
+
+      <div className="border border-border/60 rounded-xl overflow-hidden bg-card shadow-sm">
+        <Table>
+          <TableHeader className="bg-secondary/30">
+            <TableRow>
+              <TableHead>Aluno</TableHead>
+              <TableHead>Curso</TableHead>
+              <TableHead className="w-[60px]"></TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {filtered?.length === 0 ? (
+              <TableRow>
+                <TableCell colSpan={3} className="h-40 text-center">
+                  <Users className="h-8 w-8 text-muted-foreground mx-auto mb-2 opacity-50" />
+                  <p className="text-muted-foreground">Nenhum aluno encontrado.</p>
+                </TableCell>
+              </TableRow>
+            ) : (
+              filtered?.map(env => (
+                <TableRow
+                  key={env.id}
+                  className="hover:bg-secondary/30 cursor-pointer"
+                  onClick={() => setLocation(`/tutor/students/${env.id}/journal`)}
+                >
+                  <TableCell>
+                    <div className="font-medium text-foreground">{env.studentName || "Aluno sem nome"}</div>
+                    <div className="text-xs text-muted-foreground">{env.studentEmail}</div>
+                  </TableCell>
+                  <TableCell className="font-medium text-primary">{env.courseTitle}</TableCell>
+                  <TableCell>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="h-8 w-8 text-muted-foreground hover:text-primary"
+                      onClick={(e) => { e.stopPropagation(); setLocation(`/tutor/students/${env.id}/journal`); }}
+                    >
+                      <TrendingUp className="h-4 w-4" />
+                    </Button>
+                  </TableCell>
+                </TableRow>
+              ))
+            )}
+          </TableBody>
+        </Table>
+      </div>
+    </div>
+  );
+}

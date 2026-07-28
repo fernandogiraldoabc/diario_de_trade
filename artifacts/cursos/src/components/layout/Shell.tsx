@@ -25,6 +25,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
   const [location] = useLocation();
 
   const isAdmin = role === "admin";
+  const isTutor = role === "tutor";
 
   const studentLinks = [
     { href: "/dashboard", label: "Início", icon: LayoutDashboard },
@@ -38,14 +39,21 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
     { href: "/admin/students", label: "Alunos", icon: Users },
   ];
 
-  const links = isAdmin ? adminLinks : studentLinks;
+  const tutorLinks = [
+    { href: "/tutor/students", label: "Alunos", icon: Users },
+  ];
+
+  const links = isAdmin ? adminLinks : isTutor ? tutorLinks : studentLinks;
+
+  const roleLabel = isAdmin ? "Administrador" : isTutor ? "Tutor" : "Aluno";
+  const homeHref = isAdmin ? "/admin" : isTutor ? "/tutor/students" : "/dashboard";
 
   return (
     <SidebarProvider>
       <div className="flex min-h-screen w-full bg-background text-foreground">
         <Sidebar className="border-r border-border/50 bg-card">
           <SidebarHeader className="p-4 border-b border-border/50">
-            <Link href={isAdmin ? "/admin" : "/dashboard"} className="flex items-center gap-2 px-2 hover:opacity-80 transition-opacity">
+            <Link href={homeHref} className="flex items-center gap-2 px-2 hover:opacity-80 transition-opacity">
               <div className="flex h-8 w-8 items-center justify-center rounded-md bg-primary text-primary-foreground">
                 <GraduationCap className="h-5 w-5" />
               </div>
@@ -83,7 +91,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
               </Avatar>
               <div className="flex flex-col overflow-hidden">
                 <span className="text-sm font-medium truncate">{user?.firstName} {user?.lastName}</span>
-                <span className="text-xs text-muted-foreground truncate">{isAdmin ? "Administrador" : "Aluno"}</span>
+                <span className="text-xs text-muted-foreground truncate">{roleLabel}</span>
               </div>
             </div>
             <Button variant="ghost" className="w-full justify-start text-muted-foreground hover:text-foreground" onClick={logout}>

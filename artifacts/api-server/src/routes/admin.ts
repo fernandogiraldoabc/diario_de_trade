@@ -12,6 +12,14 @@ function requireAdmin(req: any, res: any): boolean {
   return true;
 }
 
+function requireTutorOrAdmin(req: any, res: any): boolean {
+  if (!req.isAuthenticated() || (req.user.role !== "admin" && req.user.role !== "tutor")) {
+    res.status(403).json({ error: "Forbidden" });
+    return false;
+  }
+  return true;
+}
+
 // GET /admin/stats
 router.get("/admin/stats", async (req, res): Promise<void> => {
   if (!requireAdmin(req, res)) return;
@@ -37,9 +45,9 @@ router.get("/admin/stats", async (req, res): Promise<void> => {
   });
 });
 
-// GET /admin/enrollments
+// GET /admin/enrollments  (admin + tutor)
 router.get("/admin/enrollments", async (req, res): Promise<void> => {
-  if (!requireAdmin(req, res)) return;
+  if (!requireTutorOrAdmin(req, res)) return;
 
   const rows = await db
     .select({
@@ -49,6 +57,7 @@ router.get("/admin/enrollments", async (req, res): Promise<void> => {
       studentId: enrollmentsTable.studentId,
       studentName: sql<string>`concat(${usersTable.firstName}, ' ', ${usersTable.lastName})`,
       studentEmail: usersTable.email,
+      studentRole: usersTable.role,
       enrolledAt: enrollmentsTable.enrolledAt,
     })
     .from(enrollmentsTable)
@@ -166,6 +175,24 @@ router.get("/admin/enrollments/:enrollmentId/progress", async (req, res): Promis
     formResponses,
     checklistResponses,
   });
+});
+
+// PUT /admin/users/:userId/role  — toggle between student and tutor (admin only)
+router.put("/admin/users/:userId/role", async (req, res): Promise<void> => {
+  if (!requireAdmin(req, res)) return;
+  const { userId } = req.params;
+  const { role } = req.body;
+  if (!["student", "tutor"].includes(role)) {
+    res.status(400).json({ error: "Papel inválido. Permitido: student, tutor" });
+    return;
+  }
+  const [user] = await db
+    .update(usersTable)
+    .set({ role })
+    .where(eq(usersTable.id, userId))
+    .returning({ id: usersTable.id, role: usersTable.role });
+  if (!user) { res.status(404).json({ error: "Usuário não encontrado" }); return; }
+  res.json(user);
 });
 
 export default router;
