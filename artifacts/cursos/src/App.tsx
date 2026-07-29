@@ -24,6 +24,9 @@ import NotFound from "@/pages/not-found";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { setUnauthorizedHandler } from "@workspace/api-client-react";
+import { useEffect } from "react";
+import { useLocation } from "wouter";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -33,6 +36,18 @@ const queryClient = new QueryClient({
     },
   },
 });
+
+function UnauthorizedHandler() {
+  const [, setLocation] = useLocation();
+  useEffect(() => {
+    setUnauthorizedHandler(() => {
+      queryClient.clear();
+      setLocation("/");
+    });
+    return () => setUnauthorizedHandler(null);
+  }, [setLocation]);
+  return null;
+}
 
 function Router() {
   return (
@@ -77,6 +92,7 @@ function App() {
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
         <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, '')}>
+          <UnauthorizedHandler />
           <Router />
         </WouterRouter>
         <Toaster />
