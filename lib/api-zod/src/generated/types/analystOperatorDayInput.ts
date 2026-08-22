@@ -5,12 +5,10 @@
  * Plataforma de Cursos API
  * OpenAPI spec version: 0.1.0
  */
-import type { AnalystOperatorTag } from './analystOperatorTag';
 
 export interface AnalystOperatorDayInput {
   /** @nullable */
   comparisonImageUrl?: string | null;
   /** @nullable */
   operatorText?: string | null;
-  tags?: AnalystOperatorTag[];
 }

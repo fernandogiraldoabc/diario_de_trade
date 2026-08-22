@@ -348,6 +348,7 @@ export interface AnalystOperatorTrade {
   analystR?: number | null;
   /** @nullable */
   operatorR?: number | null;
+  tags: AnalystOperatorTag[];
   order: number;
   classification: AnalystOperatorClassification;
   createdAt: string;
@@ -366,6 +367,7 @@ export interface AnalystOperatorTradeInput {
      * @nullable
      */
   operatorR?: number | null;
+  tags?: AnalystOperatorTag[];
   order?: number;
 }
 
@@ -377,7 +379,6 @@ export interface AnalystOperatorDay {
   comparisonImageUrl?: string | null;
   /** @nullable */
   operatorText?: string | null;
-  tags: AnalystOperatorTag[];
   classification: AnalystOperatorClassification;
   /** @nullable */
   analystTotalR: number | null;
@@ -396,7 +397,6 @@ export interface AnalystOperatorDayInput {
   comparisonImageUrl?: string | null;
   /** @nullable */
   operatorText?: string | null;
-  tags?: AnalystOperatorTag[];
 }
 
 export interface AdminStats {

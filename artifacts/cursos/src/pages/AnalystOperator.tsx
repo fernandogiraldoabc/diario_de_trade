@@ -133,17 +133,6 @@ export default function AnalystOperator() {
                         <p className="font-medium text-sm">
                           {format(parseISO(day.date), "EEEE, d 'de' MMMM 'de' yyyy", { locale: ptBR })}
                         </p>
-                        <div className="flex items-center gap-2 mt-1">
-                          {day.tags && day.tags.length > 0 ? (
-                            day.tags.map(tag => (
-                              <span key={tag} className="text-[10px] uppercase font-semibold text-muted-foreground bg-secondary px-1.5 py-0.5 rounded-md">
-                                {tag.split(' - ')[0]}
-                              </span>
-                            ))
-                          ) : (
-                            <span className="text-xs text-muted-foreground italic">Nenhuma tag</span>
-                          )}
-                        </div>
                       </div>
                     </div>
                     <div className="flex items-center gap-2 shrink-0">

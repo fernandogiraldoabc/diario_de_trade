@@ -34,7 +34,7 @@ function TradeCard({
 }: {
   trade: AnalystOperatorTrade;
   index: number;
-  onUpdate: (id: number, data: { analystR?: number | null; operatorR?: number | null; order?: number }) => void;
+  onUpdate: (id: number, data: { analystR?: number | null; operatorR?: number | null; tags?: AnalystOperatorTag[]; order?: number }) => void;
   onDelete: (id: number) => void;
   onMove: (direction: "up" | "down") => void;
   canMoveUp: boolean;
@@ -42,6 +42,7 @@ function TradeCard({
 }) {
   const [analystR, setAnalystR] = useState(trade.analystR?.toString() ?? "");
   const [operatorR, setOperatorR] = useState(trade.operatorR?.toString() ?? "");
+  const [selectedTags, setSelectedTags] = useState<AnalystOperatorTag[]>(trade.tags ?? []);
 
   const analystRef = useRef(analystR);
   const operatorRef = useRef(operatorR);
@@ -55,8 +56,9 @@ function TradeCard({
       seededId.current = trade.id;
       setAnalystR(trade.analystR?.toString() ?? "");
       setOperatorR(trade.operatorR?.toString() ?? "");
+      setSelectedTags(trade.tags ?? []);
     }
-  }, [trade.id, trade.analystR, trade.operatorR]);
+  }, [trade.id, trade.analystR, trade.operatorR, trade.tags]);
 
   const debounceTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -90,6 +92,14 @@ function TradeCard({
     scheduleSave();
   };
 
+  const handleTagToggle = (tag: AnalystOperatorTag) => {
+    const nextTags = selectedTags.includes(tag)
+      ? selectedTags.filter((selectedTag) => selectedTag !== tag)
+      : [...selectedTags, tag];
+    setSelectedTags(nextTags);
+    onUpdate(trade.id, { tags: nextTags });
+  };
+
   const handleBlur = () => {
     if (debounceTimer.current) clearTimeout(debounceTimer.current);
     const aVal = analystRef.current ? parseFloat(analystRef.current) : null;
@@ -106,7 +116,8 @@ function TradeCard({
         <span className="text-xs uppercase font-bold text-muted-foreground tracking-wider mb-1">Trade</span>
         <span className="text-xl font-serif font-bold text-foreground">#{index + 1}</span>
       </div>
-      <div className="flex-1 p-4 grid grid-cols-2 gap-4">
+      <div className="flex-1 p-4 space-y-4">
+        <div className="grid grid-cols-2 gap-4">
         <div className="space-y-2">
           <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">R do Analista (Ideal)</label>
           <div className="relative">
@@ -131,6 +142,37 @@ function TradeCard({
               onBlur={handleBlur}
               className="bg-background font-mono"
             />
+          </div>
+        </div>
+        </div>
+        <div className="space-y-2">
+          <div className="flex items-center gap-2">
+            <Tag className="h-4 w-4 text-primary" />
+            <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Erros deste trade</span>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {Object.values(AnalystOperatorTag).map((tag) => {
+              const isSelected = selectedTags.includes(tag);
+              return (
+                <label
+                  key={`${trade.id}-${tag}`}
+                  htmlFor={`trade-${trade.id}-tag-${tag}`}
+                  className={cn(
+                    "flex items-center gap-2 rounded-lg border px-2.5 py-2 cursor-pointer transition-colors",
+                    isSelected
+                      ? "border-primary/40 bg-primary/5 text-primary"
+                      : "border-border/50 text-muted-foreground hover:border-primary/30",
+                  )}
+                >
+                  <Checkbox
+                    id={`trade-${trade.id}-tag-${tag}`}
+                    checked={isSelected}
+                    onCheckedChange={() => handleTagToggle(tag)}
+                  />
+                  <span className="text-xs font-medium">{tag}</span>
+                </label>
+              );
+            })}
           </div>
         </div>
       </div>
@@ -195,7 +237,6 @@ export default function AnalystOperatorDay({ params }: { params: { date: string 
 
   const [comparisonImage, setComparisonImage] = useState<string | null>(null);
   const [operatorText, setOperatorText] = useState("");
-  const [selectedTags, setSelectedTags] = useState<string[]>([]);
   const [dirty, setDirty] = useState(false);
 
   const seeded = useRef(false);
@@ -204,7 +245,6 @@ export default function AnalystOperatorDay({ params }: { params: { date: string 
       seeded.current = true;
       setComparisonImage(day.comparisonImageUrl ?? null);
       setOperatorText(day.operatorText ?? "");
-      setSelectedTags(day.tags ?? []);
     }
   }, [day]);
 
@@ -243,16 +283,8 @@ export default function AnalystOperatorDay({ params }: { params: { date: string 
       data: {
         comparisonImageUrl: comparisonImage || null,
         operatorText: operatorText || null,
-        tags: selectedTags as any[],
       },
     });
-  };
-
-  const handleTagToggle = (tag: string) => {
-    setSelectedTags(prev => 
-      prev.includes(tag) ? prev.filter(t => t !== tag) : [...prev, tag]
-    );
-    setDirty(true);
   };
 
   if (isLoading) {
@@ -286,10 +318,8 @@ export default function AnalystOperatorDay({ params }: { params: { date: string 
     catch { return date; }
   })();
 
-  const availableTags = Object.values(AnalystOperatorTag);
-
   return (
-    <div className="p-8 max-w-3xl mx-auto space-y-10">
+    <div className="p-8 max-w-5xl mx-auto space-y-10">
       {/* Header */}
       <div className="flex items-center gap-3 border-b border-border/50 pb-6">
         <Button variant="ghost" size="icon" asChild className="-ml-2 shrink-0">
@@ -345,6 +375,7 @@ export default function AnalystOperatorDay({ params }: { params: { date: string 
             value={comparisonImage}
             onChange={(path) => { setComparisonImage(path); setDirty(true); }}
             label="Enviar imagem do gráfico comparativo"
+            className="w-full"
           />
         </div>
       </section>
@@ -427,48 +458,7 @@ export default function AnalystOperatorDay({ params }: { params: { date: string 
         </div>
       </section>
 
-      {/* ─── Section 4: Tags ─── */}
-      <section className="space-y-4">
-        <div>
-          <h2 className="font-serif text-xl font-semibold flex items-center gap-2">
-            <Tag className="h-5 w-5 text-primary" />
-            Comportamentos Observados
-          </h2>
-          <p className="text-sm text-muted-foreground mt-0.5">
-            Marque os vícios operacionais identificados neste dia.
-          </p>
-        </div>
-
-        <div className="grid gap-3 sm:grid-cols-2 md:grid-cols-3">
-          {availableTags.map((tag) => {
-            const isSelected = selectedTags.includes(tag);
-            return (
-              <label
-                key={tag} 
-                htmlFor={`tag-${tag}`}
-                className={cn(
-                  "flex items-center gap-3 p-4 rounded-xl border-2 cursor-pointer transition-all hover-elevate",
-                  isSelected 
-                    ? "border-primary/40 bg-primary/5 shadow-sm" 
-                    : "border-border/40 bg-card hover:border-primary/20"
-                )}
-              >
-                <Checkbox 
-                  checked={isSelected}
-                  onCheckedChange={() => handleTagToggle(tag)}
-                  id={`tag-${tag}`}
-                />
-                <div className="grid gap-1.5 leading-none">
-                  <span className="text-sm font-semibold">{tag.split(' - ')[0]}</span>
-                  <p className="text-xs text-muted-foreground">
-                    {tag.split(' - ')[1]}
-                  </p>
-                </div>
-              </label>
-            );
-          })}
-        </div>
-        
+      <section>
         <Button
           onClick={handleSave}
           disabled={upsert.isPending}

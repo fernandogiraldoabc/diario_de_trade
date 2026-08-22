@@ -216,7 +216,6 @@ router.put("/analyst-operator/:date", async (req, res): Promise<void> => {
   const values: Partial<typeof analystOperatorDaysTable.$inferInsert> = {};
   if (body.data.comparisonImageUrl !== undefined) values.comparisonImageUrl = body.data.comparisonImageUrl ?? null;
   if (body.data.operatorText !== undefined) values.operatorText = body.data.operatorText ?? null;
-  if (body.data.tags !== undefined) values.tags = body.data.tags;
 
   const [updated] = Object.keys(values).length
     ? await db
@@ -259,6 +258,7 @@ router.post("/analyst-operator/:date/trades", async (req, res): Promise<void> =>
       analystOperatorDayId: day.id,
       analystR: body.data.analystR ?? null,
       operatorR: body.data.operatorR ?? null,
+      tags: body.data.tags ?? [],
       order: body.data.order ?? existingTrades.length,
     })
     .returning();
@@ -300,6 +300,7 @@ router.put("/analyst-operator/trades/:tradeId", async (req, res): Promise<void> 
   const values: Partial<typeof analystOperatorTradesTable.$inferInsert> = {};
   if (body.data.analystR !== undefined) values.analystR = body.data.analystR ?? null;
   if (body.data.operatorR !== undefined) values.operatorR = body.data.operatorR ?? null;
+  if (body.data.tags !== undefined) values.tags = body.data.tags;
   if (body.data.order !== undefined) values.order = body.data.order;
 
   const [updated] = Object.keys(values).length

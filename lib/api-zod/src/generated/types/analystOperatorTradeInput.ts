@@ -5,6 +5,7 @@
  * Plataforma de Cursos API
  * OpenAPI spec version: 0.1.0
  */
+import type { AnalystOperatorTag } from './analystOperatorTag';
 
 export interface AnalystOperatorTradeInput {
   /**
@@ -19,5 +20,6 @@ export interface AnalystOperatorTradeInput {
      * @nullable
      */
   operatorR?: number | null;
+  tags?: AnalystOperatorTag[];
   order?: number;
 }

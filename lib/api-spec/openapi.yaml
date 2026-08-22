@@ -1634,7 +1634,7 @@ components:
 
     AnalystOperatorTrade:
       type: object
-      required: [id, analystOperatorDayId, order, createdAt, classification]
+      required: [id, analystOperatorDayId, tags, order, createdAt, classification]
       properties:
         id:
           type: integer
@@ -1644,6 +1644,10 @@ components:
           type: ["number", "null"]
         operatorR:
           type: ["number", "null"]
+        tags:
+          type: array
+          items:
+            $ref: "#/components/schemas/AnalystOperatorTag"
         order:
           type: integer
         classification:
@@ -1665,12 +1669,16 @@ components:
           minimum: -99.9
           maximum: 99.9
           multipleOf: 0.1
+        tags:
+          type: array
+          items:
+            $ref: "#/components/schemas/AnalystOperatorTag"
         order:
           type: integer
 
     AnalystOperatorDay:
       type: object
-      required: [id, studentId, date, tags, classification, analystTotalR, operatorTotalR, createdAt, updatedAt]
+      required: [id, studentId, date, classification, analystTotalR, operatorTotalR, createdAt, updatedAt]
       properties:
         id:
           type: integer
@@ -1682,10 +1690,6 @@ components:
           type: ["string", "null"]
         operatorText:
           type: ["string", "null"]
-        tags:
-          type: array
-          items:
-            $ref: "#/components/schemas/AnalystOperatorTag"
         classification:
           $ref: "#/components/schemas/AnalystOperatorClassification"
         analystTotalR:
@@ -1717,10 +1721,6 @@ components:
           type: ["string", "null"]
         operatorText:
           type: ["string", "null"]
-        tags:
-          type: array
-          items:
-            $ref: "#/components/schemas/AnalystOperatorTag"
 
     # Admin schemas
     AdminStats:

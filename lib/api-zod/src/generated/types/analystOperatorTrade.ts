@@ -6,6 +6,7 @@
  * OpenAPI spec version: 0.1.0
  */
 import type { AnalystOperatorClassification } from './analystOperatorClassification';
+import type { AnalystOperatorTag } from './analystOperatorTag';
 
 export interface AnalystOperatorTrade {
   id: number;
@@ -14,6 +15,7 @@ export interface AnalystOperatorTrade {
   analystR?: number | null;
   /** @nullable */
   operatorR?: number | null;
+  tags: AnalystOperatorTag[];
   order: number;
   classification: AnalystOperatorClassification;
   createdAt: Date;

@@ -3,7 +3,7 @@ import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
-import { ArrowLeft, Scale, BarChart2, Tag, BookOpen, Calculator } from "lucide-react";
+import { ArrowLeft, Scale, BarChart2, BookOpen, Calculator } from "lucide-react";
 import { format, parseISO } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { cn } from "@/lib/utils";
@@ -41,7 +41,7 @@ export default function AdminAnalystOperatorDay({ params }: { params: { enrollme
   const trades = day?.trades ?? [];
 
   return (
-    <div className="p-8 max-w-3xl mx-auto space-y-10">
+    <div className="p-8 max-w-5xl mx-auto space-y-10">
       <div className="flex items-center gap-3 border-b border-border/50 pb-6">
         <Button variant="ghost" size="icon" asChild className="-ml-2 shrink-0">
           <Link href={`/admin/students/${enrollmentId}/analista-operador`}>
@@ -119,6 +119,15 @@ export default function AdminAnalystOperatorDay({ params }: { params: { enrollme
                         <span className="text-lg font-mono">{trade.operatorR != null ? trade.operatorR.toFixed(1) : '-'}</span>
                       </div>
                     </div>
+                    {trade.tags.length > 0 && (
+                      <div className="flex flex-wrap items-center gap-1.5 px-4 pb-4 md:pb-0 md:pr-4">
+                        {trade.tags.map((tag) => (
+                          <Badge key={tag} variant="secondary" className="text-[10px] font-medium text-primary bg-primary/5">
+                            {tag}
+                          </Badge>
+                        ))}
+                      </div>
+                    )}
                     <div className="flex items-center justify-center p-3 border-t md:border-t-0 md:border-l border-border/40 bg-secondary/10">
                       <span className={cn(
                         "text-[10px] px-2 py-0.5 rounded-full font-bold uppercase tracking-widest",
@@ -148,25 +157,6 @@ export default function AdminAnalystOperatorDay({ params }: { params: { enrollme
             </div>
           </section>
 
-          <section className="space-y-4">
-            <div>
-              <h2 className="font-serif text-xl font-semibold flex items-center gap-2">
-                <Tag className="h-5 w-5 text-primary" />
-                Comportamentos Observados
-              </h2>
-            </div>
-            {day.tags && day.tags.length > 0 ? (
-              <div className="flex flex-wrap gap-2">
-                {day.tags.map(tag => (
-                  <Badge key={tag} variant="secondary" className="px-3 py-1.5 font-medium border-primary/20 text-primary bg-primary/5">
-                    {tag.replace(/_/g, ' ')}
-                  </Badge>
-                ))}
-              </div>
-            ) : (
-              <p className="text-muted-foreground italic bg-card border border-border/60 rounded-xl p-4 shadow-sm">Nenhum comportamento marcado.</p>
-            )}
-          </section>
         </>
       ) : (
         <p className="text-center text-muted-foreground">Registro não encontrado.</p>
