@@ -1,4 +1,4 @@
-import { pgTable, serial, text, boolean, integer, timestamp, jsonb, pgEnum } from "drizzle-orm/pg-core";
+import { pgTable, serial, text, boolean, integer, timestamp, jsonb, pgEnum, doublePrecision, uniqueIndex } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod/v4";
 import { usersTable } from "./auth";
@@ -118,6 +118,39 @@ export const journalTradesTable = pgTable("journal_trades", {
     .references(() => journalDaysTable.id, { onDelete: "cascade" }),
   imageUrl: text("image_url"),
   text: text("text"),
+  order: integer("order").notNull().default(0),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+// ─── Analyst x Operator ───────────────────────────────────────────────────────
+
+export const analystOperatorDaysTable = pgTable(
+  "analyst_operator_days",
+  {
+    id: serial("id").primaryKey(),
+    studentId: text("student_id")
+      .notNull()
+      .references(() => usersTable.id, { onDelete: "cascade" }),
+    date: text("date").notNull(), // YYYY-MM-DD
+    comparisonImageUrl: text("comparison_image_url"),
+    operatorText: text("operator_text"),
+    tags: text("tags").array().notNull().default([]),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .notNull()
+      .defaultNow()
+      .$onUpdate(() => new Date()),
+  },
+  (table) => [uniqueIndex("analyst_operator_days_student_date_unique").on(table.studentId, table.date)],
+);
+
+export const analystOperatorTradesTable = pgTable("analyst_operator_trades", {
+  id: serial("id").primaryKey(),
+  analystOperatorDayId: integer("analyst_operator_day_id")
+    .notNull()
+    .references(() => analystOperatorDaysTable.id, { onDelete: "cascade" }),
+  analystR: doublePrecision("analyst_r"),
+  operatorR: doublePrecision("operator_r"),
   order: integer("order").notNull().default(0),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });

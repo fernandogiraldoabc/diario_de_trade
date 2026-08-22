@@ -10,6 +10,7 @@ import progressRouter from "./progress";
 import usersRouter from "./users";
 import adminRouter from "./admin";
 import journalRouter from "./journal";
+import analystOperatorRouter from "./analyst-operator";
 
 const router: IRouter = Router();
 
@@ -24,5 +25,6 @@ router.use(progressRouter);
 router.use(usersRouter);
 router.use(adminRouter);
 router.use(journalRouter);
+router.use(analystOperatorRouter);
 
 export default router;

@@ -20,6 +20,12 @@ import AdminStudentJournalDay from "@/pages/admin/AdminStudentJournalDay";
 import TutorDashboard from "@/pages/tutor/TutorDashboard";
 import TutorStudentJournal from "@/pages/tutor/TutorStudentJournal";
 import TutorStudentJournalDay from "@/pages/tutor/TutorStudentJournalDay";
+import AnalystOperator from "@/pages/AnalystOperator";
+import AnalystOperatorDay from "@/pages/AnalystOperatorDay";
+import AdminAnalystOperator from "@/pages/admin/AdminAnalystOperator";
+import AdminAnalystOperatorDay from "@/pages/admin/AdminAnalystOperatorDay";
+import TutorAnalystOperator from "@/pages/tutor/TutorAnalystOperator";
+import TutorAnalystOperatorDay from "@/pages/tutor/TutorAnalystOperatorDay";
 import NotFound from "@/pages/not-found";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
@@ -65,6 +71,8 @@ function Router() {
               <ProtectedRoute path="/learn/:enrollmentId" component={Learn} />
               <ProtectedRoute path="/meu-caminho" component={MeuCaminho} />
               <ProtectedRoute path="/meu-caminho/:date" component={MeuCaminhoDay} />
+              <ProtectedRoute path="/analista-operador" component={AnalystOperator} />
+              <ProtectedRoute path="/analista-operador/:date" component={AnalystOperatorDay} />
 
               <AdminRoute path="/admin" component={AdminDashboard} />
               <AdminRoute path="/admin/courses" component={AdminCourses} />
@@ -73,10 +81,14 @@ function Router() {
               <AdminRoute path="/admin/students/:enrollmentId" component={AdminStudentProgress} />
               <AdminRoute path="/admin/students/:enrollmentId/journal" component={AdminStudentJournal} />
               <AdminRoute path="/admin/students/:enrollmentId/journal/:date" component={AdminStudentJournalDay} />
+              <AdminRoute path="/admin/students/:enrollmentId/analista-operador" component={AdminAnalystOperator} />
+              <AdminRoute path="/admin/students/:enrollmentId/analista-operador/:date" component={AdminAnalystOperatorDay} />
 
               <TutorRoute path="/tutor/students" component={TutorDashboard} />
               <TutorRoute path="/tutor/students/:enrollmentId/journal" component={TutorStudentJournal} />
               <TutorRoute path="/tutor/students/:enrollmentId/journal/:date" component={TutorStudentJournalDay} />
+              <TutorRoute path="/tutor/students/:enrollmentId/analista-operador" component={TutorAnalystOperator} />
+              <TutorRoute path="/tutor/students/:enrollmentId/analista-operador/:date" component={TutorAnalystOperatorDay} />
               
               <Route component={NotFound} />
             </Switch>

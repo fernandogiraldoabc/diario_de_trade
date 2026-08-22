@@ -5,6 +5,7 @@
  * Plataforma de Cursos API
  * OpenAPI spec version: 0.1.0
  */
+import type { AdminEnrollmentStudentRole } from './adminEnrollmentStudentRole';
 
 export interface AdminEnrollment {
   id: number;
@@ -15,6 +16,7 @@ export interface AdminEnrollment {
   studentName?: string | null;
   /** @nullable */
   studentEmail?: string | null;
+  studentRole?: AdminEnrollmentStudentRole;
   enrolledAt: Date;
   progressPercent: number;
 }

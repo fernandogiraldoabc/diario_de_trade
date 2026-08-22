@@ -38,13 +38,18 @@ export default function TutorStudentJournal({ params }: { params: { enrollmentId
             <ArrowLeft className="h-5 w-5" />
           </Link>
         </Button>
-        <div>
+        <div className="flex-1 min-w-0">
           <h1 className="text-3xl font-serif font-bold tracking-tight flex items-center gap-2">
             <TrendingUp className="h-7 w-7 text-primary" />
             Meu Caminho
           </h1>
           <p className="text-muted-foreground mt-1">Diário de trading do aluno (somente leitura).</p>
         </div>
+        <Button asChild variant="outline" className="shrink-0">
+          <Link href={`/tutor/students/${enrollmentId}/analista-operador`}>
+            Analista x Operador
+          </Link>
+        </Button>
       </div>
 
       {/* Student info */}

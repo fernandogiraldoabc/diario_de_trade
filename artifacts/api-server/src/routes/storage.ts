@@ -4,6 +4,8 @@ import {
   RequestUploadUrlResponse,
 } from '@workspace/api-zod';
 import { Router, type IRouter, type Request, type Response } from 'express';
+import { eq } from 'drizzle-orm';
+import { analystOperatorDaysTable, db } from '@workspace/db';
 
 import { ObjectPermission } from '../lib/objectAcl';
 import {
@@ -128,6 +130,20 @@ router.get('/storage/objects/*path', async (req: Request, res: Response) => {
     // Require authentication for private objects (e.g. journal images)
     if (!hasAuthenticatedSession(req)) {
       res.status(401).json({ error: "Unauthorized" });
+      return;
+    }
+
+    const [comparisonDay] = await db
+      .select({ studentId: analystOperatorDaysTable.studentId })
+      .from(analystOperatorDaysTable)
+      .where(eq(analystOperatorDaysTable.comparisonImageUrl, objectPath));
+    if (
+      comparisonDay &&
+      req.user?.role !== "admin" &&
+      req.user?.role !== "tutor" &&
+      req.user?.id !== comparisonDay.studentId
+    ) {
+      res.status(403).json({ error: "Forbidden" });
       return;
     }
 

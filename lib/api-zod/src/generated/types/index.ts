@@ -8,7 +8,15 @@
 
 export * from './adminEnrollment';
 export * from './adminEnrollmentProgress';
+export * from './adminEnrollmentStudentRole';
 export * from './adminStats';
+export * from './analystOperatorClassification';
+export * from './analystOperatorDay';
+export * from './analystOperatorDayInput';
+export * from './analystOperatorDayWithTrades';
+export * from './analystOperatorTag';
+export * from './analystOperatorTrade';
+export * from './analystOperatorTradeInput';
 export * from './authorizationSessionHeaderParameter';
 export * from './authUser';
 export * from './authUserEnvelope';

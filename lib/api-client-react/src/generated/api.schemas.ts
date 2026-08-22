@@ -18,8 +18,8 @@ export type AuthUserRole = typeof AuthUserRole[keyof typeof AuthUserRole];
 
 export const AuthUserRole = {
   admin: 'admin',
-  student: 'student',
   tutor: 'tutor',
+  student: 'student',
 } as const;
 
 export interface AuthUser {
@@ -322,6 +322,83 @@ export interface JournalDayInput {
   performanceText?: string | null;
 }
 
+export type AnalystOperatorClassification = typeof AnalystOperatorClassification[keyof typeof AnalystOperatorClassification];
+
+
+export const AnalystOperatorClassification = {
+  above: 'above',
+  aligned: 'aligned',
+  below: 'below',
+  pending: 'pending',
+} as const;
+
+export type AnalystOperatorTag = typeof AnalystOperatorTag[keyof typeof AnalystOperatorTag];
+
+
+export const AnalystOperatorTag = {
+  'ZP_-_Zerada_Precoce': 'ZP - Zerada Precoce',
+  'PP_-_Parcial_precoce': 'PP - Parcial precoce',
+  'HE_-_Hesitou_na_entrada': 'HE - Hesitou na entrada',
+} as const;
+
+export interface AnalystOperatorTrade {
+  id: number;
+  analystOperatorDayId: number;
+  /** @nullable */
+  analystR?: number | null;
+  /** @nullable */
+  operatorR?: number | null;
+  order: number;
+  classification: AnalystOperatorClassification;
+  createdAt: string;
+}
+
+export interface AnalystOperatorTradeInput {
+  /**
+     * @minimum -99.9
+     * @maximum 99.9
+     * @nullable
+     */
+  analystR?: number | null;
+  /**
+     * @minimum -99.9
+     * @maximum 99.9
+     * @nullable
+     */
+  operatorR?: number | null;
+  order?: number;
+}
+
+export interface AnalystOperatorDay {
+  id: number;
+  studentId: string;
+  date: string;
+  /** @nullable */
+  comparisonImageUrl?: string | null;
+  /** @nullable */
+  operatorText?: string | null;
+  tags: AnalystOperatorTag[];
+  classification: AnalystOperatorClassification;
+  /** @nullable */
+  analystTotalR: number | null;
+  /** @nullable */
+  operatorTotalR: number | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export type AnalystOperatorDayWithTrades = AnalystOperatorDay & {
+  trades: AnalystOperatorTrade[];
+};
+
+export interface AnalystOperatorDayInput {
+  /** @nullable */
+  comparisonImageUrl?: string | null;
+  /** @nullable */
+  operatorText?: string | null;
+  tags?: AnalystOperatorTag[];
+}
+
 export interface AdminStats {
   totalCourses: number;
   publishedCourses: number;
@@ -329,6 +406,15 @@ export interface AdminStats {
   totalEnrollments: number;
   totalMaterials: number;
 }
+
+export type AdminEnrollmentStudentRole = typeof AdminEnrollmentStudentRole[keyof typeof AdminEnrollmentStudentRole];
+
+
+export const AdminEnrollmentStudentRole = {
+  admin: 'admin',
+  tutor: 'tutor',
+  student: 'student',
+} as const;
 
 export interface AdminEnrollment {
   id: number;
@@ -339,7 +425,7 @@ export interface AdminEnrollment {
   studentName?: string | null;
   /** @nullable */
   studentEmail?: string | null;
-  studentRole?: 'admin' | 'student' | 'tutor';
+  studentRole?: AdminEnrollmentStudentRole;
   enrolledAt: string;
   progressPercent: number;
 }

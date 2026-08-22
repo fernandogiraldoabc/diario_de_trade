@@ -23,6 +23,11 @@ import type {
   AdminEnrollment,
   AdminEnrollmentProgress,
   AdminStats,
+  AnalystOperatorDay,
+  AnalystOperatorDayInput,
+  AnalystOperatorDayWithTrades,
+  AnalystOperatorTrade,
+  AnalystOperatorTradeInput,
   AuthUserEnvelope,
   BeginBrowserLoginParams,
   ChecklistResponse,
@@ -2841,6 +2846,447 @@ export const useDeleteJournalTrade = <TError = ErrorType<unknown>,
       return useMutation(getDeleteJournalTradeMutationOptions(options));
     }
 
+export const getListAnalystOperatorDaysUrl = () => {
+
+
+
+
+  return `/api/analyst-operator`
+}
+
+/**
+ * @summary List all Analyst x Operator days for the authenticated student
+ */
+export const listAnalystOperatorDays = async ( options?: RequestInit): Promise<AnalystOperatorDay[]> => {
+
+  return customFetch<AnalystOperatorDay[]>(getListAnalystOperatorDaysUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListAnalystOperatorDaysQueryKey = () => {
+    return [
+    `/api/analyst-operator`
+    ] as const;
+    }
+
+
+export const getListAnalystOperatorDaysQueryOptions = <TData = Awaited<ReturnType<typeof listAnalystOperatorDays>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listAnalystOperatorDays>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListAnalystOperatorDaysQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listAnalystOperatorDays>>> = ({ signal }) => listAnalystOperatorDays({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listAnalystOperatorDays>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListAnalystOperatorDaysQueryResult = NonNullable<Awaited<ReturnType<typeof listAnalystOperatorDays>>>
+export type ListAnalystOperatorDaysQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary List all Analyst x Operator days for the authenticated student
+ */
+
+export function useListAnalystOperatorDays<TData = Awaited<ReturnType<typeof listAnalystOperatorDays>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listAnalystOperatorDays>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListAnalystOperatorDaysQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetAnalystOperatorDayUrl = (date: string,) => {
+
+
+
+
+  return `/api/analyst-operator/${date}`
+}
+
+/**
+ * @summary Get or create an Analyst x Operator day by date
+ */
+export const getAnalystOperatorDay = async (date: string, options?: RequestInit): Promise<AnalystOperatorDayWithTrades> => {
+
+  return customFetch<AnalystOperatorDayWithTrades>(getGetAnalystOperatorDayUrl(date),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetAnalystOperatorDayQueryKey = (date: string,) => {
+    return [
+    `/api/analyst-operator/${date}`
+    ] as const;
+    }
+
+
+export const getGetAnalystOperatorDayQueryOptions = <TData = Awaited<ReturnType<typeof getAnalystOperatorDay>>, TError = ErrorType<unknown>>(date: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAnalystOperatorDay>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetAnalystOperatorDayQueryKey(date);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getAnalystOperatorDay>>> = ({ signal }) => getAnalystOperatorDay(date, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: date !== null && date !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAnalystOperatorDay>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetAnalystOperatorDayQueryResult = NonNullable<Awaited<ReturnType<typeof getAnalystOperatorDay>>>
+export type GetAnalystOperatorDayQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary Get or create an Analyst x Operator day by date
+ */
+
+export function useGetAnalystOperatorDay<TData = Awaited<ReturnType<typeof getAnalystOperatorDay>>, TError = ErrorType<unknown>>(
+ date: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAnalystOperatorDay>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetAnalystOperatorDayQueryOptions(date,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getUpsertAnalystOperatorDayUrl = (date: string,) => {
+
+
+
+
+  return `/api/analyst-operator/${date}`
+}
+
+/**
+ * @summary Create or update an Analyst x Operator day
+ */
+export const upsertAnalystOperatorDay = async (date: string,
+    analystOperatorDayInput: AnalystOperatorDayInput, options?: RequestInit): Promise<AnalystOperatorDay> => {
+
+  return customFetch<AnalystOperatorDay>(getUpsertAnalystOperatorDayUrl(date),
+  {
+    ...options,
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(analystOperatorDayInput)
+  }
+);}
+
+
+
+
+
+export const getUpsertAnalystOperatorDayMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof upsertAnalystOperatorDay>>, TError,{date: string;data: BodyType<AnalystOperatorDayInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof upsertAnalystOperatorDay>>, TError,{date: string;data: BodyType<AnalystOperatorDayInput>}, TContext> => {
+
+const mutationKey = ['upsertAnalystOperatorDay'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof upsertAnalystOperatorDay>>, {date: string;data: BodyType<AnalystOperatorDayInput>}> = (props) => {
+          const {date,data} = props ?? {};
+
+          return  upsertAnalystOperatorDay(date,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpsertAnalystOperatorDayMutationResult = NonNullable<Awaited<ReturnType<typeof upsertAnalystOperatorDay>>>
+    export type UpsertAnalystOperatorDayMutationBody = BodyType<AnalystOperatorDayInput>
+    export type UpsertAnalystOperatorDayMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Create or update an Analyst x Operator day
+ */
+export const useUpsertAnalystOperatorDay = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof upsertAnalystOperatorDay>>, TError,{date: string;data: BodyType<AnalystOperatorDayInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof upsertAnalystOperatorDay>>,
+        TError,
+        {date: string;data: BodyType<AnalystOperatorDayInput>},
+        TContext
+      > => {
+      return useMutation(getUpsertAnalystOperatorDayMutationOptions(options));
+    }
+
+export const getCreateAnalystOperatorTradeUrl = (date: string,) => {
+
+
+
+
+  return `/api/analyst-operator/${date}/trades`
+}
+
+/**
+ * @summary Add a comparison trade to an Analyst x Operator day
+ */
+export const createAnalystOperatorTrade = async (date: string,
+    analystOperatorTradeInput: AnalystOperatorTradeInput, options?: RequestInit): Promise<AnalystOperatorTrade> => {
+
+  return customFetch<AnalystOperatorTrade>(getCreateAnalystOperatorTradeUrl(date),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(analystOperatorTradeInput)
+  }
+);}
+
+
+
+
+
+export const getCreateAnalystOperatorTradeMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createAnalystOperatorTrade>>, TError,{date: string;data: BodyType<AnalystOperatorTradeInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createAnalystOperatorTrade>>, TError,{date: string;data: BodyType<AnalystOperatorTradeInput>}, TContext> => {
+
+const mutationKey = ['createAnalystOperatorTrade'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createAnalystOperatorTrade>>, {date: string;data: BodyType<AnalystOperatorTradeInput>}> = (props) => {
+          const {date,data} = props ?? {};
+
+          return  createAnalystOperatorTrade(date,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateAnalystOperatorTradeMutationResult = NonNullable<Awaited<ReturnType<typeof createAnalystOperatorTrade>>>
+    export type CreateAnalystOperatorTradeMutationBody = BodyType<AnalystOperatorTradeInput>
+    export type CreateAnalystOperatorTradeMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Add a comparison trade to an Analyst x Operator day
+ */
+export const useCreateAnalystOperatorTrade = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createAnalystOperatorTrade>>, TError,{date: string;data: BodyType<AnalystOperatorTradeInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof createAnalystOperatorTrade>>,
+        TError,
+        {date: string;data: BodyType<AnalystOperatorTradeInput>},
+        TContext
+      > => {
+      return useMutation(getCreateAnalystOperatorTradeMutationOptions(options));
+    }
+
+export const getUpdateAnalystOperatorTradeUrl = (tradeId: number,) => {
+
+
+
+
+  return `/api/analyst-operator/trades/${tradeId}`
+}
+
+/**
+ * @summary Update a comparison trade
+ */
+export const updateAnalystOperatorTrade = async (tradeId: number,
+    analystOperatorTradeInput: AnalystOperatorTradeInput, options?: RequestInit): Promise<AnalystOperatorTrade> => {
+
+  return customFetch<AnalystOperatorTrade>(getUpdateAnalystOperatorTradeUrl(tradeId),
+  {
+    ...options,
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(analystOperatorTradeInput)
+  }
+);}
+
+
+
+
+
+export const getUpdateAnalystOperatorTradeMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateAnalystOperatorTrade>>, TError,{tradeId: number;data: BodyType<AnalystOperatorTradeInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateAnalystOperatorTrade>>, TError,{tradeId: number;data: BodyType<AnalystOperatorTradeInput>}, TContext> => {
+
+const mutationKey = ['updateAnalystOperatorTrade'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateAnalystOperatorTrade>>, {tradeId: number;data: BodyType<AnalystOperatorTradeInput>}> = (props) => {
+          const {tradeId,data} = props ?? {};
+
+          return  updateAnalystOperatorTrade(tradeId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateAnalystOperatorTradeMutationResult = NonNullable<Awaited<ReturnType<typeof updateAnalystOperatorTrade>>>
+    export type UpdateAnalystOperatorTradeMutationBody = BodyType<AnalystOperatorTradeInput>
+    export type UpdateAnalystOperatorTradeMutationError = ErrorType<void>
+
+    /**
+ * @summary Update a comparison trade
+ */
+export const useUpdateAnalystOperatorTrade = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateAnalystOperatorTrade>>, TError,{tradeId: number;data: BodyType<AnalystOperatorTradeInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof updateAnalystOperatorTrade>>,
+        TError,
+        {tradeId: number;data: BodyType<AnalystOperatorTradeInput>},
+        TContext
+      > => {
+      return useMutation(getUpdateAnalystOperatorTradeMutationOptions(options));
+    }
+
+export const getDeleteAnalystOperatorTradeUrl = (tradeId: number,) => {
+
+
+
+
+  return `/api/analyst-operator/trades/${tradeId}`
+}
+
+/**
+ * @summary Delete a comparison trade
+ */
+export const deleteAnalystOperatorTrade = async (tradeId: number, options?: RequestInit): Promise<void> => {
+
+  return customFetch<void>(getDeleteAnalystOperatorTradeUrl(tradeId),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+
+export const getDeleteAnalystOperatorTradeMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteAnalystOperatorTrade>>, TError,{tradeId: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof deleteAnalystOperatorTrade>>, TError,{tradeId: number}, TContext> => {
+
+const mutationKey = ['deleteAnalystOperatorTrade'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteAnalystOperatorTrade>>, {tradeId: number}> = (props) => {
+          const {tradeId} = props ?? {};
+
+          return  deleteAnalystOperatorTrade(tradeId,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteAnalystOperatorTradeMutationResult = NonNullable<Awaited<ReturnType<typeof deleteAnalystOperatorTrade>>>
+
+    export type DeleteAnalystOperatorTradeMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Delete a comparison trade
+ */
+export const useDeleteAnalystOperatorTrade = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteAnalystOperatorTrade>>, TError,{tradeId: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof deleteAnalystOperatorTrade>>,
+        TError,
+        {tradeId: number},
+        TContext
+      > => {
+      return useMutation(getDeleteAnalystOperatorTradeMutationOptions(options));
+    }
+
 export const getGetAdminStatsUrl = () => {
 
 
@@ -3142,6 +3588,165 @@ export function useGetAdminEnrollmentJournalDay<TData = Awaited<ReturnType<typeo
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
 
   const queryOptions = getGetAdminEnrollmentJournalDayQueryOptions(enrollmentId,date,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetAdminEnrollmentAnalystOperatorDaysUrl = (enrollmentId: number,) => {
+
+
+
+
+  return `/api/admin/enrollments/${enrollmentId}/analyst-operator`
+}
+
+/**
+ * @summary List Analyst x Operator days for a student enrollment
+ */
+export const getAdminEnrollmentAnalystOperatorDays = async (enrollmentId: number, options?: RequestInit): Promise<AnalystOperatorDay[]> => {
+
+  return customFetch<AnalystOperatorDay[]>(getGetAdminEnrollmentAnalystOperatorDaysUrl(enrollmentId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetAdminEnrollmentAnalystOperatorDaysQueryKey = (enrollmentId: number,) => {
+    return [
+    `/api/admin/enrollments/${enrollmentId}/analyst-operator`
+    ] as const;
+    }
+
+
+export const getGetAdminEnrollmentAnalystOperatorDaysQueryOptions = <TData = Awaited<ReturnType<typeof getAdminEnrollmentAnalystOperatorDays>>, TError = ErrorType<void>>(enrollmentId: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAdminEnrollmentAnalystOperatorDays>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetAdminEnrollmentAnalystOperatorDaysQueryKey(enrollmentId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getAdminEnrollmentAnalystOperatorDays>>> = ({ signal }) => getAdminEnrollmentAnalystOperatorDays(enrollmentId, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: enrollmentId !== null && enrollmentId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAdminEnrollmentAnalystOperatorDays>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetAdminEnrollmentAnalystOperatorDaysQueryResult = NonNullable<Awaited<ReturnType<typeof getAdminEnrollmentAnalystOperatorDays>>>
+export type GetAdminEnrollmentAnalystOperatorDaysQueryError = ErrorType<void>
+
+
+/**
+ * @summary List Analyst x Operator days for a student enrollment
+ */
+
+export function useGetAdminEnrollmentAnalystOperatorDays<TData = Awaited<ReturnType<typeof getAdminEnrollmentAnalystOperatorDays>>, TError = ErrorType<void>>(
+ enrollmentId: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAdminEnrollmentAnalystOperatorDays>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetAdminEnrollmentAnalystOperatorDaysQueryOptions(enrollmentId,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetAdminEnrollmentAnalystOperatorDayUrl = (enrollmentId: number,
+    date: string,) => {
+
+
+
+
+  return `/api/admin/enrollments/${enrollmentId}/analyst-operator/${date}`
+}
+
+/**
+ * @summary Get an Analyst x Operator day for a student enrollment
+ */
+export const getAdminEnrollmentAnalystOperatorDay = async (enrollmentId: number,
+    date: string, options?: RequestInit): Promise<AnalystOperatorDayWithTrades> => {
+
+  return customFetch<AnalystOperatorDayWithTrades>(getGetAdminEnrollmentAnalystOperatorDayUrl(enrollmentId,date),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetAdminEnrollmentAnalystOperatorDayQueryKey = (enrollmentId: number,
+    date: string,) => {
+    return [
+    `/api/admin/enrollments/${enrollmentId}/analyst-operator/${date}`
+    ] as const;
+    }
+
+
+export const getGetAdminEnrollmentAnalystOperatorDayQueryOptions = <TData = Awaited<ReturnType<typeof getAdminEnrollmentAnalystOperatorDay>>, TError = ErrorType<void>>(enrollmentId: number,
+    date: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAdminEnrollmentAnalystOperatorDay>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetAdminEnrollmentAnalystOperatorDayQueryKey(enrollmentId,date);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getAdminEnrollmentAnalystOperatorDay>>> = ({ signal }) => getAdminEnrollmentAnalystOperatorDay(enrollmentId,date, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: enrollmentId !== null && enrollmentId !== undefined && date !== null && date !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAdminEnrollmentAnalystOperatorDay>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetAdminEnrollmentAnalystOperatorDayQueryResult = NonNullable<Awaited<ReturnType<typeof getAdminEnrollmentAnalystOperatorDay>>>
+export type GetAdminEnrollmentAnalystOperatorDayQueryError = ErrorType<void>
+
+
+/**
+ * @summary Get an Analyst x Operator day for a student enrollment
+ */
+
+export function useGetAdminEnrollmentAnalystOperatorDay<TData = Awaited<ReturnType<typeof getAdminEnrollmentAnalystOperatorDay>>, TError = ErrorType<void>>(
+ enrollmentId: number,
+    date: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAdminEnrollmentAnalystOperatorDay>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetAdminEnrollmentAnalystOperatorDayQueryOptions(enrollmentId,date,options)
 
   const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
 

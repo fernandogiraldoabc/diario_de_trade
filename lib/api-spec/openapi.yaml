@@ -804,6 +804,129 @@ paths:
         "204":
           description: Deleted
 
+  # Analyst x Operator
+  /analyst-operator:
+    get:
+      operationId: listAnalystOperatorDays
+      tags: [journal]
+      summary: List all Analyst x Operator days for the authenticated student
+      responses:
+        "200":
+          description: Analyst x Operator days
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AnalystOperatorDay"
+
+  /analyst-operator/{date}:
+    get:
+      operationId: getAnalystOperatorDay
+      tags: [journal]
+      summary: Get or create an Analyst x Operator day by date
+      parameters:
+        - name: date
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Analyst x Operator day with comparisons
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AnalystOperatorDayWithTrades"
+    put:
+      operationId: upsertAnalystOperatorDay
+      tags: [journal]
+      summary: Create or update an Analyst x Operator day
+      parameters:
+        - name: date
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AnalystOperatorDayInput"
+      responses:
+        "200":
+          description: Updated Analyst x Operator day
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AnalystOperatorDay"
+
+  /analyst-operator/{date}/trades:
+    post:
+      operationId: createAnalystOperatorTrade
+      tags: [journal]
+      summary: Add a comparison trade to an Analyst x Operator day
+      parameters:
+        - name: date
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AnalystOperatorTradeInput"
+      responses:
+        "201":
+          description: Created comparison trade
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AnalystOperatorTrade"
+
+  /analyst-operator/trades/{tradeId}:
+    put:
+      operationId: updateAnalystOperatorTrade
+      tags: [journal]
+      summary: Update a comparison trade
+      parameters:
+        - name: tradeId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AnalystOperatorTradeInput"
+      responses:
+        "200":
+          description: Updated comparison trade
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AnalystOperatorTrade"
+        "404":
+          description: Not found
+    delete:
+      operationId: deleteAnalystOperatorTrade
+      tags: [journal]
+      summary: Delete a comparison trade
+      parameters:
+        - name: tradeId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
   # Admin
   /admin/stats:
     get:
@@ -879,6 +1002,55 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/JournalDayWithTrades"
+        "404":
+          description: Not found
+
+  /admin/enrollments/{enrollmentId}/analyst-operator:
+    get:
+      operationId: getAdminEnrollmentAnalystOperatorDays
+      tags: [admin]
+      summary: List Analyst x Operator days for a student enrollment
+      parameters:
+        - name: enrollmentId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Analyst x Operator days for the student
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AnalystOperatorDay"
+        "404":
+          description: Enrollment not found
+
+  /admin/enrollments/{enrollmentId}/analyst-operator/{date}:
+    get:
+      operationId: getAdminEnrollmentAnalystOperatorDay
+      tags: [admin]
+      summary: Get an Analyst x Operator day for a student enrollment
+      parameters:
+        - name: enrollmentId
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: date
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Analyst x Operator day with comparisons
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AnalystOperatorDayWithTrades"
         "404":
           description: Not found
 
@@ -973,7 +1145,7 @@ components:
           type: ["string", "null"]
         role:
           type: string
-          enum: [admin, student]
+          enum: [admin, tutor, student]
     AuthUserEnvelope:
       type: object
       required: [user]
@@ -1448,6 +1620,108 @@ components:
         performanceText:
           type: ["string", "null"]
 
+    # Analyst x Operator schemas
+    AnalystOperatorClassification:
+      type: string
+      enum: [above, aligned, below, pending]
+
+    AnalystOperatorTag:
+      type: string
+      enum:
+        - ZP - Zerada Precoce
+        - PP - Parcial precoce
+        - HE - Hesitou na entrada
+
+    AnalystOperatorTrade:
+      type: object
+      required: [id, analystOperatorDayId, order, createdAt, classification]
+      properties:
+        id:
+          type: integer
+        analystOperatorDayId:
+          type: integer
+        analystR:
+          type: ["number", "null"]
+        operatorR:
+          type: ["number", "null"]
+        order:
+          type: integer
+        classification:
+          $ref: "#/components/schemas/AnalystOperatorClassification"
+        createdAt:
+          type: string
+          format: date-time
+
+    AnalystOperatorTradeInput:
+      type: object
+      properties:
+        analystR:
+          type: ["number", "null"]
+          minimum: -99.9
+          maximum: 99.9
+          multipleOf: 0.1
+        operatorR:
+          type: ["number", "null"]
+          minimum: -99.9
+          maximum: 99.9
+          multipleOf: 0.1
+        order:
+          type: integer
+
+    AnalystOperatorDay:
+      type: object
+      required: [id, studentId, date, tags, classification, analystTotalR, operatorTotalR, createdAt, updatedAt]
+      properties:
+        id:
+          type: integer
+        studentId:
+          type: string
+        date:
+          type: string
+        comparisonImageUrl:
+          type: ["string", "null"]
+        operatorText:
+          type: ["string", "null"]
+        tags:
+          type: array
+          items:
+            $ref: "#/components/schemas/AnalystOperatorTag"
+        classification:
+          $ref: "#/components/schemas/AnalystOperatorClassification"
+        analystTotalR:
+          type: ["number", "null"]
+        operatorTotalR:
+          type: ["number", "null"]
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    AnalystOperatorDayWithTrades:
+      allOf:
+        - $ref: "#/components/schemas/AnalystOperatorDay"
+        - type: object
+          required: [trades]
+          properties:
+            trades:
+              type: array
+              items:
+                $ref: "#/components/schemas/AnalystOperatorTrade"
+
+    AnalystOperatorDayInput:
+      type: object
+      properties:
+        comparisonImageUrl:
+          type: ["string", "null"]
+        operatorText:
+          type: ["string", "null"]
+        tags:
+          type: array
+          items:
+            $ref: "#/components/schemas/AnalystOperatorTag"
+
     # Admin schemas
     AdminStats:
       type: object
@@ -1480,6 +1754,9 @@ components:
           type: ["string", "null"]
         studentEmail:
           type: ["string", "null"]
+        studentRole:
+          type: string
+          enum: [admin, tutor, student]
         enrolledAt:
           type: string
           format: date-time

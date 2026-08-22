@@ -30,7 +30,7 @@ export const GetCurrentAuthUserResponse = zod.object({
   "firstName": zod.string().nullable(),
   "lastName": zod.string().nullable(),
   "profileImageUrl": zod.string().nullable(),
-  "role": zod.enum(['admin', 'student', 'tutor'])
+  "role": zod.enum(['admin', 'tutor', 'student'])
 }),zod.null()])
 })
 
@@ -751,6 +751,163 @@ export const DeleteJournalTradeResponse = zod.void()
 
 
 /**
+ * @summary List all Analyst x Operator days for the authenticated student
+ */
+export const ListAnalystOperatorDaysResponseItem = zod.object({
+  "id": zod.number(),
+  "studentId": zod.string(),
+  "date": zod.string(),
+  "comparisonImageUrl": zod.string().nullish(),
+  "operatorText": zod.string().nullish(),
+  "tags": zod.array(zod.enum(['ZP - Zerada Precoce', 'PP - Parcial precoce', 'HE - Hesitou na entrada'])),
+  "classification": zod.enum(['above', 'aligned', 'below', 'pending']),
+  "analystTotalR": zod.number().nullable(),
+  "operatorTotalR": zod.number().nullable(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+})
+export const ListAnalystOperatorDaysResponse = zod.array(ListAnalystOperatorDaysResponseItem)
+
+
+/**
+ * @summary Get or create an Analyst x Operator day by date
+ */
+export const GetAnalystOperatorDayParams = zod.object({
+  "date": zod.coerce.string()
+})
+
+export const GetAnalystOperatorDayResponse = zod.object({
+  "id": zod.number(),
+  "studentId": zod.string(),
+  "date": zod.string(),
+  "comparisonImageUrl": zod.string().nullish(),
+  "operatorText": zod.string().nullish(),
+  "tags": zod.array(zod.enum(['ZP - Zerada Precoce', 'PP - Parcial precoce', 'HE - Hesitou na entrada'])),
+  "classification": zod.enum(['above', 'aligned', 'below', 'pending']),
+  "analystTotalR": zod.number().nullable(),
+  "operatorTotalR": zod.number().nullable(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+}).and(zod.object({
+  "trades": zod.array(zod.object({
+  "id": zod.number(),
+  "analystOperatorDayId": zod.number(),
+  "analystR": zod.number().nullish(),
+  "operatorR": zod.number().nullish(),
+  "order": zod.number(),
+  "classification": zod.enum(['above', 'aligned', 'below', 'pending']),
+  "createdAt": zod.coerce.date()
+}))
+}))
+
+
+/**
+ * @summary Create or update an Analyst x Operator day
+ */
+export const UpsertAnalystOperatorDayParams = zod.object({
+  "date": zod.coerce.string()
+})
+
+export const UpsertAnalystOperatorDayBody = zod.object({
+  "comparisonImageUrl": zod.string().nullish(),
+  "operatorText": zod.string().nullish(),
+  "tags": zod.array(zod.enum(['ZP - Zerada Precoce', 'PP - Parcial precoce', 'HE - Hesitou na entrada'])).optional()
+})
+
+export const UpsertAnalystOperatorDayResponse = zod.object({
+  "id": zod.number(),
+  "studentId": zod.string(),
+  "date": zod.string(),
+  "comparisonImageUrl": zod.string().nullish(),
+  "operatorText": zod.string().nullish(),
+  "tags": zod.array(zod.enum(['ZP - Zerada Precoce', 'PP - Parcial precoce', 'HE - Hesitou na entrada'])),
+  "classification": zod.enum(['above', 'aligned', 'below', 'pending']),
+  "analystTotalR": zod.number().nullable(),
+  "operatorTotalR": zod.number().nullable(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+})
+
+
+/**
+ * @summary Add a comparison trade to an Analyst x Operator day
+ */
+export const CreateAnalystOperatorTradeParams = zod.object({
+  "date": zod.coerce.string()
+})
+
+export const createAnalystOperatorTradeBodyAnalystRMin = -99.9;
+export const createAnalystOperatorTradeBodyAnalystRMax = 99.9;
+export const createAnalystOperatorTradeBodyAnalystRMultipleOf = 0.1;
+
+export const createAnalystOperatorTradeBodyOperatorRMin = -99.9;
+export const createAnalystOperatorTradeBodyOperatorRMax = 99.9;
+export const createAnalystOperatorTradeBodyOperatorRMultipleOf = 0.1;
+
+
+
+export const CreateAnalystOperatorTradeBody = zod.object({
+  "analystR": zod.number().min(createAnalystOperatorTradeBodyAnalystRMin).max(createAnalystOperatorTradeBodyAnalystRMax).multipleOf(createAnalystOperatorTradeBodyAnalystRMultipleOf).nullish(),
+  "operatorR": zod.number().min(createAnalystOperatorTradeBodyOperatorRMin).max(createAnalystOperatorTradeBodyOperatorRMax).multipleOf(createAnalystOperatorTradeBodyOperatorRMultipleOf).nullish(),
+  "order": zod.number().optional()
+})
+
+export const CreateAnalystOperatorTradeResponse = zod.object({
+  "id": zod.number(),
+  "analystOperatorDayId": zod.number(),
+  "analystR": zod.number().nullish(),
+  "operatorR": zod.number().nullish(),
+  "order": zod.number(),
+  "classification": zod.enum(['above', 'aligned', 'below', 'pending']),
+  "createdAt": zod.coerce.date()
+})
+
+
+/**
+ * @summary Update a comparison trade
+ */
+export const UpdateAnalystOperatorTradeParams = zod.object({
+  "tradeId": zod.coerce.number()
+})
+
+export const updateAnalystOperatorTradeBodyAnalystRMin = -99.9;
+export const updateAnalystOperatorTradeBodyAnalystRMax = 99.9;
+export const updateAnalystOperatorTradeBodyAnalystRMultipleOf = 0.1;
+
+export const updateAnalystOperatorTradeBodyOperatorRMin = -99.9;
+export const updateAnalystOperatorTradeBodyOperatorRMax = 99.9;
+export const updateAnalystOperatorTradeBodyOperatorRMultipleOf = 0.1;
+
+
+
+export const UpdateAnalystOperatorTradeBody = zod.object({
+  "analystR": zod.number().min(updateAnalystOperatorTradeBodyAnalystRMin).max(updateAnalystOperatorTradeBodyAnalystRMax).multipleOf(updateAnalystOperatorTradeBodyAnalystRMultipleOf).nullish(),
+  "operatorR": zod.number().min(updateAnalystOperatorTradeBodyOperatorRMin).max(updateAnalystOperatorTradeBodyOperatorRMax).multipleOf(updateAnalystOperatorTradeBodyOperatorRMultipleOf).nullish(),
+  "order": zod.number().optional()
+})
+
+export const UpdateAnalystOperatorTradeResponse = zod.object({
+  "id": zod.number(),
+  "analystOperatorDayId": zod.number(),
+  "analystR": zod.number().nullish(),
+  "operatorR": zod.number().nullish(),
+  "order": zod.number(),
+  "classification": zod.enum(['above', 'aligned', 'below', 'pending']),
+  "createdAt": zod.coerce.date()
+})
+
+
+/**
+ * @summary Delete a comparison trade
+ */
+export const DeleteAnalystOperatorTradeParams = zod.object({
+  "tradeId": zod.coerce.number()
+})
+
+export const DeleteAnalystOperatorTradeResponse = zod.void()
+
+
+/**
  * @summary Get platform statistics (admin only)
  */
 export const GetAdminStatsResponse = zod.object({
@@ -772,7 +929,7 @@ export const ListAllEnrollmentsResponseItem = zod.object({
   "studentId": zod.string(),
   "studentName": zod.string().nullish(),
   "studentEmail": zod.string().nullish(),
-  "studentRole": zod.enum(['admin', 'student', 'tutor']).optional(),
+  "studentRole": zod.enum(['admin', 'tutor', 'student']).optional(),
   "enrolledAt": zod.coerce.date(),
   "progressPercent": zod.number()
 })
@@ -827,6 +984,62 @@ export const GetAdminEnrollmentJournalDayResponse = zod.object({
   "createdAt": zod.coerce.date()
 }))
 })
+
+
+/**
+ * @summary List Analyst x Operator days for a student enrollment
+ */
+export const GetAdminEnrollmentAnalystOperatorDaysParams = zod.object({
+  "enrollmentId": zod.coerce.number()
+})
+
+export const GetAdminEnrollmentAnalystOperatorDaysResponseItem = zod.object({
+  "id": zod.number(),
+  "studentId": zod.string(),
+  "date": zod.string(),
+  "comparisonImageUrl": zod.string().nullish(),
+  "operatorText": zod.string().nullish(),
+  "tags": zod.array(zod.enum(['ZP - Zerada Precoce', 'PP - Parcial precoce', 'HE - Hesitou na entrada'])),
+  "classification": zod.enum(['above', 'aligned', 'below', 'pending']),
+  "analystTotalR": zod.number().nullable(),
+  "operatorTotalR": zod.number().nullable(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+})
+export const GetAdminEnrollmentAnalystOperatorDaysResponse = zod.array(GetAdminEnrollmentAnalystOperatorDaysResponseItem)
+
+
+/**
+ * @summary Get an Analyst x Operator day for a student enrollment
+ */
+export const GetAdminEnrollmentAnalystOperatorDayParams = zod.object({
+  "enrollmentId": zod.coerce.number(),
+  "date": zod.coerce.string()
+})
+
+export const GetAdminEnrollmentAnalystOperatorDayResponse = zod.object({
+  "id": zod.number(),
+  "studentId": zod.string(),
+  "date": zod.string(),
+  "comparisonImageUrl": zod.string().nullish(),
+  "operatorText": zod.string().nullish(),
+  "tags": zod.array(zod.enum(['ZP - Zerada Precoce', 'PP - Parcial precoce', 'HE - Hesitou na entrada'])),
+  "classification": zod.enum(['above', 'aligned', 'below', 'pending']),
+  "analystTotalR": zod.number().nullable(),
+  "operatorTotalR": zod.number().nullable(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+}).and(zod.object({
+  "trades": zod.array(zod.object({
+  "id": zod.number(),
+  "analystOperatorDayId": zod.number(),
+  "analystR": zod.number().nullish(),
+  "operatorR": zod.number().nullish(),
+  "order": zod.number(),
+  "classification": zod.enum(['above', 'aligned', 'below', 'pending']),
+  "createdAt": zod.coerce.date()
+}))
+}))
 
 
 /**
