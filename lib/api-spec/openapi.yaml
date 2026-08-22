@@ -1646,6 +1646,8 @@ components:
         - ZP - Zerada Precoce
         - PP - Parcial precoce
         - HE - Hesitou na entrada
+        - AN - Analista não identificou
+        - ON - Operador não identificou ao vivo
 
     AnalystOperatorTrade:
       type: object

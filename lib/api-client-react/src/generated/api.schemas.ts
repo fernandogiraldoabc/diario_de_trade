@@ -339,6 +339,8 @@ export const AnalystOperatorTag = {
   'ZP_-_Zerada_Precoce': 'ZP - Zerada Precoce',
   'PP_-_Parcial_precoce': 'PP - Parcial precoce',
   'HE_-_Hesitou_na_entrada': 'HE - Hesitou na entrada',
+  'AN_-_Analista_não_identificou': 'AN - Analista não identificou',
+  'ON_-_Operador_não_identificou_ao_vivo': 'ON - Operador não identificou ao vivo',
 } as const;
 
 export interface AnalystOperatorTrade {
