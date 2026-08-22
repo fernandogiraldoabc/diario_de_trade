@@ -1,0 +1,1 @@
+- [Image-action media queries](image-action-media-queries.md) — desktop hover affordances need an explicit selector when utility hover variants are media-gated.

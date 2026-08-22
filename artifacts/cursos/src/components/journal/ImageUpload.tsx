@@ -60,7 +60,7 @@ export function ImageUpload({ value, onChange, disabled, className, label = "Env
       />
 
       {imgSrc ? (
-        <div className="relative group rounded-xl overflow-hidden border border-border/60 transition-shadow focus-within:ring-2 focus-within:ring-primary/20">
+        <div className="image-upload-container relative group rounded-xl overflow-hidden border border-border/60 transition-shadow focus-within:ring-2 focus-within:ring-primary/20">
           <img
             src={imgSrc}
             alt="print"
@@ -68,7 +68,7 @@ export function ImageUpload({ value, onChange, disabled, className, label = "Env
           />
           {!disabled && (
             <div
-              className="image-upload-actions absolute top-3 right-3 flex translate-y-1 items-center gap-1 rounded-full border border-white/70 bg-white/85 p-1 opacity-0 shadow-sm backdrop-blur-sm transition-all duration-200 group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:translate-y-0 group-focus-within:opacity-100 dark:border-white/15 dark:bg-black/60"
+              className="image-upload-actions absolute top-3 right-3 flex translate-y-1 items-center gap-1 rounded-full border border-white/70 bg-white/85 p-1 opacity-0 shadow-sm backdrop-blur-sm transition-all duration-200 focus-within:translate-y-0 focus-within:opacity-100 group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:translate-y-0 group-focus-within:opacity-100 dark:border-white/15 dark:bg-black/60"
               aria-label="Ações da imagem"
               role="group"
             >
