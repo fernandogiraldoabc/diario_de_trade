@@ -10,7 +10,7 @@ Plataforma de aprendizado online onde instrutores (admins) publicam cursos com m
 - `pnpm run build` — typecheck + build de todos os pacotes
 - `pnpm --filter @workspace/api-spec run codegen` — regenerar hooks e schemas Zod do spec OpenAPI
 - `pnpm --filter @workspace/db run push` — aplicar mudanças de schema no banco (só dev)
-- Required env: `DATABASE_URL` — string de conexão Postgres
+- Required env: `DATABASE_URL` — string de conexão Postgres; quando configurado, `SHARED_DATABASE_URL` tem prioridade para usar o mesmo banco em dev e produção
 
 ## Stack
 
@@ -40,6 +40,7 @@ Plataforma de aprendizado online onde instrutores (admins) publicam cursos com m
 - Formulários e checklists têm estrutura JSON armazenada na coluna `content` da tabela materials
 - Sessions são armazenadas no PostgreSQL (não em memória)
 - Role (admin/student) fica na sessão e também no DB para consultas admin
+- O protótipo usa `SHARED_DATABASE_URL` como conexão canônica quando essa secret existe; dev e produção compartilham os mesmos dados
 
 ## Product
 
@@ -57,6 +58,9 @@ _Populate as you build — explicit user instructions worth remembering across s
 - O primeiro usuário a logar via Replit Auth vira admin — em produção, faça login antes dos alunos
 - PDFs são servidos via `/api/storage/objects/<objectPath>`
 - Não usar `console.log` no servidor — usar `req.log` nas rotas ou `logger` fora de contexto de request
+- Como dev e produção compartilham o banco neste protótipo, tratar testes, exclusões, mudanças de papel e alterações de schema como operações produtivas
+- Rollback do banco compartilhado: remover a secret `SHARED_DATABASE_URL` do escopo compartilhado para voltar ao fallback `DATABASE_URL` separado de cada ambiente; verificar os dados antes de publicar novamente
+- Não executar `pnpm --filter @workspace/db run push` enquanto `SHARED_DATABASE_URL` estiver configurada sem revisar o impacto, pois a migration pode atingir o banco usado pelo app publicado
 
 ## Pointers
 
