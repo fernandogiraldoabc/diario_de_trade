@@ -28,4 +28,3 @@ defaultBucketID = "replit-objstore-da871f43-eb86-4aa5-b3b1-7afb69672df6"
 [userenv]
 
 [userenv.shared]
-SHARED_DATABASE_URL = "postgresql://neondb_owner:npg_zy0oZWat6bgB@ep-holy-sunset-aw1f19ze.c-12.us-east-1.aws.neon.tech/neondb?sslmode=require"
