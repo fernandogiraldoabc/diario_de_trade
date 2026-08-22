@@ -369,7 +369,7 @@ export default function AnalystOperatorDay({ params }: { params: { date: string 
             <BarChart2 className="h-5 w-5 text-primary" />
             Gráfico de Comparação
           </h2>
-          <p className="text-sm text-muted-foreground mt-0.5">Envie o print comparativo das execuções no gráfico.</p>
+          <p className="text-sm text-muted-foreground mt-0.5">Envie o print da análise (esquerda) e das execuções do dia (direita).</p>
         </div>
 
         <div className="bg-card border border-border/60 rounded-xl p-5 space-y-4 shadow-sm">
