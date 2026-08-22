@@ -21,5 +21,7 @@ export interface AnalystOperatorTradeInput {
      */
   operatorR?: number | null;
   tags?: AnalystOperatorTag[];
+  /** @nullable */
+  notes?: string | null;
   order?: number;
 }

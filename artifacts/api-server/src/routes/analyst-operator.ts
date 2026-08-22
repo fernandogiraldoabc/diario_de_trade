@@ -259,6 +259,7 @@ router.post("/analyst-operator/:date/trades", async (req, res): Promise<void> =>
       analystR: body.data.analystR ?? null,
       operatorR: body.data.operatorR ?? null,
       tags: body.data.tags ?? [],
+      notes: body.data.notes ?? null,
       order: body.data.order ?? existingTrades.length,
     })
     .returning();
@@ -301,6 +302,7 @@ router.put("/analyst-operator/trades/:tradeId", async (req, res): Promise<void> 
   if (body.data.analystR !== undefined) values.analystR = body.data.analystR ?? null;
   if (body.data.operatorR !== undefined) values.operatorR = body.data.operatorR ?? null;
   if (body.data.tags !== undefined) values.tags = body.data.tags;
+  if (body.data.notes !== undefined) values.notes = body.data.notes ?? null;
   if (body.data.order !== undefined) values.order = body.data.order;
 
   const [updated] = Object.keys(values).length

@@ -1648,6 +1648,8 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/AnalystOperatorTag"
+        notes:
+          type: ["string", "null"]
         order:
           type: integer
         classification:
@@ -1673,6 +1675,8 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/AnalystOperatorTag"
+        notes:
+          type: ["string", "null"]
         order:
           type: integer
 

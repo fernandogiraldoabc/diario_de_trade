@@ -152,6 +152,7 @@ export const analystOperatorTradesTable = pgTable("analyst_operator_trades", {
   analystR: doublePrecision("analyst_r"),
   operatorR: doublePrecision("operator_r"),
   tags: text("tags").array().notNull().default([]),
+  notes: text("notes"),
   order: integer("order").notNull().default(0),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });

@@ -349,6 +349,8 @@ export interface AnalystOperatorTrade {
   /** @nullable */
   operatorR?: number | null;
   tags: AnalystOperatorTag[];
+  /** @nullable */
+  notes?: string | null;
   order: number;
   classification: AnalystOperatorClassification;
   createdAt: string;
@@ -368,6 +370,8 @@ export interface AnalystOperatorTradeInput {
      */
   operatorR?: number | null;
   tags?: AnalystOperatorTag[];
+  /** @nullable */
+  notes?: string | null;
   order?: number;
 }
 

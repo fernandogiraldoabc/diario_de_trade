@@ -43,12 +43,15 @@ function TradeCard({
   const [analystR, setAnalystR] = useState(trade.analystR?.toString() ?? "");
   const [operatorR, setOperatorR] = useState(trade.operatorR?.toString() ?? "");
   const [selectedTags, setSelectedTags] = useState<AnalystOperatorTag[]>(trade.tags ?? []);
+  const [notes, setNotes] = useState(trade.notes ?? "");
+  const notesRef = useRef(notes);
 
   const analystRef = useRef(analystR);
   const operatorRef = useRef(operatorR);
 
   useEffect(() => { analystRef.current = analystR; }, [analystR]);
   useEffect(() => { operatorRef.current = operatorR; }, [operatorR]);
+  useEffect(() => { notesRef.current = notes; }, [notes]);
 
   const seededId = useRef<number | null>(null);
   useEffect(() => {
@@ -57,8 +60,9 @@ function TradeCard({
       setAnalystR(trade.analystR?.toString() ?? "");
       setOperatorR(trade.operatorR?.toString() ?? "");
       setSelectedTags(trade.tags ?? []);
+      setNotes(trade.notes ?? "");
     }
-  }, [trade.id, trade.analystR, trade.operatorR, trade.tags]);
+  }, [trade.id, trade.analystR, trade.operatorR, trade.tags, trade.notes]);
 
   const debounceTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -69,7 +73,8 @@ function TradeCard({
       const oVal = operatorRef.current ? parseFloat(operatorRef.current) : null;
       onUpdate(trade.id, { 
         analystR: isNaN(aVal as any) ? null : aVal, 
-        operatorR: isNaN(oVal as any) ? null : oVal 
+        operatorR: isNaN(oVal as any) ? null : oVal,
+        notes: notesRef.current || null,
       });
     }, 1500);
   }, [trade.id, onUpdate]);
@@ -106,7 +111,8 @@ function TradeCard({
     const oVal = operatorRef.current ? parseFloat(operatorRef.current) : null;
     onUpdate(trade.id, { 
       analystR: isNaN(aVal as any) ? null : aVal, 
-      operatorR: isNaN(oVal as any) ? null : oVal 
+      operatorR: isNaN(oVal as any) ? null : oVal,
+      notes: notesRef.current || null,
     });
   };
 
@@ -116,64 +122,75 @@ function TradeCard({
         <span className="text-xs uppercase font-bold text-muted-foreground tracking-wider md:mb-1">Trade</span>
         <span className="text-xl font-serif font-bold text-foreground">#{index + 1}</span>
       </div>
-      <div className="flex-1 min-w-0 p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[minmax(130px,0.8fr)_minmax(140px,0.9fr)_minmax(280px,1.7fr)] gap-4 items-center">
-        <div className="space-y-1.5">
-          <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">R do Analista (Ideal)</label>
-          <Input
-            type="text"
-            placeholder="Ex: 2.5"
-            value={analystR}
-            onChange={(e) => handleChange('analyst', e.target.value)}
-            onBlur={handleBlur}
-            className="h-9 w-full max-w-[110px] bg-background font-mono"
-            data-testid={`input-analyst-r-${trade.id}`}
-          />
-        </div>
-        <div className="space-y-1.5">
-          <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">R do Operador (Real)</label>
-          <Input
-            type="text"
-            placeholder="Ex: 1.2"
-            value={operatorR}
-            onChange={(e) => handleChange('operator', e.target.value)}
-            onBlur={handleBlur}
-            className="h-9 w-full max-w-[110px] bg-background font-mono"
-            data-testid={`input-operator-r-${trade.id}`}
-          />
-        </div>
-        <div className="space-y-1.5 min-w-0">
-          <div className="flex items-center gap-2">
-            <Tag className="h-4 w-4 text-primary" />
-            <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Erros deste trade</span>
+      <div className="flex-1 min-w-0 p-4 space-y-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[minmax(130px,0.8fr)_minmax(140px,0.9fr)_minmax(280px,1.7fr)] gap-4 items-center">
+          <div className="space-y-1.5">
+            <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">R do Analista (Ideal)</label>
+            <Input
+              type="text"
+              placeholder="Ex: 2.5"
+              value={analystR}
+              onChange={(e) => handleChange('analyst', e.target.value)}
+              onBlur={handleBlur}
+              className="h-9 w-full max-w-[110px] bg-background font-mono"
+              data-testid={`input-analyst-r-${trade.id}`}
+            />
           </div>
-          <div className="flex flex-wrap gap-2">
-            {Object.values(AnalystOperatorTag).map((tag) => {
-              const isSelected = selectedTags.includes(tag);
-              const tagCode = tag.split(" - ")[0];
-              return (
-                <label
-                  key={`${trade.id}-${tag}`}
-                  htmlFor={`trade-${trade.id}-tag-${tag}`}
-                  title={tag}
-                  className={cn(
-                    "flex items-center gap-2 rounded-lg border px-2.5 py-1.5 cursor-pointer transition-colors",
-                    isSelected
-                      ? "border-primary/40 bg-primary/5 text-primary"
-                      : "border-border/50 text-muted-foreground hover:border-primary/30",
-                  )}
-                >
-                  <Checkbox
-                    id={`trade-${trade.id}-tag-${tag}`}
-                    checked={isSelected}
-                    onCheckedChange={() => handleTagToggle(tag)}
-                    data-testid={`checkbox-${tagCode.toLowerCase()}-${trade.id}`}
-                  />
-                  <span className="text-xs font-medium">{tagCode}</span>
-                </label>
-              );
-            })}
+          <div className="space-y-1.5">
+            <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">R do Operador (Real)</label>
+            <Input
+              type="text"
+              placeholder="Ex: 1.2"
+              value={operatorR}
+              onChange={(e) => handleChange('operator', e.target.value)}
+              onBlur={handleBlur}
+              className="h-9 w-full max-w-[110px] bg-background font-mono"
+              data-testid={`input-operator-r-${trade.id}`}
+            />
+          </div>
+          <div className="space-y-1.5 min-w-0">
+            <div className="flex items-center gap-2">
+              <Tag className="h-4 w-4 text-primary" />
+              <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Erros deste trade</span>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {Object.values(AnalystOperatorTag).map((tag) => {
+                const isSelected = selectedTags.includes(tag);
+                const tagCode = tag.split(" - ")[0];
+                return (
+                  <label
+                    key={`${trade.id}-${tag}`}
+                    htmlFor={`trade-${trade.id}-tag-${tag}`}
+                    title={tag}
+                    className={cn(
+                      "flex items-center gap-2 rounded-lg border px-2.5 py-1.5 cursor-pointer transition-colors",
+                      isSelected
+                        ? "border-primary/40 bg-primary/5 text-primary"
+                        : "border-border/50 text-muted-foreground hover:border-primary/30",
+                    )}
+                  >
+                    <Checkbox
+                      id={`trade-${trade.id}-tag-${tag}`}
+                      checked={isSelected}
+                      onCheckedChange={() => handleTagToggle(tag)}
+                      data-testid={`checkbox-${tagCode.toLowerCase()}-${trade.id}`}
+                    />
+                    <span className="text-xs font-medium">{tagCode}</span>
+                  </label>
+                );
+              })}
+            </div>
           </div>
         </div>
+        <Textarea
+          placeholder="Justifique suas ações neste trade"
+          value={notes}
+          onChange={(e) => { setNotes(e.target.value); notesRef.current = e.target.value; scheduleSave(); }}
+          onBlur={handleBlur}
+          rows={2}
+          className="resize-none text-sm bg-background"
+          data-testid={`textarea-notes-${trade.id}`}
+        />
       </div>
       <div className="flex items-center justify-center p-3 border-t md:border-t-0 md:border-l border-border/40 bg-secondary/10 md:min-w-[122px]">
         <div className="flex flex-row md:flex-col items-center justify-center gap-2">
