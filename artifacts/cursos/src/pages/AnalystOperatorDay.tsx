@@ -112,40 +112,36 @@ function TradeCard({
 
   return (
     <div className="bg-card border border-border/60 rounded-xl overflow-hidden shadow-sm flex flex-col md:flex-row">
-      <div className="flex flex-col justify-center items-center px-4 py-3 border-b md:border-b-0 md:border-r border-border/40 bg-secondary/20 min-w-[100px]">
-        <span className="text-xs uppercase font-bold text-muted-foreground tracking-wider mb-1">Trade</span>
+      <div className="flex flex-row md:flex-col justify-center items-center gap-2 md:gap-0 px-4 py-3 border-b md:border-b-0 md:border-r border-border/40 bg-secondary/20 md:min-w-[104px]">
+        <span className="text-xs uppercase font-bold text-muted-foreground tracking-wider md:mb-1">Trade</span>
         <span className="text-xl font-serif font-bold text-foreground">#{index + 1}</span>
       </div>
-      <div className="flex-1 p-4 space-y-4">
-        <div className="grid grid-cols-2 gap-4">
-        <div className="space-y-2">
+      <div className="flex-1 min-w-0 p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[minmax(130px,0.8fr)_minmax(140px,0.9fr)_minmax(280px,1.7fr)] gap-4 items-center">
+        <div className="space-y-1.5">
           <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">R do Analista (Ideal)</label>
-          <div className="relative">
-            <Input
-              type="text"
-              placeholder="Ex: 2.5"
-              value={analystR}
-              onChange={(e) => handleChange('analyst', e.target.value)}
-              onBlur={handleBlur}
-              className="bg-background font-mono"
-            />
-          </div>
+          <Input
+            type="text"
+            placeholder="Ex: 2.5"
+            value={analystR}
+            onChange={(e) => handleChange('analyst', e.target.value)}
+            onBlur={handleBlur}
+            className="h-9 w-full max-w-[110px] bg-background font-mono"
+            data-testid={`input-analyst-r-${trade.id}`}
+          />
         </div>
-        <div className="space-y-2">
+        <div className="space-y-1.5">
           <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">R do Operador (Real)</label>
-          <div className="relative">
-            <Input
-              type="text"
-              placeholder="Ex: 1.2"
-              value={operatorR}
-              onChange={(e) => handleChange('operator', e.target.value)}
-              onBlur={handleBlur}
-              className="bg-background font-mono"
-            />
-          </div>
+          <Input
+            type="text"
+            placeholder="Ex: 1.2"
+            value={operatorR}
+            onChange={(e) => handleChange('operator', e.target.value)}
+            onBlur={handleBlur}
+            className="h-9 w-full max-w-[110px] bg-background font-mono"
+            data-testid={`input-operator-r-${trade.id}`}
+          />
         </div>
-        </div>
-        <div className="space-y-2">
+        <div className="space-y-1.5 min-w-0">
           <div className="flex items-center gap-2">
             <Tag className="h-4 w-4 text-primary" />
             <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Erros deste trade</span>
@@ -153,12 +149,14 @@ function TradeCard({
           <div className="flex flex-wrap gap-2">
             {Object.values(AnalystOperatorTag).map((tag) => {
               const isSelected = selectedTags.includes(tag);
+              const tagCode = tag.split(" - ")[0];
               return (
                 <label
                   key={`${trade.id}-${tag}`}
                   htmlFor={`trade-${trade.id}-tag-${tag}`}
+                  title={tag}
                   className={cn(
-                    "flex items-center gap-2 rounded-lg border px-2.5 py-2 cursor-pointer transition-colors",
+                    "flex items-center gap-2 rounded-lg border px-2.5 py-1.5 cursor-pointer transition-colors",
                     isSelected
                       ? "border-primary/40 bg-primary/5 text-primary"
                       : "border-border/50 text-muted-foreground hover:border-primary/30",
@@ -168,16 +166,17 @@ function TradeCard({
                     id={`trade-${trade.id}-tag-${tag}`}
                     checked={isSelected}
                     onCheckedChange={() => handleTagToggle(tag)}
+                    data-testid={`checkbox-${tagCode.toLowerCase()}-${trade.id}`}
                   />
-                  <span className="text-xs font-medium">{tag}</span>
+                  <span className="text-xs font-medium">{tagCode}</span>
                 </label>
               );
             })}
           </div>
         </div>
       </div>
-      <div className="flex items-center justify-center p-3 border-t md:border-t-0 md:border-l border-border/40 bg-secondary/10">
-        <div className="flex flex-col items-center justify-center gap-2">
+      <div className="flex items-center justify-center p-3 border-t md:border-t-0 md:border-l border-border/40 bg-secondary/10 md:min-w-[122px]">
+        <div className="flex flex-row md:flex-col items-center justify-center gap-2">
           <span className={cn(
             "text-[10px] px-2 py-0.5 rounded-full font-bold uppercase tracking-widest",
             trade.classification === 'above' ? "bg-emerald-100 text-emerald-700" :
@@ -196,6 +195,7 @@ function TradeCard({
               disabled={!canMoveUp}
               aria-label="Mover trade para cima"
               title="Mover para cima"
+              data-testid={`button-move-up-${trade.id}`}
             >
               <ChevronUp className="h-3.5 w-3.5" />
             </Button>
@@ -207,6 +207,7 @@ function TradeCard({
               disabled={!canMoveDown}
               aria-label="Mover trade para baixo"
               title="Mover para baixo"
+              data-testid={`button-move-down-${trade.id}`}
             >
               <ChevronDown className="h-3.5 w-3.5" />
             </Button>
@@ -217,6 +218,7 @@ function TradeCard({
               onClick={() => onDelete(trade.id)}
               aria-label="Remover trade"
               title="Remover trade"
+              data-testid={`button-delete-trade-${trade.id}`}
             >
               <Trash2 className="h-3.5 w-3.5" />
             </Button>
@@ -388,7 +390,7 @@ export default function AnalystOperatorDay({ params }: { params: { date: string 
               <Calculator className="h-5 w-5 text-primary" />
               Comparação R por Trade
             </h2>
-            <p className="text-sm text-muted-foreground mt-0.5">Mensure a divergência técnica em cada operação.</p>
+            <p className="text-sm text-muted-foreground mt-0.5">Mensure a divergência entre a análise e a execução</p>
           </div>
           <Button
             variant="outline"
