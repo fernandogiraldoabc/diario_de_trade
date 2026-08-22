@@ -60,32 +60,41 @@ export function ImageUpload({ value, onChange, disabled, className, label = "Env
       />
 
       {imgSrc ? (
-        <div className="relative group rounded-xl overflow-hidden border border-border/60">
+        <div className="relative group rounded-xl overflow-hidden border border-border/60 transition-shadow focus-within:ring-2 focus-within:ring-primary/20">
           <img
             src={imgSrc}
             alt="print"
             className="w-full object-contain max-h-[420px] bg-muted/20"
           />
           {!disabled && (
-            <div className="absolute inset-0 bg-black/0 group-hover:bg-black/30 transition-colors flex items-center justify-center gap-2 opacity-0 group-hover:opacity-100">
+            <div
+              className="image-upload-actions absolute top-3 right-3 flex translate-y-1 items-center gap-1 rounded-full border border-white/70 bg-white/85 p-1 opacity-0 shadow-sm backdrop-blur-sm transition-all duration-200 group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:translate-y-0 group-focus-within:opacity-100 dark:border-white/15 dark:bg-black/60"
+              aria-label="Ações da imagem"
+              role="group"
+            >
               <Button
                 type="button"
-                size="sm"
-                variant="secondary"
+                size="icon"
+                variant="ghost"
+                className="h-8 w-8 rounded-full text-foreground hover:bg-primary/10 hover:text-primary dark:text-white dark:hover:bg-white/15"
                 onClick={() => inputRef.current?.click()}
                 disabled={uploading}
+                aria-label="Trocar imagem"
+                title="Trocar imagem"
               >
                 {uploading ? <Loader2 className="h-4 w-4 animate-spin" /> : <ImageIcon className="h-4 w-4" />}
-                Trocar
               </Button>
               <Button
                 type="button"
-                size="sm"
-                variant="destructive"
+                size="icon"
+                variant="ghost"
+                className="h-8 w-8 rounded-full text-muted-foreground hover:bg-destructive/10 hover:text-destructive dark:text-white/75 dark:hover:bg-destructive/20 dark:hover:text-red-300"
                 onClick={() => onChange(null)}
                 disabled={uploading}
+                aria-label="Remover imagem"
+                title="Remover imagem"
               >
-                <X className="h-4 w-4" />
+                <X className="h-4 w-4" strokeWidth={1.8} />
               </Button>
             </div>
           )}
