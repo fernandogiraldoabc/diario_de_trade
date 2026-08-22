@@ -3000,6 +3000,77 @@ export function useGetAnalystOperatorDay<TData = Awaited<ReturnType<typeof getAn
 
 
 
+export const getDeleteAnalystOperatorDayUrl = (date: string,) => {
+
+
+
+
+  return `/api/analyst-operator/${date}`
+}
+
+/**
+ * @summary Delete an Analyst x Operator day and all its trades
+ */
+export const deleteAnalystOperatorDay = async (date: string, options?: RequestInit): Promise<void> => {
+
+  return customFetch<void>(getDeleteAnalystOperatorDayUrl(date),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+
+export const getDeleteAnalystOperatorDayMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteAnalystOperatorDay>>, TError,{date: string}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof deleteAnalystOperatorDay>>, TError,{date: string}, TContext> => {
+
+const mutationKey = ['deleteAnalystOperatorDay'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteAnalystOperatorDay>>, {date: string}> = (props) => {
+          const {date} = props ?? {};
+
+          return  deleteAnalystOperatorDay(date,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteAnalystOperatorDayMutationResult = NonNullable<Awaited<ReturnType<typeof deleteAnalystOperatorDay>>>
+
+    export type DeleteAnalystOperatorDayMutationError = ErrorType<void>
+
+    /**
+ * @summary Delete an Analyst x Operator day and all its trades
+ */
+export const useDeleteAnalystOperatorDay = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteAnalystOperatorDay>>, TError,{date: string}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof deleteAnalystOperatorDay>>,
+        TError,
+        {date: string},
+        TContext
+      > => {
+      return useMutation(getDeleteAnalystOperatorDayMutationOptions(options));
+    }
+
 export const getUpsertAnalystOperatorDayUrl = (date: string,) => {
 
 

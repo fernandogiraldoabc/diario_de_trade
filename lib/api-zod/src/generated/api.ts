@@ -802,6 +802,16 @@ export const GetAnalystOperatorDayResponse = zod.object({
 
 
 /**
+ * @summary Delete an Analyst x Operator day and all its trades
+ */
+export const DeleteAnalystOperatorDayParams = zod.object({
+  "date": zod.coerce.string()
+})
+
+export const DeleteAnalystOperatorDayResponse = zod.void()
+
+
+/**
  * @summary Create or update an Analyst x Operator day
  */
 export const UpsertAnalystOperatorDayParams = zod.object({

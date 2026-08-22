@@ -316,6 +316,34 @@ router.put("/analyst-operator/trades/:tradeId", async (req, res): Promise<void> 
   res.json(UpdateAnalystOperatorTradeResponse.parse(serializeTrade(updated)));
 });
 
+router.delete("/analyst-operator/:date", async (req, res): Promise<void> => {
+  if (!requireStudent(req, res)) return;
+  const params = GetAnalystOperatorDayParams.safeParse(req.params);
+  if (!params.success || !isValidDate(params.data.date)) {
+    res.status(400).json({ error: "Invalid date format. Use YYYY-MM-DD" });
+    return;
+  }
+
+  const [day] = await db
+    .select()
+    .from(analystOperatorDaysTable)
+    .where(
+      and(
+        eq(analystOperatorDaysTable.studentId, req.user!.id),
+        eq(analystOperatorDaysTable.date, params.data.date),
+      ),
+    );
+
+  if (!day) {
+    res.status(404).json({ error: "Analyst x Operator day not found" });
+    return;
+  }
+
+  // Cascade deletes trades automatically (FK onDelete: cascade)
+  await db.delete(analystOperatorDaysTable).where(eq(analystOperatorDaysTable.id, day.id));
+  res.sendStatus(204);
+});
+
 router.delete("/analyst-operator/trades/:tradeId", async (req, res): Promise<void> => {
   if (!requireStudent(req, res)) return;
   const params = DeleteAnalystOperatorTradeParams.safeParse(req.params);

@@ -838,6 +838,21 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/AnalystOperatorDayWithTrades"
+    delete:
+      operationId: deleteAnalystOperatorDay
+      tags: [journal]
+      summary: Delete an Analyst x Operator day and all its trades
+      parameters:
+        - name: date
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "204":
+          description: Deleted
+        "404":
+          description: Not found
     put:
       operationId: upsertAnalystOperatorDay
       tags: [journal]

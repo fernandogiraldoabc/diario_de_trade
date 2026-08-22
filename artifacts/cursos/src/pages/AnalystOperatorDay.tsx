@@ -6,6 +6,7 @@ import {
   useCreateAnalystOperatorTrade,
   useUpdateAnalystOperatorTrade,
   useDeleteAnalystOperatorTrade,
+  useDeleteAnalystOperatorDay,
   AnalystOperatorTag,
   AnalystOperatorTrade
 } from "@workspace/api-client-react";
@@ -16,6 +17,16 @@ import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ImageUpload } from "@/components/journal/ImageUpload";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { ArrowLeft, ChevronDown, ChevronUp, Plus, Save, Trash2, Scale, BarChart2, Tag, BookOpen, Calculator } from "lucide-react";
 import { format, parseISO } from "date-fns";
 import { ptBR } from "date-fns/locale";
@@ -257,6 +268,7 @@ export default function AnalystOperatorDay({ params }: { params: { date: string 
   const [comparisonImage, setComparisonImage] = useState<string | null>(null);
   const [operatorText, setOperatorText] = useState("");
   const [dirty, setDirty] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
 
   const seeded = useRef(false);
   useEffect(() => {
@@ -293,6 +305,18 @@ export default function AnalystOperatorDay({ params }: { params: { date: string 
   const deleteTrade = useDeleteAnalystOperatorTrade({
     mutation: {
       onSuccess: () => qc.invalidateQueries({ queryKey: getGetAnalystOperatorDayQueryKey(date) }),
+    },
+  });
+
+  const deleteDay = useDeleteAnalystOperatorDay({
+    mutation: {
+      onSuccess: () => {
+        qc.invalidateQueries({ queryKey: getListAnalystOperatorDaysQueryKey() });
+        setLocation("/analista-operador");
+      },
+      onError: () => {
+        toast({ description: "Não foi possível excluir o registro.", variant: "destructive" });
+      },
     },
   });
 
@@ -360,7 +384,40 @@ export default function AnalystOperatorDay({ params }: { params: { date: string 
           <Save className="h-4 w-4" />
           {upsert.isPending ? "Salvando…" : "Salvar"}
         </Button>
+        <Button
+          variant="outline"
+          size="icon"
+          className="shrink-0 text-destructive border-destructive/30 hover:bg-destructive/10 hover:text-destructive"
+          onClick={() => setConfirmDelete(true)}
+          disabled={deleteDay.isPending}
+          aria-label="Excluir registro do dia"
+          title="Excluir registro do dia"
+          data-testid="button-delete-day"
+        >
+          <Trash2 className="h-4 w-4" />
+        </Button>
       </div>
+
+      <AlertDialog open={confirmDelete} onOpenChange={setConfirmDelete}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Excluir registro?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Todos os trades e dados deste dia serão removidos permanentemente. Esta ação não pode ser desfeita.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel data-testid="button-delete-cancel">Não</AlertDialogCancel>
+            <AlertDialogAction
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              onClick={() => deleteDay.mutate({ date })}
+              data-testid="button-delete-confirm"
+            >
+              Sim
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
         <div className="bg-card border border-border/60 rounded-xl p-4 flex flex-col justify-center items-center text-center">
