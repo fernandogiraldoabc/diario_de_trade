@@ -280,10 +280,25 @@ export default function AnalystOperator() {
       {/* Records list */}
       {filteredDays.length > 0 ? (
         <div className="space-y-3">
-          <h2 className="font-serif text-xl font-semibold flex items-center gap-2">
-            <Scale className="h-5 w-5 text-primary" />
-            Registros
-          </h2>
+          <div className="flex items-center justify-between gap-4">
+            <h2 className="font-serif text-xl font-semibold flex items-center gap-2">
+              <Scale className="h-5 w-5 text-primary" />
+              Registros
+            </h2>
+            <div className="flex items-center gap-2">
+              <span className="text-xs text-muted-foreground whitespace-nowrap">Ir para data:</span>
+              <Input
+                type="date"
+                max={today}
+                defaultValue=""
+                onChange={(e) => {
+                  if (e.target.value) setLocation(`/analista-operador/${e.target.value}`);
+                }}
+                className="w-36 h-8 text-sm"
+                data-testid="input-go-to-date"
+              />
+            </div>
+          </div>
           <div className="space-y-2">
             {[...filteredDays].reverse().map((day) => (
               <Link key={day.id} href={`/analista-operador/${day.date}`}>
@@ -324,20 +339,6 @@ export default function AnalystOperator() {
             ))}
           </div>
 
-          {/* Navigate to specific date — below the list */}
-          <div className="flex items-center gap-2 pt-2">
-            <span className="text-xs text-muted-foreground whitespace-nowrap">Ir para data:</span>
-            <Input
-              type="date"
-              max={today}
-              defaultValue=""
-              onChange={(e) => {
-                if (e.target.value) setLocation(`/analista-operador/${e.target.value}`);
-              }}
-              className="w-36 h-8 text-sm"
-              data-testid="input-go-to-date"
-            />
-          </div>
         </div>
       ) : hasAnyDays ? (
         <div className="py-10 text-center rounded-xl border border-dashed border-border/50">
