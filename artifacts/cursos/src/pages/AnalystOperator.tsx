@@ -6,19 +6,25 @@ import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
 import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from "@/components/ui/dialog";
+import {
   format,
   parseISO,
   startOfMonth,
   endOfMonth,
   startOfYear,
-  endOfYear,
   startOfWeek,
   endOfWeek,
   subWeeks,
   subDays,
 } from "date-fns";
 import { ptBR } from "date-fns/locale";
-import { CheckCircle2, ChevronRight, Plus, Scale } from "lucide-react";
+import { CheckCircle2, ChevronRight, Plus, Scale, AlertCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
 import {
   ResponsiveContainer,
@@ -90,10 +96,25 @@ export default function AnalystOperator() {
 
   const [dateRange, setDateRange] = useState<[string, string]>(() => getRange("this-month"));
   const [startDate, endDate] = dateRange;
-  const [pickedDate, setPickedDate] = useState("");
 
-  const handleNew = () => setLocation(`/analista-operador/${today}`);
-  const handleGo = () => { if (pickedDate) setLocation(`/analista-operador/${pickedDate}`); };
+  // "Novo Registro" dialog
+  const [newDialogOpen, setNewDialogOpen] = useState(false);
+  const [newDate, setNewDate] = useState(today);
+
+  const existingDates = useMemo(() => new Set(days?.map((d) => d.date) ?? []), [days]);
+  const newDateAlreadyExists = newDate ? existingDates.has(newDate) : false;
+
+  const handleOpenNewDialog = () => {
+    setNewDate(today);
+    setNewDialogOpen(true);
+  };
+
+  const handleConfirmNew = () => {
+    if (newDate && !newDateAlreadyExists) {
+      setNewDialogOpen(false);
+      setLocation(`/analista-operador/${newDate}`);
+    }
+  };
 
   const applyPreset = (preset: Preset) => setDateRange(getRange(preset));
 
@@ -137,9 +158,13 @@ export default function AnalystOperator() {
             Compare sua execução real com o plano ideal. Analise seus desvios com honestidade.
           </p>
         </div>
-        <Button onClick={handleNew} className="shrink-0 gap-2" data-testid="button-registrar-hoje">
+        <Button
+          onClick={handleOpenNewDialog}
+          className="shrink-0 gap-2"
+          data-testid="button-novo-registro"
+        >
           <Plus className="h-4 w-4" />
-          Registrar hoje
+          Novo Registro
         </Button>
       </div>
 
@@ -190,31 +215,6 @@ export default function AnalystOperator() {
               data-testid="input-end-date"
             />
           </div>
-        </div>
-
-        {/* Navigate to specific date */}
-        <div className="flex items-center gap-2 pt-1 border-t border-border/40">
-          <span className="text-xs font-medium text-muted-foreground whitespace-nowrap">
-            Ir para data específica:
-          </span>
-          <Input
-            type="date"
-            value={pickedDate}
-            max={today}
-            onChange={(e) => setPickedDate(e.target.value)}
-            className="w-40 h-8 text-sm"
-            data-testid="input-picked-date"
-          />
-          <Button
-            variant="outline"
-            size="sm"
-            className="h-8 text-xs gap-1.5"
-            onClick={handleGo}
-            disabled={!pickedDate}
-            data-testid="button-go-to-date"
-          >
-            Abrir
-          </Button>
         </div>
       </div>
 
@@ -277,7 +277,7 @@ export default function AnalystOperator() {
         </div>
       )}
 
-      {/* History list */}
+      {/* Records list */}
       {filteredDays.length > 0 ? (
         <div className="space-y-3">
           <h2 className="font-serif text-xl font-semibold flex items-center gap-2">
@@ -323,6 +323,21 @@ export default function AnalystOperator() {
               </Link>
             ))}
           </div>
+
+          {/* Navigate to specific date — below the list */}
+          <div className="flex items-center gap-2 pt-2">
+            <span className="text-xs text-muted-foreground whitespace-nowrap">Ir para data:</span>
+            <Input
+              type="date"
+              max={today}
+              defaultValue=""
+              onChange={(e) => {
+                if (e.target.value) setLocation(`/analista-operador/${e.target.value}`);
+              }}
+              className="w-36 h-8 text-sm"
+              data-testid="input-go-to-date"
+            />
+          </div>
         </div>
       ) : hasAnyDays ? (
         <div className="py-10 text-center rounded-xl border border-dashed border-border/50">
@@ -335,11 +350,58 @@ export default function AnalystOperator() {
           <p className="text-muted-foreground max-w-sm mx-auto mb-6">
             Compare o que você planejou (Analista) com o que você realmente executou (Operador).
           </p>
-          <Button onClick={handleNew} size="lg" className="gap-2">
+          <Button onClick={handleOpenNewDialog} size="lg" className="gap-2">
             <Plus className="h-4 w-4" /> Criar primeiro registro
           </Button>
         </div>
       )}
+
+      {/* "Novo Registro" dialog */}
+      <Dialog open={newDialogOpen} onOpenChange={setNewDialogOpen}>
+        <DialogContent className="sm:max-w-sm">
+          <DialogHeader>
+            <DialogTitle>Novo Registro</DialogTitle>
+          </DialogHeader>
+
+          <div className="space-y-4 py-2">
+            <div className="space-y-1.5">
+              <label className="text-sm font-medium">Data do registro</label>
+              <Input
+                type="date"
+                value={newDate}
+                max={today}
+                onChange={(e) => setNewDate(e.target.value)}
+                className="w-full"
+                data-testid="input-new-record-date"
+              />
+            </div>
+
+            {newDateAlreadyExists && (
+              <div className="flex items-center gap-2 text-sm text-amber-600 bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/50 rounded-lg px-3 py-2">
+                <AlertCircle className="h-4 w-4 shrink-0" />
+                <span>Já existe um registro para esta data.</span>
+              </div>
+            )}
+          </div>
+
+          <DialogFooter>
+            <Button
+              variant="outline"
+              onClick={() => setNewDialogOpen(false)}
+              data-testid="button-new-record-cancel"
+            >
+              Cancelar
+            </Button>
+            <Button
+              onClick={handleConfirmNew}
+              disabled={!newDate || newDateAlreadyExists}
+              data-testid="button-new-record-confirm"
+            >
+              Abrir
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
