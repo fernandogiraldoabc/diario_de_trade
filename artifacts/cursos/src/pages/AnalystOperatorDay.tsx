@@ -330,6 +330,18 @@ export default function AnalystOperatorDay({ params }: { params: { date: string 
     });
   };
 
+  const handleComparisonImageChange = (path: string | null) => {
+    setComparisonImage(path);
+    setDirty(true);
+    upsert.mutate({
+      date,
+      data: {
+        comparisonImageUrl: path,
+        operatorText: operatorText || null,
+      },
+    });
+  };
+
   if (isLoading) {
     return (
       <div className="p-8 max-w-3xl mx-auto space-y-6">
@@ -449,7 +461,7 @@ export default function AnalystOperatorDay({ params }: { params: { date: string 
         <div className="bg-card border border-border/60 rounded-xl p-5 space-y-4 shadow-sm">
           <ImageUpload
             value={comparisonImage}
-            onChange={(path) => { setComparisonImage(path); setDirty(true); }}
+            onChange={handleComparisonImageChange}
             label="Enviar imagem do gráfico comparativo"
             className="w-full"
           />
