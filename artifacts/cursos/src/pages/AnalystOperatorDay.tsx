@@ -257,6 +257,19 @@ function TradeCard({
   );
 }
 
+type DayDraft = {
+  comparisonImageUrl: string | null;
+  operatorText: string | null;
+};
+
+function sameDayDraft(a: DayDraft | null, b: DayDraft): boolean {
+  return Boolean(
+    a
+    && a.comparisonImageUrl === b.comparisonImageUrl
+    && a.operatorText === b.operatorText,
+  );
+}
+
 export default function AnalystOperatorDay({ params }: { params: { date: string } }) {
   const { date } = params;
   const [, setLocation] = useLocation();
@@ -269,13 +282,31 @@ export default function AnalystOperatorDay({ params }: { params: { date: string 
   const [operatorText, setOperatorText] = useState("");
   const [dirty, setDirty] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [reflectionSaveState, setReflectionSaveState] = useState<"idle" | "saving" | "saved" | "error">("idle");
+  const reflectionTextRef = useRef("");
+  const reflectionSaveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const desiredDraftRef = useRef<DayDraft>({ comparisonImageUrl: null, operatorText: null });
+  const acknowledgedDraftRef = useRef<DayDraft | null>(null);
+  const saveLoopRunningRef = useRef(false);
+  const saveRequestedRef = useRef(false);
+  const manualConfirmationRequestedRef = useRef(false);
 
   const seeded = useRef(false);
   useEffect(() => {
     if (day && !seeded.current) {
       seeded.current = true;
-      setComparisonImage(day.comparisonImageUrl ?? null);
-      setOperatorText(day.operatorText ?? "");
+      const savedImage = day.comparisonImageUrl ?? null;
+      const savedReflection = day.operatorText ?? "";
+      const savedDraft = {
+        comparisonImageUrl: savedImage,
+        operatorText: savedReflection || null,
+      };
+      setComparisonImage(savedImage);
+      setOperatorText(savedReflection);
+      reflectionTextRef.current = savedReflection;
+      desiredDraftRef.current = savedDraft;
+      acknowledgedDraftRef.current = savedDraft;
+      setReflectionSaveState("saved");
     }
   }, [day]);
 
@@ -284,8 +315,6 @@ export default function AnalystOperatorDay({ params }: { params: { date: string 
       onSuccess: () => {
         qc.invalidateQueries({ queryKey: getListAnalystOperatorDaysQueryKey() });
         qc.invalidateQueries({ queryKey: getGetAnalystOperatorDayQueryKey(date) });
-        setDirty(false);
-        toast({ description: "Reflexão salva com sucesso." });
       },
     },
   });
@@ -320,26 +349,113 @@ export default function AnalystOperatorDay({ params }: { params: { date: string 
     },
   });
 
+  const flushDaySave = useCallback(async () => {
+    if (saveLoopRunningRef.current) return;
+    saveLoopRunningRef.current = true;
+
+    try {
+      while (saveRequestedRef.current) {
+        saveRequestedRef.current = false;
+        const snapshot = { ...desiredDraftRef.current };
+        setReflectionSaveState("saving");
+
+        try {
+          await upsert.mutateAsync({ date, data: snapshot });
+          acknowledgedDraftRef.current = snapshot;
+
+          const latestDraftWasSaved = sameDayDraft(
+            acknowledgedDraftRef.current,
+            desiredDraftRef.current,
+          );
+
+          if (latestDraftWasSaved && !saveRequestedRef.current) {
+            setReflectionSaveState("saved");
+            setDirty(false);
+            if (manualConfirmationRequestedRef.current) {
+              manualConfirmationRequestedRef.current = false;
+              toast({ description: "Registro salvo com sucesso." });
+            }
+          } else {
+            setReflectionSaveState("saving");
+          }
+        } catch {
+          saveRequestedRef.current = false;
+          manualConfirmationRequestedRef.current = false;
+          setReflectionSaveState("error");
+          setDirty(true);
+          toast({ description: "Não foi possível salvar a reflexão.", variant: "destructive" });
+          break;
+        }
+      }
+    } finally {
+      saveLoopRunningRef.current = false;
+    }
+  }, [date, toast, upsert]);
+
+  const requestDaySave = useCallback((manual = false) => {
+    saveRequestedRef.current = true;
+    if (manual) manualConfirmationRequestedRef.current = true;
+    void flushDaySave();
+  }, [flushDaySave]);
+
   const handleSave = () => {
-    upsert.mutate({
-      date,
-      data: {
-        comparisonImageUrl: comparisonImage || null,
-        operatorText: operatorText || null,
-      },
-    });
+    if (reflectionSaveTimer.current) {
+      clearTimeout(reflectionSaveTimer.current);
+      reflectionSaveTimer.current = null;
+    }
+    desiredDraftRef.current = {
+      comparisonImageUrl: comparisonImage || null,
+      operatorText: reflectionTextRef.current || null,
+    };
+    requestDaySave(true);
   };
+
+  const scheduleReflectionSave = useCallback(() => {
+    if (reflectionSaveTimer.current) clearTimeout(reflectionSaveTimer.current);
+
+    if (sameDayDraft(acknowledgedDraftRef.current, desiredDraftRef.current)) {
+      setReflectionSaveState("saved");
+      setDirty(false);
+      return;
+    }
+
+    setReflectionSaveState("saving");
+    reflectionSaveTimer.current = setTimeout(() => {
+      reflectionSaveTimer.current = null;
+      if (sameDayDraft(acknowledgedDraftRef.current, desiredDraftRef.current)) {
+        setReflectionSaveState("saved");
+        setDirty(false);
+        return;
+      }
+      requestDaySave();
+    }, 1200);
+  }, [requestDaySave]);
+
+  const handleReflectionBlur = () => {
+    if (reflectionSaveTimer.current) {
+      clearTimeout(reflectionSaveTimer.current);
+      reflectionSaveTimer.current = null;
+    }
+    if (sameDayDraft(acknowledgedDraftRef.current, desiredDraftRef.current)) {
+      setReflectionSaveState("saved");
+      setDirty(false);
+      return;
+    }
+    requestDaySave();
+  };
+
+  useEffect(() => () => {
+    if (reflectionSaveTimer.current) clearTimeout(reflectionSaveTimer.current);
+  }, []);
 
   const handleComparisonImageChange = (path: string | null) => {
     setComparisonImage(path);
     setDirty(true);
-    upsert.mutate({
-      date,
-      data: {
-        comparisonImageUrl: path,
-        operatorText: operatorText || null,
-      },
-    });
+    desiredDraftRef.current = {
+      comparisonImageUrl: path,
+      operatorText: reflectionTextRef.current || null,
+    };
+    requestDaySave();
   };
 
   if (isLoading) {
@@ -536,13 +652,39 @@ export default function AnalystOperatorDay({ params }: { params: { date: string 
           </p>
         </div>
 
-        <div className="rounded-xl border border-border/60 bg-card p-5 shadow-sm">
+        <div className="rounded-xl border border-border/60 bg-card p-5 shadow-sm space-y-2">
           <Textarea
             placeholder="Descreva os motivos dos desvios, emoções e aprendizados da sessão…"
             className="resize-none min-h-[140px] text-base bg-background"
             value={operatorText}
-            onChange={(e) => { setOperatorText(e.target.value); setDirty(true); }}
+            onChange={(e) => {
+              const nextText = e.target.value;
+              setOperatorText(nextText);
+              reflectionTextRef.current = nextText;
+              desiredDraftRef.current = {
+                ...desiredDraftRef.current,
+                operatorText: nextText || null,
+              };
+              setDirty(true);
+              scheduleReflectionSave();
+            }}
+            onBlur={handleReflectionBlur}
+            aria-describedby="reflection-save-status"
+            data-testid="textarea-operator-reflection"
           />
+          <p
+            id="reflection-save-status"
+            aria-live="polite"
+            data-testid="reflection-save-status"
+            className={cn(
+              "text-xs text-right min-h-4",
+              reflectionSaveState === "error" ? "text-destructive" : "text-muted-foreground",
+            )}
+          >
+            {reflectionSaveState === "saving" && "Salvando automaticamente…"}
+            {reflectionSaveState === "saved" && "Salvo automaticamente"}
+            {reflectionSaveState === "error" && "Não foi possível salvar automaticamente."}
+          </p>
         </div>
       </section>
 
