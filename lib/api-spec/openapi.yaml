@@ -820,6 +820,41 @@ paths:
                 items:
                   $ref: "#/components/schemas/AnalystOperatorDay"
 
+  /analyst-operator/chart:
+    get:
+      operationId: getAnalystOperatorChart
+      tags: [journal]
+      summary: Get Analyst x Operator chart totals filtered by trade error tags
+      parameters:
+        - name: startDate
+          in: query
+          required: true
+          schema:
+            type: string
+        - name: endDate
+          in: query
+          required: true
+          schema:
+            type: string
+        - name: tags
+          in: query
+          required: true
+          description: Comma-separated Analyst x Operator trade error tags
+          schema:
+            type: string
+            minLength: 1
+      responses:
+        "200":
+          description: Daily chart totals for trades matching at least one selected tag
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AnalystOperatorChartPoint"
+        "400":
+          description: Invalid date range or tags
+
   /analyst-operator/{date}:
     get:
       operationId: getAnalystOperatorDay
@@ -1734,6 +1769,17 @@ components:
               type: array
               items:
                 $ref: "#/components/schemas/AnalystOperatorTrade"
+
+    AnalystOperatorChartPoint:
+      type: object
+      required: [date, analystTotalR, operatorTotalR]
+      properties:
+        date:
+          type: string
+        analystTotalR:
+          type: number
+        operatorTotalR:
+          type: number
 
     AnalystOperatorDayInput:
       type: object

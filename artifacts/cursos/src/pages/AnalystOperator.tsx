@@ -1,5 +1,9 @@
 import { useState, useMemo } from "react";
-import { useListAnalystOperatorDays } from "@workspace/api-client-react";
+import {
+  AnalystOperatorTag,
+  useGetAnalystOperatorChart,
+  useListAnalystOperatorDays,
+} from "@workspace/api-client-react";
 import { Link, useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -89,6 +93,14 @@ const QUICK_PRESETS: { label: string; preset: Preset }[] = [
   { label: "Este ano", preset: "this-year" },
 ];
 
+const ERROR_FILTERS: Array<{ value: AnalystOperatorTag; code: string; label: string }> = [
+  { value: "ZP - Zerada Precoce", code: "ZP", label: "Zerada Precoce" },
+  { value: "PP - Parcial precoce", code: "PP", label: "Parcial precoce" },
+  { value: "HE - Hesitou na entrada", code: "HE", label: "Hesitou na entrada" },
+  { value: "AN - Analista não identificou", code: "AN", label: "Analista não identificou" },
+  { value: "ON - Operador não identificou ao vivo", code: "ON", label: "Operador não identificou ao vivo" },
+];
+
 export default function AnalystOperator() {
   const { data: days, isLoading } = useListAnalystOperatorDays();
   const [, setLocation] = useLocation();
@@ -96,6 +108,23 @@ export default function AnalystOperator() {
 
   const [dateRange, setDateRange] = useState<[string, string]>(() => getRange("this-month"));
   const [startDate, endDate] = dateRange;
+  const [selectedErrorTags, setSelectedErrorTags] = useState<AnalystOperatorTag[]>(
+    () => ERROR_FILTERS.map((filter) => filter.value),
+  );
+  const {
+    data: chartPoints,
+    isLoading: isChartLoading,
+    isError: isChartError,
+    refetch: refetchChart,
+  } = useGetAnalystOperatorChart({
+    startDate,
+    endDate,
+    tags: selectedErrorTags.join(","),
+  }, {
+    query: {
+      enabled: Boolean(startDate && endDate && startDate <= endDate && selectedErrorTags.length > 0),
+    },
+  });
 
   // "Novo Registro" dialog
   const [newDialogOpen, setNewDialogOpen] = useState(false);
@@ -118,6 +147,15 @@ export default function AnalystOperator() {
 
   const applyPreset = (preset: Preset) => setDateRange(getRange(preset));
 
+  const toggleErrorTag = (tag: AnalystOperatorTag) => {
+    setSelectedErrorTags((current) => {
+      if (current.includes(tag)) {
+        return current.length === 1 ? current : current.filter((selected) => selected !== tag);
+      }
+      return [...current, tag];
+    });
+  };
+
   const filteredDays = useMemo(() => {
     if (!days) return [];
     return [...days]
@@ -126,14 +164,12 @@ export default function AnalystOperator() {
   }, [days, startDate, endDate]);
 
   const chartData = useMemo(() => {
-    return filteredDays
-      .filter((d) => d.analystTotalR !== null || d.operatorTotalR !== null)
-      .map((d) => ({
-        date: format(parseISO(d.date), "d/M"),
-        Analista: d.analystTotalR,
-        Operador: d.operatorTotalR,
+    return (chartPoints ?? []).map((point) => ({
+        date: format(parseISO(point.date), "d/M"),
+        Analista: point.analystTotalR,
+        Operador: point.operatorTotalR,
       }));
-  }, [filteredDays]);
+  }, [chartPoints]);
 
   if (isLoading) {
     return (
@@ -219,11 +255,63 @@ export default function AnalystOperator() {
       </div>
 
       {/* Chart */}
-      {chartData.length > 0 && (
-        <div className="rounded-xl border border-border/60 bg-card p-5 shadow-sm">
-          <h2 className="font-serif text-lg font-semibold mb-4">
+      <div className="rounded-xl border border-border/60 bg-card p-5 shadow-sm space-y-5">
+        <div>
+          <h2 className="font-serif text-lg font-semibold">
             Divergência entre o Analista e o Operador
           </h2>
+          <p className="text-xs text-muted-foreground mt-1">
+            O gráfico considera apenas trades com pelo menos um dos erros selecionados.
+          </p>
+        </div>
+
+        <fieldset className="space-y-2">
+          <legend className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+            Filtrar gráfico por erros
+          </legend>
+          <div className="flex flex-wrap gap-2">
+            {ERROR_FILTERS.map((filter) => {
+              const isSelected = selectedErrorTags.includes(filter.value);
+              const isOnlySelected = isSelected && selectedErrorTags.length === 1;
+              return (
+                <Button
+                  key={filter.value}
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  aria-pressed={isSelected}
+                  disabled={isOnlySelected}
+                  title={isOnlySelected ? "Selecione pelo menos um tipo de erro" : filter.label}
+                  onClick={() => toggleErrorTag(filter.value)}
+                  data-testid={`button-error-filter-${filter.code.toLowerCase()}`}
+                  className={cn(
+                    "h-8 rounded-full text-xs gap-1.5",
+                    isSelected
+                      ? "border-primary/40 bg-primary/10 text-primary hover:bg-primary/15"
+                      : "text-muted-foreground",
+                  )}
+                >
+                  <span className="font-bold">{filter.code}</span>
+                  <span>{filter.label}</span>
+                </Button>
+              );
+            })}
+          </div>
+          <p className="text-[11px] text-muted-foreground">
+            Selecione um ou mais erros. Um trade com várias tags é contabilizado apenas uma vez.
+          </p>
+        </fieldset>
+
+        {isChartLoading ? (
+          <Skeleton className="h-[280px] w-full rounded-lg" />
+        ) : isChartError ? (
+          <div className="h-[220px] flex flex-col items-center justify-center gap-3 rounded-lg border border-dashed border-destructive/30 bg-destructive/5 text-center">
+            <p className="text-sm text-destructive">Não foi possível carregar o gráfico filtrado.</p>
+            <Button variant="outline" size="sm" onClick={() => refetchChart()}>
+              Tentar novamente
+            </Button>
+          </div>
+        ) : chartData.length > 0 ? (
           <ResponsiveContainer width="100%" height={280}>
             <LineChart data={chartData} margin={{ top: 4, right: 16, left: 0, bottom: 4 }}>
               <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" opacity={0.5} />
@@ -274,8 +362,14 @@ export default function AnalystOperator() {
               />
             </LineChart>
           </ResponsiveContainer>
-        </div>
-      )}
+        ) : (
+          <div className="h-[220px] flex items-center justify-center rounded-lg border border-dashed border-border/60 bg-secondary/10 text-center px-6">
+            <p className="text-sm text-muted-foreground">
+              Nenhum trade encontrado para os erros selecionados neste período.
+            </p>
+          </div>
+        )}
+      </div>
 
       {/* Records list */}
       {filteredDays.length > 0 ? (

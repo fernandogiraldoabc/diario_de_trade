@@ -23,6 +23,7 @@ import type {
   AdminEnrollment,
   AdminEnrollmentProgress,
   AdminStats,
+  AnalystOperatorChartPoint,
   AnalystOperatorDay,
   AnalystOperatorDayInput,
   AnalystOperatorDayWithTrades,
@@ -42,6 +43,7 @@ import type {
   ErrorResponse,
   FormResponse,
   FormResponseInput,
+  GetAnalystOperatorChartParams,
   HandleBrowserLoginCallbackParams,
   HealthStatus,
   JournalDay,
@@ -2911,6 +2913,90 @@ export function useListAnalystOperatorDays<TData = Awaited<ReturnType<typeof lis
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
 
   const queryOptions = getListAnalystOperatorDaysQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetAnalystOperatorChartUrl = (params: GetAnalystOperatorChartParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/analyst-operator/chart?${stringifiedParams}` : `/api/analyst-operator/chart`
+}
+
+/**
+ * @summary Get Analyst x Operator chart totals filtered by trade error tags
+ */
+export const getAnalystOperatorChart = async (params: GetAnalystOperatorChartParams, options?: RequestInit): Promise<AnalystOperatorChartPoint[]> => {
+
+  return customFetch<AnalystOperatorChartPoint[]>(getGetAnalystOperatorChartUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetAnalystOperatorChartQueryKey = (params?: GetAnalystOperatorChartParams,) => {
+    return [
+    `/api/analyst-operator/chart`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getGetAnalystOperatorChartQueryOptions = <TData = Awaited<ReturnType<typeof getAnalystOperatorChart>>, TError = ErrorType<void>>(params: GetAnalystOperatorChartParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAnalystOperatorChart>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetAnalystOperatorChartQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getAnalystOperatorChart>>> = ({ signal }) => getAnalystOperatorChart(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAnalystOperatorChart>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetAnalystOperatorChartQueryResult = NonNullable<Awaited<ReturnType<typeof getAnalystOperatorChart>>>
+export type GetAnalystOperatorChartQueryError = ErrorType<void>
+
+
+/**
+ * @summary Get Analyst x Operator chart totals filtered by trade error tags
+ */
+
+export function useGetAnalystOperatorChart<TData = Awaited<ReturnType<typeof getAnalystOperatorChart>>, TError = ErrorType<void>>(
+ params: GetAnalystOperatorChartParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAnalystOperatorChart>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetAnalystOperatorChartQueryOptions(params,options)
 
   const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
 

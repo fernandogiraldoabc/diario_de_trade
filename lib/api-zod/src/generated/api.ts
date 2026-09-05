@@ -769,6 +769,26 @@ export const ListAnalystOperatorDaysResponse = zod.array(ListAnalystOperatorDays
 
 
 /**
+ * @summary Get Analyst x Operator chart totals filtered by trade error tags
+ */
+
+
+
+export const GetAnalystOperatorChartQueryParams = zod.object({
+  "startDate": zod.coerce.string(),
+  "endDate": zod.coerce.string(),
+  "tags": zod.coerce.string().min(1).describe('Comma-separated Analyst x Operator trade error tags')
+})
+
+export const GetAnalystOperatorChartResponseItem = zod.object({
+  "date": zod.string(),
+  "analystTotalR": zod.number(),
+  "operatorTotalR": zod.number()
+})
+export const GetAnalystOperatorChartResponse = zod.array(GetAnalystOperatorChartResponseItem)
+
+
+/**
  * @summary Get or create an Analyst x Operator day by date
  */
 export const GetAnalystOperatorDayParams = zod.object({

@@ -1,5 +1,5 @@
 import { Router, type IRouter } from "express";
-import { and, desc, eq } from "drizzle-orm";
+import { and, asc, desc, eq, gte, lte } from "drizzle-orm";
 import {
   analystOperatorDaysTable,
   analystOperatorTradesTable,
@@ -15,6 +15,8 @@ import {
   GetAdminEnrollmentAnalystOperatorDayResponse,
   GetAdminEnrollmentAnalystOperatorDaysParams,
   GetAdminEnrollmentAnalystOperatorDaysResponse,
+  GetAnalystOperatorChartQueryParams,
+  GetAnalystOperatorChartResponse,
   GetAnalystOperatorDayParams,
   GetAnalystOperatorDayResponse,
   ListAnalystOperatorDaysResponse,
@@ -28,6 +30,13 @@ import {
 
 const router: IRouter = Router();
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
+const ANALYST_OPERATOR_TAGS = new Set([
+  "ZP - Zerada Precoce",
+  "PP - Parcial precoce",
+  "HE - Hesitou na entrada",
+  "AN - Analista não identificou",
+  "ON - Operador não identificou ao vivo",
+]);
 
 type Classification = "above" | "aligned" | "below" | "pending";
 
@@ -166,6 +175,72 @@ router.get("/analyst-operator", async (req, res): Promise<void> => {
   );
 
   res.json(ListAnalystOperatorDaysResponse.parse(summaries));
+});
+
+router.get("/analyst-operator/chart", async (req, res): Promise<void> => {
+  if (!requireStudent(req, res)) return;
+
+  const query = GetAnalystOperatorChartQueryParams.safeParse(req.query);
+  if (
+    !query.success
+    || !isValidDate(query.data.startDate)
+    || !isValidDate(query.data.endDate)
+    || query.data.startDate > query.data.endDate
+  ) {
+    res.status(400).json({ error: "Invalid chart date range" });
+    return;
+  }
+
+  const selectedTags = [
+    ...new Set(query.data.tags.split(",").map((tag) => tag.trim()).filter(Boolean)),
+  ];
+  if (
+    selectedTags.length === 0
+    || selectedTags.some((tag) => !ANALYST_OPERATOR_TAGS.has(tag))
+  ) {
+    res.status(400).json({ error: "Select at least one valid error tag" });
+    return;
+  }
+
+  const days = await db
+    .select()
+    .from(analystOperatorDaysTable)
+    .where(and(
+      eq(analystOperatorDaysTable.studentId, req.user!.id),
+      gte(analystOperatorDaysTable.date, query.data.startDate),
+      lte(analystOperatorDaysTable.date, query.data.endDate),
+    ))
+    .orderBy(asc(analystOperatorDaysTable.date));
+
+  const selectedTagSet = new Set(selectedTags);
+  const chartPoints = (
+    await Promise.all(
+      days.map(async (day) => {
+        const trades = await db
+          .select()
+          .from(analystOperatorTradesTable)
+          .where(eq(analystOperatorTradesTable.analystOperatorDayId, day.id));
+
+        const matchingTrades = trades.filter(
+          (trade) =>
+            trade.analystR !== null
+            && trade.operatorR !== null
+            && trade.tags.some((tag) => selectedTagSet.has(tag)),
+        );
+        if (matchingTrades.length === 0) return null;
+
+        return {
+          date: day.date,
+          analystTotalR:
+            Math.round(matchingTrades.reduce((sum, trade) => sum + trade.analystR!, 0) * 10) / 10,
+          operatorTotalR:
+            Math.round(matchingTrades.reduce((sum, trade) => sum + trade.operatorR!, 0) * 10) / 10,
+        };
+      }),
+    )
+  ).filter((point): point is NonNullable<typeof point> => point !== null);
+
+  res.json(GetAnalystOperatorChartResponse.parse(chartPoints));
 });
 
 router.get("/analyst-operator/:date", async (req, res): Promise<void> => {

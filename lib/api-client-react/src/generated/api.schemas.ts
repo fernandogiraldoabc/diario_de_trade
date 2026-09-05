@@ -398,6 +398,12 @@ export type AnalystOperatorDayWithTrades = AnalystOperatorDay & {
   trades: AnalystOperatorTrade[];
 };
 
+export interface AnalystOperatorChartPoint {
+  date: string;
+  analystTotalR: number;
+  operatorTotalR: number;
+}
+
 export interface AnalystOperatorDayInput {
   /** @nullable */
   comparisonImageUrl?: string | null;
@@ -480,5 +486,15 @@ iss?: string;
 
 export type LogoutBrowserSessionParams = {
 returnTo?: string;
+};
+
+export type GetAnalystOperatorChartParams = {
+startDate: string;
+endDate: string;
+/**
+ * Comma-separated Analyst x Operator trade error tags
+ * @minLength 1
+ */
+tags: string;
 };
 
