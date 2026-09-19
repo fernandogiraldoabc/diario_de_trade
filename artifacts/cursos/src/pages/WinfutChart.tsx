@@ -19,8 +19,6 @@ export default function WinfutChart() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [warning, setWarning] = useState<string | null>(null);
-  const [symbol, setSymbol] = useState("WINFUT");
-  const [fileName, setFileName] = useState("Arquivo de demonstração");
   
   const [overlays, setOverlays] = useState({
     m15: false,
@@ -39,7 +37,6 @@ export default function WinfutChart() {
       
       const parsed = parseCSV(text);
       const data1m = parsed.candles;
-      setSymbol(parsed.symbol);
       if (parsed.skippedRows > 0) {
         setWarning(`${parsed.skippedRows} ${parsed.skippedRows === 1 ? "linha foi ignorada" : "linhas foram ignoradas"} por conter dados inválidos ou outro ativo.`);
       }
@@ -73,7 +70,6 @@ export default function WinfutChart() {
   const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    setFileName(file.name);
     const reader = new FileReader();
     reader.onload = (evt) => {
       if (evt.target?.result instanceof ArrayBuffer) {
@@ -117,23 +113,6 @@ export default function WinfutChart() {
           </label>
         </div>
       </div>
-
-      {!loading && !error && data5m.length > 0 && (
-        <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
-          <div className="rounded-lg border bg-card px-3 py-2">
-            <div className="text-[11px] uppercase tracking-wider text-muted-foreground">Contrato</div>
-            <div className="font-mono text-sm font-semibold">{symbol}</div>
-          </div>
-          <div className="rounded-lg border bg-card px-3 py-2">
-            <div className="text-[11px] uppercase tracking-wider text-muted-foreground">Fonte</div>
-            <div className="truncate text-sm font-medium" title={fileName}>{fileName}</div>
-          </div>
-          <div className="rounded-lg border bg-card px-3 py-2">
-            <div className="text-[11px] uppercase tracking-wider text-muted-foreground">Candles 5 min</div>
-            <div className="font-mono text-sm font-semibold">{data5m.length}</div>
-          </div>
-        </div>
-      )}
 
       {warning && (
         <Alert>
