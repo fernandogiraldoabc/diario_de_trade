@@ -98,7 +98,7 @@ export default function WinfutChart() {
 
   return (
     <div className="flex flex-col h-full bg-background p-4 md:p-6 gap-4">
-      <div className="grid items-start gap-3 md:grid-cols-[minmax(0,1fr)_auto] xl:grid-cols-[minmax(280px,1fr)_auto_auto]">
+      <div className="grid items-start gap-3 md:grid-cols-[minmax(0,1fr)_auto] xl:grid-cols-[auto_auto_minmax(0,1fr)_auto]">
         <div className="md:col-start-1 md:row-start-1">
           <h1 className="text-2xl font-bold font-serif flex items-center gap-2">
             <LineChart className="w-6 h-6 text-primary" />
@@ -139,7 +139,7 @@ export default function WinfutChart() {
           )}
         </div>
         
-        <div className="flex items-center gap-2 md:col-start-2 md:row-start-1 xl:col-start-3">
+        <div className="flex items-center gap-2 md:col-start-2 md:row-start-1 xl:col-start-4">
           <label className="relative cursor-pointer">
             <Button variant="outline" asChild>
               <span>
