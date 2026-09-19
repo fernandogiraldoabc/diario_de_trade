@@ -169,7 +169,20 @@ export function CandlestickChart({ data5m, data15m, data30m, data60m, dataDaily,
       
       return (
         <g key={`htf-${hc.time}`} className="pointer-events-none" stroke={color}>
-          <line x1={xStart + htfWidth/2} y1={yHigh} x2={xStart + htfWidth/2} y2={yLow} strokeWidth={strokeWidth} />
+          <line
+            x1={xStart + htfWidth / 2}
+            y1={yHigh}
+            x2={xStart + htfWidth / 2}
+            y2={rectY}
+            strokeWidth={strokeWidth}
+          />
+          <line
+            x1={xStart + htfWidth / 2}
+            y1={rectY + rectH}
+            x2={xStart + htfWidth / 2}
+            y2={yLow}
+            strokeWidth={strokeWidth}
+          />
           <rect
             x={xStart}
             y={rectY}
