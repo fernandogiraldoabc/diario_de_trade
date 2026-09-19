@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback } from "react";
 import { parseCSV, aggregateTimeframe, aggregateDaily, Candle } from "@/lib/csv-parser";
-import { CandlestickChart, ChartHoverData, TIMEFRAME_COLORS } from "@/components/chart/WinfutCanvas";
+import { CandlestickChart, ChartHoverData } from "@/components/chart/WinfutCanvas";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Upload, LineChart, Loader2, AlertCircle } from "lucide-react";
@@ -131,7 +131,7 @@ export default function WinfutChart() {
                 <tbody>
                   {hoverData.rows.map((row) => (
                     <tr key={row.label}>
-                      <td className="text-left font-semibold" style={{ color: row.color }}>{row.label}</td>
+                      <td className="text-left font-semibold">{row.label}</td>
                       <td>{formatPrice(row.candle.open)}</td>
                       <td>{formatPrice(row.candle.high)}</td>
                       <td>{formatPrice(row.candle.low)}</td>
@@ -173,54 +173,34 @@ export default function WinfutChart() {
       <div className="flex flex-wrap items-center gap-2">
         <span className="text-sm font-medium mr-2">Sobreposições:</span>
         <Button 
-          variant="outline"
+          variant={overlays.m15 ? "default" : "outline"}
           size="sm" 
           onClick={() => toggleOverlay('m15')}
           aria-pressed={overlays.m15}
-          style={{ 
-            borderColor: overlays.m15 ? 'transparent' : TIMEFRAME_COLORS.m15,
-            backgroundColor: overlays.m15 ? TIMEFRAME_COLORS.m15 : 'transparent',
-            color: overlays.m15 ? 'white' : TIMEFRAME_COLORS.m15
-          }}
         >
           15 Min
         </Button>
         <Button 
-          variant="outline"
+          variant={overlays.m30 ? "default" : "outline"}
           size="sm" 
           onClick={() => toggleOverlay('m30')}
           aria-pressed={overlays.m30}
-          style={{ 
-            borderColor: overlays.m30 ? 'transparent' : TIMEFRAME_COLORS.m30,
-            backgroundColor: overlays.m30 ? TIMEFRAME_COLORS.m30 : 'transparent',
-            color: overlays.m30 ? 'white' : TIMEFRAME_COLORS.m30
-          }}
         >
           30 Min
         </Button>
         <Button 
-          variant="outline"
+          variant={overlays.m60 ? "default" : "outline"}
           size="sm" 
           onClick={() => toggleOverlay('m60')}
           aria-pressed={overlays.m60}
-          style={{ 
-            borderColor: overlays.m60 ? 'transparent' : TIMEFRAME_COLORS.m60,
-            backgroundColor: overlays.m60 ? TIMEFRAME_COLORS.m60 : 'transparent',
-            color: overlays.m60 ? 'white' : TIMEFRAME_COLORS.m60
-          }}
         >
           60 Min
         </Button>
         <Button 
-          variant="outline"
+          variant={overlays.daily ? "default" : "outline"}
           size="sm" 
           onClick={() => toggleOverlay('daily')}
           aria-pressed={overlays.daily}
-          style={{ 
-            borderColor: overlays.daily ? 'transparent' : TIMEFRAME_COLORS.daily,
-            backgroundColor: overlays.daily ? TIMEFRAME_COLORS.daily : 'transparent',
-            color: overlays.daily ? 'white' : TIMEFRAME_COLORS.daily
-          }}
         >
           Diário
         </Button>

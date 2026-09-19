@@ -21,20 +21,12 @@ interface ChartProps {
 export interface ChartHoverRow {
   label: string;
   candle: Candle;
-  color: string;
 }
 
 export interface ChartHoverData {
   time: number;
   rows: ChartHoverRow[];
 }
-
-export const TIMEFRAME_COLORS = {
-  m15: '#ff2d2d',
-  m30: '#00c853',
-  m60: '#0066ff',
-  daily: '#ff00b8',
-} as const;
 
 export function CandlestickChart({
   data5m,
@@ -168,7 +160,7 @@ export function CandlestickChart({
     return () => window.removeEventListener('mouseup', handleMouseUp);
   }, []);
 
-  const renderHTF = (htfData: Candle[], color: string, strokeWidth: number) => {
+  const renderHTF = (htfData: Candle[], strokeWidth: number) => {
     if (!data5m[safeEndIndex] || !data5m[startIndex]) return null;
     const visibleHTF = htfData.filter(hc => 
       hc.time <= data5m[safeEndIndex].time && 
@@ -205,9 +197,14 @@ export function CandlestickChart({
         : hc.close < hc.open
           ? 'rgba(239, 68, 68, 0.28)'
           : 'rgba(148, 163, 184, 0.24)';
+      const candleColor = hc.close > hc.open
+        ? '#10b981'
+        : hc.close < hc.open
+          ? '#ef4444'
+          : '#64748b';
       
       return (
-        <g key={`htf-${hc.time}`} className="pointer-events-none" stroke={color}>
+        <g key={`htf-${hc.time}`} className="pointer-events-none" stroke={candleColor}>
           <line
             x1={xStart + htfWidth / 2}
             y1={yHigh}
@@ -249,15 +246,15 @@ export function CandlestickChart({
     if (!baseCandle) return null;
 
     const candidates = [
-        { label: '5m', candle: baseCandle, color: 'hsl(var(--primary))', visible: true },
-        { label: '15m', candle: candleForTime(data15m, baseCandle.time), color: TIMEFRAME_COLORS.m15, visible: overlays.m15 },
-        { label: '30m', candle: candleForTime(data30m, baseCandle.time), color: TIMEFRAME_COLORS.m30, visible: overlays.m30 },
-        { label: '60m', candle: candleForTime(data60m, baseCandle.time), color: TIMEFRAME_COLORS.m60, visible: overlays.m60 },
-        { label: 'D', candle: candleForTime(dataDaily, baseCandle.time), color: TIMEFRAME_COLORS.daily, visible: overlays.daily },
+        { label: '5m', candle: baseCandle, visible: true },
+        { label: '15m', candle: candleForTime(data15m, baseCandle.time), visible: overlays.m15 },
+        { label: '30m', candle: candleForTime(data30m, baseCandle.time), visible: overlays.m30 },
+        { label: '60m', candle: candleForTime(data60m, baseCandle.time), visible: overlays.m60 },
+        { label: 'D', candle: candleForTime(dataDaily, baseCandle.time), visible: overlays.daily },
       ];
     const rows = candidates.reduce<ChartHoverRow[]>((visibleRows, row) => {
       if (row.visible && row.candle) {
-        visibleRows.push({ label: row.label, candle: row.candle, color: row.color });
+        visibleRows.push({ label: row.label, candle: row.candle });
       }
       return visibleRows;
     }, []);
@@ -341,10 +338,10 @@ export function CandlestickChart({
           );
         })}
 
-        {overlays.m15 && renderHTF(data15m, TIMEFRAME_COLORS.m15, 2)}
-        {overlays.m30 && renderHTF(data30m, TIMEFRAME_COLORS.m30, 2.5)}
-        {overlays.m60 && renderHTF(data60m, TIMEFRAME_COLORS.m60, 3)}
-        {overlays.daily && renderHTF(dataDaily, TIMEFRAME_COLORS.daily, 3.5)}
+        {overlays.m15 && renderHTF(data15m, 2)}
+        {overlays.m30 && renderHTF(data30m, 2.5)}
+        {overlays.m60 && renderHTF(data60m, 3)}
+        {overlays.daily && renderHTF(dataDaily, 3.5)}
 
         {crosshair && (
           <g>
