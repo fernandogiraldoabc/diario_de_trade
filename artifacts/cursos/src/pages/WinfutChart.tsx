@@ -9,6 +9,14 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 // @ts-ignore
 import sampleCsvUrl from "@assets/0_WINV26_F_0_1min_18-09-2026_19-09-2026_1789819237023.csv?url";
 
+function decodeCsv(arrayBuffer: ArrayBuffer): string {
+  try {
+    return new TextDecoder("utf-8", { fatal: true }).decode(arrayBuffer);
+  } catch {
+    return new TextDecoder("iso-8859-1").decode(arrayBuffer);
+  }
+}
+
 export default function WinfutChart() {
   const [data5m, setData5m] = useState<Candle[]>([]);
   const [data15m, setData15m] = useState<Candle[]>([]);
@@ -33,13 +41,12 @@ export default function WinfutChart() {
       setLoading(true);
       setError(null);
       setWarning(null);
-      const decoder = new TextDecoder("iso-8859-1");
-      const text = decoder.decode(arrayBuffer);
+      const text = decodeCsv(arrayBuffer);
       
       const parsed = parseCSV(text);
       const data1m = parsed.candles;
       if (parsed.skippedRows > 0) {
-        setWarning(`${parsed.skippedRows} ${parsed.skippedRows === 1 ? "linha foi ignorada" : "linhas foram ignoradas"} por conter dados inválidos ou outro ativo.`);
+        setWarning(`${parsed.skippedRows} ${parsed.skippedRows === 1 ? "linha foi ignorada" : "linhas foram ignoradas"} por conter data/hora ou valores OHLC inválidos.`);
       }
       
       setData5m(aggregateTimeframe(data1m, 5));
@@ -48,8 +55,8 @@ export default function WinfutChart() {
       setData60m(aggregateTimeframe(data1m, 60));
       setDataDaily(aggregateDaily(data1m));
       
-    } catch (err: any) {
-      setError(err.message || "Erro ao processar arquivo");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Não foi possível processar o arquivo CSV.");
     } finally {
       setLoading(false);
     }
@@ -215,7 +222,7 @@ export default function WinfutChart() {
         ) : error ? (
           <Alert variant="destructive" className="max-w-2xl mx-auto mt-8">
             <AlertCircle className="h-4 w-4" />
-            <AlertTitle>Erro ao processar dados</AlertTitle>
+            <AlertTitle>Não foi possível carregar o CSV</AlertTitle>
             <AlertDescription>{error}</AlertDescription>
           </Alert>
         ) : data5m.length > 0 ? (
