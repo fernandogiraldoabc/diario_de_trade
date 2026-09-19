@@ -270,6 +270,15 @@ function sameDayDraft(a: DayDraft | null, b: DayDraft): boolean {
   );
 }
 
+function isTradeBlank(trade: AnalystOperatorTrade): boolean {
+  return (
+    trade.analystR == null
+    && trade.operatorR == null
+    && (trade.tags?.length ?? 0) === 0
+    && !trade.notes?.trim()
+  );
+}
+
 export default function AnalystOperatorDay({ params }: { params: { date: string } }) {
   const { date } = params;
   const [, setLocation] = useLocation();
@@ -322,6 +331,13 @@ export default function AnalystOperatorDay({ params }: { params: { date: string 
   const createTrade = useCreateAnalystOperatorTrade({
     mutation: {
       onSuccess: () => qc.invalidateQueries({ queryKey: getGetAnalystOperatorDayQueryKey(date) }),
+      onError: () => {
+        toast({
+          description: "Preencha o trade anterior antes de adicionar um novo.",
+          variant: "destructive",
+        });
+        qc.invalidateQueries({ queryKey: getGetAnalystOperatorDayQueryKey(date) });
+      },
     },
   });
 
@@ -469,6 +485,24 @@ export default function AnalystOperatorDay({ params }: { params: { date: string 
   }
 
   const trades = day?.trades ?? [];
+  const lastTrade = trades[trades.length - 1];
+  const hasBlankLastTrade = lastTrade ? isTradeBlank(lastTrade) : false;
+  const createTradeDisabled = createTrade.isPending || hasBlankLastTrade;
+  const createTradeTitle = hasBlankLastTrade
+    ? "Preencha o trade anterior antes de adicionar um novo."
+    : "Adicionar trade";
+
+  const handleCreateTrade = () => {
+    if (hasBlankLastTrade) {
+      toast({
+        description: "Preencha o trade anterior antes de adicionar um novo.",
+        variant: "destructive",
+      });
+      return;
+    }
+    createTrade.mutate({ date, data: {} });
+  };
+
   const moveTrade = async (index: number, direction: "up" | "down") => {
     const current = trades[index];
     const adjacent = trades[index + (direction === "up" ? -1 : 1)];
@@ -598,8 +632,9 @@ export default function AnalystOperatorDay({ params }: { params: { date: string 
             variant="outline"
             size="sm"
             className="gap-2 shrink-0"
-            onClick={() => createTrade.mutate({ date, data: {} })}
-            disabled={createTrade.isPending}
+            onClick={handleCreateTrade}
+            disabled={createTradeDisabled}
+            title={createTradeTitle}
           >
             <Plus className="h-4 w-4" />
             Adicionar trade
@@ -608,7 +643,7 @@ export default function AnalystOperatorDay({ params }: { params: { date: string 
 
         {trades.length === 0 ? (
           <div
-            onClick={() => createTrade.mutate({ date, data: {} })}
+            onClick={handleCreateTrade}
             className="flex flex-col items-center gap-2 py-10 rounded-xl border-2 border-dashed border-border/50 text-muted-foreground hover:border-primary/40 hover:text-primary hover:bg-primary/5 cursor-pointer transition-colors"
           >
             <Plus className="h-7 w-7" />
@@ -628,11 +663,17 @@ export default function AnalystOperatorDay({ params }: { params: { date: string 
                 canMoveDown={i < trades.length - 1}
               />
             ))}
+            {hasBlankLastTrade && (
+              <p className="text-center text-sm text-muted-foreground">
+                Preencha o trade anterior antes de adicionar um novo.
+              </p>
+            )}
             <Button
               variant="outline"
               className="w-full gap-2 border-dashed"
-              onClick={() => createTrade.mutate({ date, data: {} })}
-              disabled={createTrade.isPending}
+              onClick={handleCreateTrade}
+              disabled={createTradeDisabled}
+              title={createTradeTitle}
             >
               <Plus className="h-4 w-4" /> Adicionar trade
             </Button>

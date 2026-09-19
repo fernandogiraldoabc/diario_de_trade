@@ -80,6 +80,15 @@ function serializeTrade(trade: typeof analystOperatorTradesTable.$inferSelect) {
   };
 }
 
+function isTradeBlank(trade: typeof analystOperatorTradesTable.$inferSelect): boolean {
+  return (
+    trade.analystR === null
+    && trade.operatorR === null
+    && trade.tags.length === 0
+    && !trade.notes?.trim()
+  );
+}
+
 function summarizeDay(
   day: typeof analystOperatorDaysTable.$inferSelect,
   trades: Array<typeof analystOperatorTradesTable.$inferSelect>,
@@ -322,22 +331,40 @@ router.post("/analyst-operator/:date/trades", async (req, res): Promise<void> =>
   }
 
   const day = await getOrCreateDay(req.user!.id, params.data.date);
-  const existingTrades = await db
-    .select({ id: analystOperatorTradesTable.id })
-    .from(analystOperatorTradesTable)
-    .where(eq(analystOperatorTradesTable.analystOperatorDayId, day.id));
+  const trade = await db.transaction(async (tx) => {
+    await tx
+      .select({ id: analystOperatorDaysTable.id })
+      .from(analystOperatorDaysTable)
+      .where(eq(analystOperatorDaysTable.id, day.id))
+      .for("update");
 
-  const [trade] = await db
-    .insert(analystOperatorTradesTable)
-    .values({
-      analystOperatorDayId: day.id,
-      analystR: body.data.analystR ?? null,
-      operatorR: body.data.operatorR ?? null,
-      tags: body.data.tags ?? [],
-      notes: body.data.notes ?? null,
-      order: body.data.order ?? existingTrades.length,
-    })
-    .returning();
+    const existingTrades = await tx
+      .select()
+      .from(analystOperatorTradesTable)
+      .where(eq(analystOperatorTradesTable.analystOperatorDayId, day.id))
+      .orderBy(asc(analystOperatorTradesTable.order), asc(analystOperatorTradesTable.createdAt));
+    const lastTrade = existingTrades[existingTrades.length - 1];
+
+    if (lastTrade && isTradeBlank(lastTrade)) return null;
+
+    const [createdTrade] = await tx
+      .insert(analystOperatorTradesTable)
+      .values({
+        analystOperatorDayId: day.id,
+        analystR: body.data.analystR ?? null,
+        operatorR: body.data.operatorR ?? null,
+        tags: body.data.tags ?? [],
+        notes: body.data.notes ?? null,
+        order: body.data.order ?? existingTrades.length,
+      })
+      .returning();
+    return createdTrade;
+  });
+
+  if (!trade) {
+    res.status(409).json({ error: "Fill in the previous trade before adding a new one" });
+    return;
+  }
 
   res.status(201).json(CreateAnalystOperatorTradeResponse.parse(serializeTrade(trade)));
 });
