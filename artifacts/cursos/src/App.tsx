@@ -26,6 +26,7 @@ import AdminAnalystOperator from "@/pages/admin/AdminAnalystOperator";
 import AdminAnalystOperatorDay from "@/pages/admin/AdminAnalystOperatorDay";
 import TutorAnalystOperator from "@/pages/tutor/TutorAnalystOperator";
 import TutorAnalystOperatorDay from "@/pages/tutor/TutorAnalystOperatorDay";
+import WinfutChart from "@/pages/WinfutChart";
 import NotFound from "@/pages/not-found";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
@@ -73,6 +74,7 @@ function Router() {
               <ProtectedRoute path="/meu-caminho/:date" component={MeuCaminhoDay} />
               <ProtectedRoute path="/analista-operador" component={AnalystOperator} />
               <ProtectedRoute path="/analista-operador/:date" component={AnalystOperatorDay} />
+              <ProtectedRoute path="/grafico-winfut" component={WinfutChart} />
 
               <AdminRoute path="/admin" component={AdminDashboard} />
               <AdminRoute path="/admin/courses" component={AdminCourses} />
