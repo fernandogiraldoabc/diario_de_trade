@@ -270,12 +270,11 @@ function sameDayDraft(a: DayDraft | null, b: DayDraft): boolean {
   );
 }
 
-function isTradeBlank(trade: AnalystOperatorTrade): boolean {
+function isTradeComplete(trade: AnalystOperatorTrade): boolean {
   return (
-    trade.analystR == null
-    && trade.operatorR == null
-    && (trade.tags?.length ?? 0) === 0
-    && !trade.notes?.trim()
+    trade.analystR != null
+    && trade.operatorR != null
+    && Boolean(trade.notes?.trim())
   );
 }
 
@@ -333,7 +332,7 @@ export default function AnalystOperatorDay({ params }: { params: { date: string 
       onSuccess: () => qc.invalidateQueries({ queryKey: getGetAnalystOperatorDayQueryKey(date) }),
       onError: () => {
         toast({
-          description: "Preencha o trade anterior antes de adicionar um novo.",
+          description: "Preencha o R do Analista, o R do Operador e a justificativa antes de adicionar um novo trade.",
           variant: "destructive",
         });
         qc.invalidateQueries({ queryKey: getGetAnalystOperatorDayQueryKey(date) });
@@ -486,16 +485,16 @@ export default function AnalystOperatorDay({ params }: { params: { date: string 
 
   const trades = day?.trades ?? [];
   const lastTrade = trades[trades.length - 1];
-  const hasBlankLastTrade = lastTrade ? isTradeBlank(lastTrade) : false;
-  const createTradeDisabled = createTrade.isPending || hasBlankLastTrade;
-  const createTradeTitle = hasBlankLastTrade
-    ? "Preencha o trade anterior antes de adicionar um novo."
+  const hasIncompleteLastTrade = lastTrade ? !isTradeComplete(lastTrade) : false;
+  const createTradeDisabled = createTrade.isPending || hasIncompleteLastTrade;
+  const createTradeTitle = hasIncompleteLastTrade
+    ? "Preencha o R do Analista, o R do Operador e a justificativa."
     : "Adicionar trade";
 
   const handleCreateTrade = () => {
-    if (hasBlankLastTrade) {
+    if (hasIncompleteLastTrade) {
       toast({
-        description: "Preencha o trade anterior antes de adicionar um novo.",
+        description: "Preencha o R do Analista, o R do Operador e a justificativa antes de adicionar um novo trade.",
         variant: "destructive",
       });
       return;
@@ -663,9 +662,9 @@ export default function AnalystOperatorDay({ params }: { params: { date: string 
                 canMoveDown={i < trades.length - 1}
               />
             ))}
-            {hasBlankLastTrade && (
+            {hasIncompleteLastTrade && (
               <p className="text-center text-sm text-muted-foreground">
-                Preencha o trade anterior antes de adicionar um novo.
+                Preencha o R do Analista, o R do Operador e a justificativa para adicionar um novo trade.
               </p>
             )}
             <Button

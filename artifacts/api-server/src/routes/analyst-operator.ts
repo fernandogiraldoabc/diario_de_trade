@@ -80,12 +80,11 @@ function serializeTrade(trade: typeof analystOperatorTradesTable.$inferSelect) {
   };
 }
 
-function isTradeBlank(trade: typeof analystOperatorTradesTable.$inferSelect): boolean {
+function isTradeComplete(trade: typeof analystOperatorTradesTable.$inferSelect): boolean {
   return (
-    trade.analystR === null
-    && trade.operatorR === null
-    && trade.tags.length === 0
-    && !trade.notes?.trim()
+    trade.analystR !== null
+    && trade.operatorR !== null
+    && Boolean(trade.notes?.trim())
   );
 }
 
@@ -345,7 +344,7 @@ router.post("/analyst-operator/:date/trades", async (req, res): Promise<void> =>
       .orderBy(asc(analystOperatorTradesTable.order), asc(analystOperatorTradesTable.createdAt));
     const lastTrade = existingTrades[existingTrades.length - 1];
 
-    if (lastTrade && isTradeBlank(lastTrade)) return null;
+    if (lastTrade && !isTradeComplete(lastTrade)) return null;
 
     const [createdTrade] = await tx
       .insert(analystOperatorTradesTable)
@@ -362,7 +361,9 @@ router.post("/analyst-operator/:date/trades", async (req, res): Promise<void> =>
   });
 
   if (!trade) {
-    res.status(409).json({ error: "Fill in the previous trade before adding a new one" });
+    res.status(409).json({
+      error: "Fill in the analyst R, operator R, and justification before adding a new trade",
+    });
     return;
   }
 
