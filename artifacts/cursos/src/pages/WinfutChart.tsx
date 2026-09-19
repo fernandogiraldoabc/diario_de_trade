@@ -123,16 +123,17 @@ export default function WinfutChart() {
 
         <div className="hidden min-h-[88px] md:col-span-2 md:row-start-2 md:block xl:col-span-1 xl:col-start-2 xl:row-start-1">
           {hoverData && (
-            <div className="font-mono text-[11px] leading-tight">
+            <div className="font-mono text-[12px] leading-tight">
               <div className="mb-1 font-semibold text-primary">{hoverDateLabel}</div>
               <table className="border-separate border-spacing-x-2 whitespace-nowrap text-right">
-                <thead className="text-[9px] uppercase text-muted-foreground">
+                <thead className="text-[10px] uppercase text-muted-foreground">
                   <tr>
                     <th className="text-left">Período</th>
                     <th>A</th>
                     <th>Máx</th>
                     <th>Mín</th>
                     <th>F</th>
+                    <th>Range</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -143,6 +144,7 @@ export default function WinfutChart() {
                       <td>{formatPrice(row.candle.high)}</td>
                       <td>{formatPrice(row.candle.low)}</td>
                       <td>{formatPrice(row.candle.close)}</td>
+                      <td>{formatPrice(row.candle.high - row.candle.low)}</td>
                     </tr>
                   ))}
                 </tbody>
