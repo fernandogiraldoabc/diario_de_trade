@@ -318,7 +318,8 @@ export function CandlestickChart({
         {visibleCandles.map((c, i) => {
           const x = getX(startIndex + i);
           const isUp = c.close >= c.open;
-          const candleColor = isUp ? "#10b981" : "hsl(var(--destructive))";
+          const candleFill = isUp ? "#ffffff" : "#000000";
+          const candleStroke = "#000000";
           
           return (
             <g
@@ -326,13 +327,15 @@ export function CandlestickChart({
               opacity={hasActiveOverlay ? 0.5 : 1}
               className="transition-opacity duration-200"
             >
-              <line x1={x} y1={getY(c.high)} x2={x} y2={getY(c.low)} stroke={candleColor} strokeWidth={1.5} />
+              <line x1={x} y1={getY(c.high)} x2={x} y2={getY(c.low)} stroke={candleStroke} strokeWidth={1.5} />
               <rect 
                 x={x - candleWidth/2} 
                 y={Math.min(getY(c.open), getY(c.close))} 
                 width={Math.max(1, candleWidth)} 
                 height={Math.max(1, Math.abs(getY(c.close) - getY(c.open)))} 
-                fill={candleColor} 
+                fill={candleFill}
+                stroke={candleStroke}
+                strokeWidth={1}
               />
             </g>
           );
