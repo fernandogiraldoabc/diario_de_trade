@@ -81,7 +81,12 @@ export default function WinfutChart() {
   };
 
   const toggleOverlay = (key: keyof typeof overlays) => {
-    setOverlays(prev => ({ ...prev, [key]: !prev[key] }));
+    setOverlays((previous) => ({
+      m15: key === 'm15' ? !previous.m15 : false,
+      m30: key === 'm30' ? !previous.m30 : false,
+      m60: key === 'm60' ? !previous.m60 : false,
+      daily: key === 'daily' ? !previous.daily : false,
+    }));
   };
 
   const handleHoverDataChange = useCallback((data: ChartHoverData) => {
@@ -171,6 +176,7 @@ export default function WinfutChart() {
           variant="outline"
           size="sm" 
           onClick={() => toggleOverlay('m15')}
+          aria-pressed={overlays.m15}
           style={{ 
             borderColor: overlays.m15 ? 'transparent' : TIMEFRAME_COLORS.m15,
             backgroundColor: overlays.m15 ? TIMEFRAME_COLORS.m15 : 'transparent',
@@ -183,6 +189,7 @@ export default function WinfutChart() {
           variant="outline"
           size="sm" 
           onClick={() => toggleOverlay('m30')}
+          aria-pressed={overlays.m30}
           style={{ 
             borderColor: overlays.m30 ? 'transparent' : TIMEFRAME_COLORS.m30,
             backgroundColor: overlays.m30 ? TIMEFRAME_COLORS.m30 : 'transparent',
@@ -195,6 +202,7 @@ export default function WinfutChart() {
           variant="outline"
           size="sm" 
           onClick={() => toggleOverlay('m60')}
+          aria-pressed={overlays.m60}
           style={{ 
             borderColor: overlays.m60 ? 'transparent' : TIMEFRAME_COLORS.m60,
             backgroundColor: overlays.m60 ? TIMEFRAME_COLORS.m60 : 'transparent',
@@ -207,6 +215,7 @@ export default function WinfutChart() {
           variant="outline"
           size="sm" 
           onClick={() => toggleOverlay('daily')}
+          aria-pressed={overlays.daily}
           style={{ 
             borderColor: overlays.daily ? 'transparent' : TIMEFRAME_COLORS.daily,
             backgroundColor: overlays.daily ? TIMEFRAME_COLORS.daily : 'transparent',

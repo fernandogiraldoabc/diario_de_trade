@@ -193,6 +193,18 @@ export function CandlestickChart({
       const yClose = getY(hc.close);
       const rectY = Math.min(yOpen, yClose);
       const rectH = Math.max(1, Math.abs(yClose - yOpen));
+      const isCursorInsideBody = Boolean(
+        crosshair &&
+        crosshair.x >= xStart &&
+        crosshair.x <= xStart + htfWidth &&
+        crosshair.y >= rectY &&
+        crosshair.y <= rectY + rectH
+      );
+      const bodyFill = hc.close > hc.open
+        ? 'rgba(16, 185, 129, 0.28)'
+        : hc.close < hc.open
+          ? 'rgba(239, 68, 68, 0.28)'
+          : 'rgba(148, 163, 184, 0.24)';
       
       return (
         <g key={`htf-${hc.time}`} className="pointer-events-none" stroke={color}>
@@ -215,9 +227,10 @@ export function CandlestickChart({
             y={rectY}
             width={htfWidth}
             height={rectH}
-            fill="transparent"
+            fill={isCursorInsideBody ? 'transparent' : bodyFill}
             strokeWidth={strokeWidth}
             vectorEffect="non-scaling-stroke"
+            style={{ transition: 'fill 150ms ease' }}
           />
         </g>
       );
