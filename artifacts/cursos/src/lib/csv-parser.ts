@@ -28,6 +28,39 @@ function normalizeHeader(value: string): string {
     .toLowerCase();
 }
 
+function detectDelimiter(headerLine: string): ";" | "," {
+  if (headerLine.includes(";")) return ";";
+  if (headerLine.includes(",")) return ",";
+  throw new Error(
+    "Separador não reconhecido. Exporte o arquivo CSV usando ponto e vírgula ou vírgula.",
+  );
+}
+
+function parseDelimitedLine(line: string, delimiter: ";" | ","): string[] {
+  const columns: string[] = [];
+  let current = "";
+  let quoted = false;
+
+  for (let index = 0; index < line.length; index++) {
+    const character = line[index];
+    if (character === '"') {
+      if (quoted && line[index + 1] === '"') {
+        current += '"';
+        index++;
+      } else {
+        quoted = !quoted;
+      }
+    } else if (character === delimiter && !quoted) {
+      columns.push(current.trim());
+      current = "";
+    } else {
+      current += character;
+    }
+  }
+  columns.push(current.trim());
+  return columns;
+}
+
 function parseDateTime(dateValue: string, timeValue?: string): number | null {
   const combinedValue = timeValue === undefined
     ? dateValue.trim()
@@ -75,7 +108,8 @@ export function parseCSV(csvText: string): ParsedMarketData {
   const lines = csvText.split(/\r?\n/).filter(line => line.trim() !== '');
   if (lines.length < 2) throw new Error("O arquivo está vazio ou não contém linhas de dados.");
 
-  const header = lines[0].split(';').map(normalizeHeader);
+  const delimiter = detectDelimiter(lines[0]);
+  const header = parseDelimitedLine(lines[0], delimiter).map(normalizeHeader);
   const combinedDateTimeIndex = header.findIndex(
     (column) => column.includes("data") && column.includes("hora"),
   );
@@ -102,8 +136,16 @@ export function parseCSV(csvText: string): ParsedMarketData {
     && highIndex < lowIndex
     && lowIndex < closeIndex
   );
+  const hasImplicitCombinedLayout = (
+    dateIndex >= 0
+    && timeIndex < 0
+    && dateIndex < openIndex
+    && openIndex < highIndex
+    && highIndex < lowIndex
+    && lowIndex < closeIndex
+  );
 
-  if (!hasCombinedLayout && !hasSeparateLayout) {
+  if (!hasCombinedLayout && !hasSeparateLayout && !hasImplicitCombinedLayout) {
     throw new Error(
       "Cabeçalho inválido. Use uma destas ordens: Data/Hora; Abertura; Máxima; Mínima; Fechamento ou Data; Hora; Abertura; Máxima; Mínima; Fechamento. Colunas adicionais serão ignoradas.",
     );
@@ -113,11 +155,13 @@ export function parseCSV(csvText: string): ParsedMarketData {
   let skippedRows = 0;
   const requiredIndexes = hasCombinedLayout
     ? [combinedDateTimeIndex, openIndex, highIndex, lowIndex, closeIndex]
-    : [dateIndex, timeIndex, openIndex, highIndex, lowIndex, closeIndex];
+    : hasSeparateLayout
+      ? [dateIndex, timeIndex, openIndex, highIndex, lowIndex, closeIndex]
+      : [dateIndex, openIndex, highIndex, lowIndex, closeIndex];
   const greatestRequiredIndex = Math.max(...requiredIndexes);
   
   for (let i = 1; i < lines.length; i++) {
-    const cols = lines[i].split(';').map((column) => column.trim());
+    const cols = parseDelimitedLine(lines[i], delimiter);
     if (cols.length <= greatestRequiredIndex) {
       skippedRows++;
       continue;
@@ -125,7 +169,9 @@ export function parseCSV(csvText: string): ParsedMarketData {
 
     const time = hasCombinedLayout
       ? parseDateTime(cols[combinedDateTimeIndex])
-      : parseDateTime(cols[dateIndex], cols[timeIndex]);
+      : hasSeparateLayout
+        ? parseDateTime(cols[dateIndex], cols[timeIndex])
+        : parseDateTime(cols[dateIndex]);
     if (time === null) {
       skippedRows++;
       continue;
