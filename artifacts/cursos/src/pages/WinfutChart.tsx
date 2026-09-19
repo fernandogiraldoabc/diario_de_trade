@@ -119,7 +119,7 @@ export default function WinfutChart() {
       </div>
 
       {!loading && !error && data5m.length > 0 && (
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
           <div className="rounded-lg border bg-card px-3 py-2">
             <div className="text-[11px] uppercase tracking-wider text-muted-foreground">Contrato</div>
             <div className="font-mono text-sm font-semibold">{symbol}</div>
@@ -127,12 +127,6 @@ export default function WinfutChart() {
           <div className="rounded-lg border bg-card px-3 py-2">
             <div className="text-[11px] uppercase tracking-wider text-muted-foreground">Fonte</div>
             <div className="truncate text-sm font-medium" title={fileName}>{fileName}</div>
-          </div>
-          <div className="rounded-lg border bg-card px-3 py-2">
-            <div className="text-[11px] uppercase tracking-wider text-muted-foreground">Negócios</div>
-            <div className="font-mono text-sm font-semibold">
-              {data5m.reduce((total, candle) => total + candle.quantity, 0).toLocaleString("pt-BR")} negócios
-            </div>
           </div>
           <div className="rounded-lg border bg-card px-3 py-2">
             <div className="text-[11px] uppercase tracking-wider text-muted-foreground">Candles 5 min</div>
