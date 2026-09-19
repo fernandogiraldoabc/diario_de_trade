@@ -15,9 +15,36 @@ interface ChartProps {
     m60: boolean;
     daily: boolean;
   };
+  onHoverDataChange?: (data: ChartHoverData) => void;
 }
 
-export function CandlestickChart({ data5m, data15m, data30m, data60m, dataDaily, overlays }: ChartProps) {
+export interface ChartHoverRow {
+  label: string;
+  candle: Candle;
+  color: string;
+}
+
+export interface ChartHoverData {
+  time: number;
+  rows: ChartHoverRow[];
+}
+
+export const TIMEFRAME_COLORS = {
+  m15: '#ff2d2d',
+  m30: '#00c853',
+  m60: '#0066ff',
+  daily: '#ff00b8',
+} as const;
+
+export function CandlestickChart({
+  data5m,
+  data15m,
+  data30m,
+  data60m,
+  dataDaily,
+  overlays,
+  onHoverDataChange,
+}: ChartProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(800);
   const [height, setHeight] = useState(400);
@@ -204,16 +231,45 @@ export function CandlestickChart({ data5m, data15m, data30m, data60m, dataDaily,
     return null;
   };
 
-  const formatPrice = (value: number) => value.toLocaleString('pt-BR', { maximumFractionDigits: 0 });
-  const tooltipRows = crosshair && data5m[crosshair.index]
-    ? [
-        { label: '5m', candle: data5m[crosshair.index], color: 'hsl(var(--primary))', visible: true },
-        { label: '15m', candle: candleForTime(data15m, data5m[crosshair.index].time), color: 'hsl(var(--chart-2))', visible: overlays.m15 },
-        { label: '30m', candle: candleForTime(data30m, data5m[crosshair.index].time), color: 'hsl(var(--chart-3))', visible: overlays.m30 },
-        { label: '60m', candle: candleForTime(data60m, data5m[crosshair.index].time), color: 'hsl(var(--chart-4))', visible: overlays.m60 },
-        { label: 'D', candle: candleForTime(dataDaily, data5m[crosshair.index].time), color: 'hsl(var(--chart-5))', visible: overlays.daily },
-      ].filter((row) => row.visible && row.candle)
-    : [];
+  const hoverDataForIndex = (index: number): ChartHoverData | null => {
+    const baseCandle = data5m[index];
+    if (!baseCandle) return null;
+
+    const candidates = [
+        { label: '5m', candle: baseCandle, color: 'hsl(var(--primary))', visible: true },
+        { label: '15m', candle: candleForTime(data15m, baseCandle.time), color: TIMEFRAME_COLORS.m15, visible: overlays.m15 },
+        { label: '30m', candle: candleForTime(data30m, baseCandle.time), color: TIMEFRAME_COLORS.m30, visible: overlays.m30 },
+        { label: '60m', candle: candleForTime(data60m, baseCandle.time), color: TIMEFRAME_COLORS.m60, visible: overlays.m60 },
+        { label: 'D', candle: candleForTime(dataDaily, baseCandle.time), color: TIMEFRAME_COLORS.daily, visible: overlays.daily },
+      ];
+    const rows = candidates.reduce<ChartHoverRow[]>((visibleRows, row) => {
+      if (row.visible && row.candle) {
+        visibleRows.push({ label: row.label, candle: row.candle, color: row.color });
+      }
+      return visibleRows;
+    }, []);
+
+    return { time: baseCandle.time, rows };
+  };
+
+  useEffect(() => {
+    if (!onHoverDataChange || data5m.length === 0) return;
+    const targetIndex = crosshair?.index ?? data5m.length - 1;
+    const hoverData = hoverDataForIndex(targetIndex);
+    if (hoverData) onHoverDataChange(hoverData);
+  }, [
+    crosshair?.index,
+    data5m,
+    data15m,
+    data30m,
+    data60m,
+    dataDaily,
+    overlays.m15,
+    overlays.m30,
+    overlays.m60,
+    overlays.daily,
+    onHoverDataChange,
+  ]);
 
   return (
     <div 
@@ -269,10 +325,10 @@ export function CandlestickChart({ data5m, data15m, data30m, data60m, dataDaily,
           );
         })}
 
-        {overlays.m15 && renderHTF(data15m, "hsl(var(--chart-2))", 2)}
-        {overlays.m30 && renderHTF(data30m, "hsl(var(--chart-3))", 2.5)}
-        {overlays.m60 && renderHTF(data60m, "hsl(var(--chart-4))", 3)}
-        {overlays.daily && renderHTF(dataDaily, "hsl(var(--chart-5))", 3.5)}
+        {overlays.m15 && renderHTF(data15m, TIMEFRAME_COLORS.m15, 2)}
+        {overlays.m30 && renderHTF(data30m, TIMEFRAME_COLORS.m30, 2.5)}
+        {overlays.m60 && renderHTF(data60m, TIMEFRAME_COLORS.m60, 3)}
+        {overlays.daily && renderHTF(dataDaily, TIMEFRAME_COLORS.daily, 3.5)}
 
         {crosshair && (
           <g>
@@ -296,41 +352,6 @@ export function CandlestickChart({ data5m, data15m, data30m, data60m, dataDaily,
           );
         })}
       </svg>
-      
-      {crosshair && data5m[crosshair.index] && (
-        <div className="absolute bottom-8 left-2 z-10 max-w-[calc(100%-1rem)] rounded border bg-card/95 p-2 font-mono text-xs text-card-foreground shadow-sm backdrop-blur-sm">
-          {(() => {
-            const c = data5m[crosshair.index];
-            const date = new Date(c.time);
-            const dStr = `${String(date.getUTCDate()).padStart(2, '0')}/${String(date.getUTCMonth()+1).padStart(2, '0')}`;
-            const tStr = `${String(date.getUTCHours()).padStart(2, '0')}:${String(date.getUTCMinutes()).padStart(2, '0')}`;
-            return (
-              <div className="space-y-1">
-                <div className="font-semibold text-primary">{dStr} {tStr}</div>
-                <div className="overflow-x-auto">
-                  <table className="border-separate border-spacing-x-2 whitespace-nowrap text-right">
-                    <thead className="text-[10px] uppercase text-muted-foreground">
-                      <tr><th className="text-left">Período</th><th>A</th><th>Máx</th><th>Mín</th><th>F</th><th>Volume</th></tr>
-                    </thead>
-                    <tbody>
-                      {tooltipRows.map((row) => row.candle && (
-                        <tr key={row.label}>
-                          <td className="text-left font-semibold" style={{ color: row.color }}>{row.label}</td>
-                          <td>{formatPrice(row.candle.open)}</td>
-                          <td>{formatPrice(row.candle.high)}</td>
-                          <td>{formatPrice(row.candle.low)}</td>
-                          <td>{formatPrice(row.candle.close)}</td>
-                          <td>{(row.candle.volume / 1000000).toLocaleString('pt-BR', { maximumFractionDigits: 1 })}M</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-            );
-          })()}
-        </div>
-      )}
     </div>
   );
 }

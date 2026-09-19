@@ -1,6 +1,6 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import { parseCSV, aggregateTimeframe, aggregateDaily, Candle } from "@/lib/csv-parser";
-import { CandlestickChart } from "@/components/chart/WinfutCanvas";
+import { CandlestickChart, ChartHoverData, TIMEFRAME_COLORS } from "@/components/chart/WinfutCanvas";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Upload, LineChart, Loader2, AlertCircle } from "lucide-react";
@@ -19,6 +19,7 @@ export default function WinfutChart() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [warning, setWarning] = useState<string | null>(null);
+  const [hoverData, setHoverData] = useState<ChartHoverData | null>(null);
   
   const [overlays, setOverlays] = useState({
     m15: false,
@@ -83,10 +84,22 @@ export default function WinfutChart() {
     setOverlays(prev => ({ ...prev, [key]: !prev[key] }));
   };
 
+  const handleHoverDataChange = useCallback((data: ChartHoverData) => {
+    setHoverData(data);
+  }, []);
+
+  const formatPrice = (value: number) =>
+    value.toLocaleString("pt-BR", { maximumFractionDigits: 0 });
+
+  const hoverDate = hoverData ? new Date(hoverData.time) : null;
+  const hoverDateLabel = hoverDate
+    ? `${String(hoverDate.getUTCDate()).padStart(2, "0")}/${String(hoverDate.getUTCMonth() + 1).padStart(2, "0")} ${String(hoverDate.getUTCHours()).padStart(2, "0")}:${String(hoverDate.getUTCMinutes()).padStart(2, "0")}`
+    : "";
+
   return (
     <div className="flex flex-col h-full bg-background p-4 md:p-6 gap-4">
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
+      <div className="grid items-start gap-3 md:grid-cols-[minmax(0,1fr)_auto] xl:grid-cols-[minmax(280px,1fr)_auto_auto]">
+        <div className="md:col-start-1 md:row-start-1">
           <h1 className="text-2xl font-bold font-serif flex items-center gap-2">
             <LineChart className="w-6 h-6 text-primary" />
             Gráfico WINFUT
@@ -95,8 +108,38 @@ export default function WinfutChart() {
             Candles de 5 minutos com leitura simultânea de períodos superiores
           </p>
         </div>
+
+        <div className="hidden min-h-[88px] md:col-span-2 md:row-start-2 md:block xl:col-span-1 xl:col-start-2 xl:row-start-1">
+          {hoverData && (
+            <div className="font-mono text-[11px] leading-tight">
+              <div className="mb-1 font-semibold text-primary">{hoverDateLabel}</div>
+              <table className="border-separate border-spacing-x-2 whitespace-nowrap text-right">
+                <thead className="text-[9px] uppercase text-muted-foreground">
+                  <tr>
+                    <th className="text-left">Período</th>
+                    <th>A</th>
+                    <th>Máx</th>
+                    <th>Mín</th>
+                    <th>F</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {hoverData.rows.map((row) => (
+                    <tr key={row.label}>
+                      <td className="text-left font-semibold" style={{ color: row.color }}>{row.label}</td>
+                      <td>{formatPrice(row.candle.open)}</td>
+                      <td>{formatPrice(row.candle.high)}</td>
+                      <td>{formatPrice(row.candle.low)}</td>
+                      <td>{formatPrice(row.candle.close)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
         
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 md:col-start-2 md:row-start-1 xl:col-start-3">
           <label className="relative cursor-pointer">
             <Button variant="outline" asChild>
               <span>
@@ -129,9 +172,9 @@ export default function WinfutChart() {
           size="sm" 
           onClick={() => toggleOverlay('m15')}
           style={{ 
-            borderColor: overlays.m15 ? 'transparent' : 'hsl(var(--chart-2))',
-            backgroundColor: overlays.m15 ? 'hsl(var(--chart-2))' : 'transparent',
-            color: overlays.m15 ? 'white' : 'hsl(var(--foreground))'
+            borderColor: overlays.m15 ? 'transparent' : TIMEFRAME_COLORS.m15,
+            backgroundColor: overlays.m15 ? TIMEFRAME_COLORS.m15 : 'transparent',
+            color: overlays.m15 ? 'white' : TIMEFRAME_COLORS.m15
           }}
         >
           15 Min
@@ -141,9 +184,9 @@ export default function WinfutChart() {
           size="sm" 
           onClick={() => toggleOverlay('m30')}
           style={{ 
-            borderColor: overlays.m30 ? 'transparent' : 'hsl(var(--chart-3))',
-            backgroundColor: overlays.m30 ? 'hsl(var(--chart-3))' : 'transparent',
-            color: overlays.m30 ? 'white' : 'hsl(var(--foreground))'
+            borderColor: overlays.m30 ? 'transparent' : TIMEFRAME_COLORS.m30,
+            backgroundColor: overlays.m30 ? TIMEFRAME_COLORS.m30 : 'transparent',
+            color: overlays.m30 ? 'white' : TIMEFRAME_COLORS.m30
           }}
         >
           30 Min
@@ -153,9 +196,9 @@ export default function WinfutChart() {
           size="sm" 
           onClick={() => toggleOverlay('m60')}
           style={{ 
-            borderColor: overlays.m60 ? 'transparent' : 'hsl(var(--chart-4))',
-            backgroundColor: overlays.m60 ? 'hsl(var(--chart-4))' : 'transparent',
-            color: overlays.m60 ? 'white' : 'hsl(var(--foreground))'
+            borderColor: overlays.m60 ? 'transparent' : TIMEFRAME_COLORS.m60,
+            backgroundColor: overlays.m60 ? TIMEFRAME_COLORS.m60 : 'transparent',
+            color: overlays.m60 ? 'white' : TIMEFRAME_COLORS.m60
           }}
         >
           60 Min
@@ -165,9 +208,9 @@ export default function WinfutChart() {
           size="sm" 
           onClick={() => toggleOverlay('daily')}
           style={{ 
-            borderColor: overlays.daily ? 'transparent' : 'hsl(var(--chart-5))',
-            backgroundColor: overlays.daily ? 'hsl(var(--chart-5))' : 'transparent',
-            color: overlays.daily ? 'white' : 'hsl(var(--foreground))'
+            borderColor: overlays.daily ? 'transparent' : TIMEFRAME_COLORS.daily,
+            backgroundColor: overlays.daily ? TIMEFRAME_COLORS.daily : 'transparent',
+            color: overlays.daily ? 'white' : TIMEFRAME_COLORS.daily
           }}
         >
           Diário
@@ -194,6 +237,7 @@ export default function WinfutChart() {
             data60m={data60m}
             dataDaily={dataDaily}
             overlays={overlays}
+            onHoverDataChange={handleHoverDataChange}
           />
         ) : (
           <div className="w-full h-full flex items-center justify-center border rounded-lg bg-card text-muted-foreground">
