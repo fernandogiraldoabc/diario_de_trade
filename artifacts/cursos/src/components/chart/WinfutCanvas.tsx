@@ -23,6 +23,7 @@ export function CandlestickChart({ data5m, data15m, data30m, data60m, dataDaily,
   const [height, setHeight] = useState(400);
 
   const totalCandles = data5m.length;
+  const hasActiveOverlay = overlays.m15 || overlays.m30 || overlays.m60 || overlays.daily;
   const [visibleCount, setVisibleCount] = useState(Math.min(100, totalCandles));
   const [endIndex, setEndIndex] = useState(totalCandles - 1);
   
@@ -167,9 +168,17 @@ export function CandlestickChart({ data5m, data15m, data30m, data60m, dataDaily,
       const rectH = Math.max(1, Math.abs(yClose - yOpen));
       
       return (
-        <g key={`htf-${hc.time}`} className="pointer-events-none opacity-80" stroke={color}>
+        <g key={`htf-${hc.time}`} className="pointer-events-none" stroke={color}>
           <line x1={xStart + htfWidth/2} y1={yHigh} x2={xStart + htfWidth/2} y2={yLow} strokeWidth={strokeWidth} />
-          <rect x={xStart} y={rectY} width={htfWidth} height={rectH} fill="transparent" strokeWidth={strokeWidth} />
+          <rect
+            x={xStart}
+            y={rectY}
+            width={htfWidth}
+            height={rectH}
+            fill="transparent"
+            strokeWidth={strokeWidth}
+            vectorEffect="non-scaling-stroke"
+          />
         </g>
       );
     });
@@ -230,7 +239,11 @@ export function CandlestickChart({ data5m, data15m, data30m, data60m, dataDaily,
           const candleColor = isUp ? "#10b981" : "hsl(var(--destructive))";
           
           return (
-            <g key={c.time}>
+            <g
+              key={c.time}
+              opacity={hasActiveOverlay ? 0.5 : 1}
+              className="transition-opacity duration-200"
+            >
               <line x1={x} y1={getY(c.high)} x2={x} y2={getY(c.low)} stroke={candleColor} strokeWidth={1.5} />
               <rect 
                 x={x - candleWidth/2} 
@@ -243,10 +256,10 @@ export function CandlestickChart({ data5m, data15m, data30m, data60m, dataDaily,
           );
         })}
 
-        {overlays.m15 && renderHTF(data15m, "hsl(var(--chart-2))", 1.5)}
-        {overlays.m30 && renderHTF(data30m, "hsl(var(--chart-3))", 2)}
-        {overlays.m60 && renderHTF(data60m, "hsl(var(--chart-4))", 2.5)}
-        {overlays.daily && renderHTF(dataDaily, "hsl(var(--chart-5))", 3)}
+        {overlays.m15 && renderHTF(data15m, "hsl(var(--chart-2))", 2)}
+        {overlays.m30 && renderHTF(data30m, "hsl(var(--chart-3))", 2.5)}
+        {overlays.m60 && renderHTF(data60m, "hsl(var(--chart-4))", 3)}
+        {overlays.daily && renderHTF(dataDaily, "hsl(var(--chart-5))", 3.5)}
 
         {crosshair && (
           <g>
