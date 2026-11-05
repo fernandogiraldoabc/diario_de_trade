@@ -5,6 +5,37 @@
  * Plataforma de Cursos API
  * OpenAPI spec version: 0.1.0
  */
+export interface PasswordResetStatus {
+  available: boolean;
+}
+
+export interface PasswordResetMessage {
+  message: string;
+}
+
+export interface PasswordResetRequestInput {
+  /**
+     * @maxLength 254
+     * @pattern ^[^\s@]+@[^\s@]+\.[^\s@]+$
+     */
+  email: string;
+}
+
+export interface PasswordResetInput {
+  /** @pattern ^[a-f0-9]{64}$ */
+  token: string;
+  /**
+     * @minLength 12
+     * @maxLength 72
+     */
+  password: string;
+  /**
+     * @minLength 12
+     * @maxLength 72
+     */
+  confirmPassword: string;
+}
+
 export interface HealthStatus {
   status: string;
 }

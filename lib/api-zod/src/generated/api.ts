@@ -73,6 +73,51 @@ export const LogoutBrowserSessionHeader = zod.object({
 export const LogoutBrowserSessionResponse = zod.void()
 
 
+export const GetPasswordResetStatusResponse = zod.object({
+  "available": zod.boolean()
+})
+
+
+export const requestPasswordResetBodyEmailMax = 254;
+
+
+export const requestPasswordResetBodyEmailRegExp = new RegExp('^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$');
+
+
+export const RequestPasswordResetBody = zod.object({
+  "email": zod.string().max(requestPasswordResetBodyEmailMax).regex(requestPasswordResetBodyEmailRegExp)
+})
+
+export const RequestPasswordResetResponse = zod.object({
+  "message": zod.string()
+})
+
+
+export const RequestOwnPasswordResetResponse = zod.object({
+  "message": zod.string()
+})
+
+
+export const completePasswordResetBodyTokenRegExp = new RegExp('^[a-f0-9]{64}$');
+export const completePasswordResetBodyPasswordMin = 12;
+export const completePasswordResetBodyPasswordMax = 72;
+
+export const completePasswordResetBodyConfirmPasswordMin = 12;
+export const completePasswordResetBodyConfirmPasswordMax = 72;
+
+
+
+export const CompletePasswordResetBody = zod.object({
+  "token": zod.string().regex(completePasswordResetBodyTokenRegExp),
+  "password": zod.string().min(completePasswordResetBodyPasswordMin).max(completePasswordResetBodyPasswordMax),
+  "confirmPassword": zod.string().min(completePasswordResetBodyConfirmPasswordMin).max(completePasswordResetBodyConfirmPasswordMax)
+})
+
+export const CompletePasswordResetResponse = zod.object({
+  "message": zod.string()
+})
+
+
 /**
  * @summary List courses
  */

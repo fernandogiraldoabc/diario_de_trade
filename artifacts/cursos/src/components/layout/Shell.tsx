@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import { Link, useLocation } from "wouter";
 import { useAuth } from "@workspace/replit-auth-web";
 import { useUserRole } from "@/hooks/use-user-role";
-import { BookOpen, Compass, GraduationCap, LayoutDashboard, LogOut, TrendingUp, Users, Scale, BarChart3 } from "lucide-react";
+import { BookOpen, Compass, GraduationCap, LayoutDashboard, LogOut, TrendingUp, Users, Scale, BarChart3, KeyRound } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -45,7 +45,10 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
     { href: "/tutor/students", label: "Alunos", icon: Users },
   ];
 
-  const links = isAdmin ? adminLinks : isTutor ? tutorLinks : studentLinks;
+  const links = [
+    ...(isAdmin ? adminLinks : isTutor ? tutorLinks : studentLinks),
+    { href: "/recuperar-senha", label: "Redefinir senha", icon: KeyRound },
+  ];
 
   const roleLabel = isAdmin ? "Administrador" : isTutor ? "Tutor" : "Aluno";
   const homeHref = isAdmin ? "/admin" : isTutor ? "/tutor/students" : "/dashboard";

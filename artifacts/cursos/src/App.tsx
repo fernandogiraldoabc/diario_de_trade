@@ -27,6 +27,8 @@ import AdminAnalystOperatorDay from "@/pages/admin/AdminAnalystOperatorDay";
 import TutorAnalystOperator from "@/pages/tutor/TutorAnalystOperator";
 import TutorAnalystOperatorDay from "@/pages/tutor/TutorAnalystOperatorDay";
 import WinfutChart from "@/pages/WinfutChart";
+import RecuperarSenha from "@/pages/RecuperarSenha";
+import RedefinirSenha from "@/pages/RedefinirSenha";
 import NotFound from "@/pages/not-found";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
@@ -60,6 +62,8 @@ function Router() {
   return (
     <Switch>
       <Route path="/" component={Home} />
+      <Route path="/recuperar-senha" component={RecuperarSenha} />
+      <Route path="/redefinir-senha" component={RedefinirSenha} />
       
       {/* App Routes wrapped in Layout */}
       <Route path="/(.*)">

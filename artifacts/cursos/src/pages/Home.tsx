@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useAuth } from "@workspace/replit-auth-web";
 import { useUserRole } from "@/hooks/use-user-role";
-import { Redirect } from "wouter";
+import { Link, Redirect } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -181,6 +181,14 @@ export default function Home() {
                     disabled={busy}
                   />
                 </div>
+
+                {mode === "login" && (
+                  <div className="-mt-2 text-right">
+                    <Link href="/recuperar-senha" className="text-xs text-muted-foreground underline hover:text-foreground" data-testid="link-forgot-password">
+                      Esqueci minha senha
+                    </Link>
+                  </div>
+                )}
 
                 {errorMsg && (
                   <p className="text-sm text-destructive">{errorMsg}</p>

@@ -118,6 +118,85 @@ paths:
         "302":
           description: Redirect to OIDC provider logout URL
 
+  /auth/password-reset/status:
+    get:
+      tags: [Auth]
+      operationId: getPasswordResetStatus
+      responses:
+        "200":
+          description: Recovery availability
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PasswordResetStatus"
+  /auth/password-reset/request:
+    post:
+      tags: [Auth]
+      operationId: requestPasswordReset
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PasswordResetRequestInput"
+      responses:
+        "202":
+          description: Generic acknowledgement, not confirmation of delivery
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PasswordResetMessage"
+        "400":
+          description: Invalid input
+        "403":
+          description: Invalid origin
+        "429":
+          description: Rate limited
+        "503":
+          description: Delivery unavailable
+  /auth/password-reset/request-self:
+    post:
+      tags: [Auth]
+      operationId: requestOwnPasswordReset
+      responses:
+        "202":
+          description: Generic acknowledgement
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PasswordResetMessage"
+        "401":
+          description: Authentication required
+        "403":
+          description: Invalid origin
+        "429":
+          description: Rate limited
+        "503":
+          description: Delivery unavailable
+  /auth/password-reset/complete:
+    post:
+      tags: [Auth]
+      operationId: completePasswordReset
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PasswordResetInput"
+      responses:
+        "200":
+          description: Password changed and session renewed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PasswordResetMessage"
+        "400":
+          description: Invalid, expired or used token, or invalid password
+        "403":
+          description: Invalid origin
+        "429":
+          description: Rate limited
+
   # Courses
   /courses:
     get:
@@ -1163,6 +1242,41 @@ components:
         type: string
 
   schemas:
+    PasswordResetStatus:
+      type: object
+      required: [available]
+      properties:
+        available:
+          type: boolean
+    PasswordResetMessage:
+      type: object
+      required: [message]
+      properties:
+        message:
+          type: string
+    PasswordResetRequestInput:
+      type: object
+      required: [email]
+      properties:
+        email:
+          type: string
+          pattern: "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$"
+          maxLength: 254
+    PasswordResetInput:
+      type: object
+      required: [token, password, confirmPassword]
+      properties:
+        token:
+          type: string
+          pattern: "^[a-f0-9]{64}$"
+        password:
+          type: string
+          minLength: 12
+          maxLength: 72
+        confirmPassword:
+          type: string
+          minLength: 12
+          maxLength: 72
     HealthStatus:
       type: object
       properties:

@@ -4,6 +4,7 @@ import bcrypt from 'bcryptjs';
 import { eq, sql } from 'drizzle-orm';
 import { Router, type IRouter, type Request, type Response } from 'express';
 import * as oidc from 'openid-client';
+import passwordResetRouter from './password-reset';
 
 import {
   clearSession,
@@ -18,6 +19,7 @@ import {
 const OIDC_COOKIE_TTL = 10 * 60 * 1000;
 
 const router: IRouter = Router();
+router.use(passwordResetRouter);
 
 function getOrigin(req: Request): string {
   const proto = req.headers['x-forwarded-proto'] || 'https';
@@ -273,25 +275,24 @@ router.post('/auth/login-local', async (req: Request, res: Response): Promise<vo
     return;
   }
 
-  const [user] = await db.select().from(usersTable).where(eq(usersTable.email, email));
-  if (!user || !user.passwordHash) {
+  // Serialize with password recovery so an in-flight login using the old hash
+  // cannot create a valid session after recovery has revoked all old sessions.
+  const result = await db.transaction(async (tx) => {
+    const [user] = await tx.select().from(usersTable).where(eq(usersTable.email, email)).for('update');
+    if (!user?.passwordHash || !await bcrypt.compare(password, user.passwordHash)) return null;
+    const sessionData: SessionData = {
+      user: { id: user.id, email: user.email, firstName: user.firstName, lastName: user.lastName, profileImageUrl: user.profileImageUrl, role: user.role },
+      access_token: '',
+    };
+    return { user, sid: await createSession(sessionData, tx) };
+  });
+  if (!result) {
     res.status(401).json({ error: 'Credenciais inválidas' });
     return;
   }
 
-  const valid = await bcrypt.compare(password, user.passwordHash);
-  if (!valid) {
-    res.status(401).json({ error: 'Credenciais inválidas' });
-    return;
-  }
-
-  const sessionData: SessionData = {
-    user: { id: user.id, email: user.email, firstName: user.firstName, lastName: user.lastName, profileImageUrl: user.profileImageUrl, role: user.role },
-    access_token: '',
-  };
-  const sid = await createSession(sessionData);
-  setSessionCookie(res, sid);
-  res.json({ id: user.id, email: user.email, role: user.role });
+  setSessionCookie(res, result.sid);
+  res.json({ id: result.user.id, email: result.user.email, role: result.user.role });
 });
 
 // ─────────────────────────────────────────────────────────────────────────────
