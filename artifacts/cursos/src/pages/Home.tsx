@@ -9,6 +9,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { BookOpen, GraduationCap, Loader2, LogIn } from "lucide-react";
 import { useLoginLocal, useRegisterLocal } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
+import { EMAIL_PASSWORD_RECOVERY_VISIBLE } from "@/lib/password-reset-api";
 
 type Mode = "idle" | "login" | "register";
 
@@ -182,7 +183,7 @@ export default function Home() {
                   />
                 </div>
 
-                {mode === "login" && (
+                {mode === "login" && EMAIL_PASSWORD_RECOVERY_VISIBLE && (
                   <div className="-mt-2 text-right">
                     <Link href="/recuperar-senha" className="text-xs text-muted-foreground underline hover:text-foreground" data-testid="link-forgot-password">
                       Esqueci minha senha

@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import { Link, useLocation } from "wouter";
 import { useAuth } from "@workspace/replit-auth-web";
 import { useUserRole } from "@/hooks/use-user-role";
+import { EMAIL_PASSWORD_RECOVERY_VISIBLE } from "@/lib/password-reset-api";
 import { BookOpen, Compass, GraduationCap, LayoutDashboard, LogOut, TrendingUp, Users, Scale, BarChart3, KeyRound, Library, FolderCog, ShieldCheck } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -50,7 +51,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
     ...(isAdmin ? adminLinks : isTutor ? tutorLinks : studentLinks),
     { href: "/biblioteca-pa", label: "Biblioteca PA", icon: Library },
     ...(isAdmin || isTutor ? [{ href: "/gerenciar-pa", label: "Gerenciar PA", icon: FolderCog }] : []),
-    { href: "/recuperar-senha", label: "Redefinir senha", icon: KeyRound },
+    ...(EMAIL_PASSWORD_RECOVERY_VISIBLE ? [{ href: "/recuperar-senha", label: "Redefinir senha", icon: KeyRound }] : []),
   ];
 
   const roleLabel = isAdmin ? "Administrador" : isTutor ? "Tutor" : "Aluno";

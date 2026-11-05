@@ -1,5 +1,6 @@
 import { AppLayout } from "@/components/layout/Shell";
-import { Route, Switch, Router as WouterRouter } from "wouter";
+import { Route, Switch, Redirect, Router as WouterRouter } from "wouter";
+import { EMAIL_PASSWORD_RECOVERY_VISIBLE } from "@/lib/password-reset-api";
 import { ProtectedRoute } from "@/components/layout/ProtectedRoute";
 import { AdminRoute } from "@/components/layout/AdminRoute";
 import { TutorRoute } from "@/components/layout/TutorRoute";
@@ -156,8 +157,12 @@ function Router() {
   return (
     <Switch>
       <Route path="/" component={Home} />
-      <Route path="/recuperar-senha" component={RecuperarSenha} />
-      <Route path="/redefinir-senha" component={RedefinirSenha} />
+      <Route path="/recuperar-senha">
+        {EMAIL_PASSWORD_RECOVERY_VISIBLE ? <RecuperarSenha /> : <Redirect to="/" />}
+      </Route>
+      <Route path="/redefinir-senha">
+        {EMAIL_PASSWORD_RECOVERY_VISIBLE ? <RedefinirSenha /> : <Redirect to="/" />}
+      </Route>
       <Route path="/trocar-senha" component={TrocarSenha} />
       
       {/* App Routes wrapped in Layout */}

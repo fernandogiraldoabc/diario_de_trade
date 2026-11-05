@@ -1,3 +1,7 @@
+// Enable only after configuring and verifying real Resend delivery.
+// This controls presentation only; administrative temporary passwords are independent.
+export const EMAIL_PASSWORD_RECOVERY_VISIBLE = false;
+
 export type ResetResult =
   | { ok: true; message: string }
   | { ok: false; status: number; error: string };

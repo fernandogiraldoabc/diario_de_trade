@@ -26,6 +26,8 @@ pnpm --filter @workspace/cursos exec tsx --test ../../artifacts/api-server/src/l
 
 ## Recuperação por e-mail — opcional
 
+A interface deste fluxo está oculta por `EMAIL_PASSWORD_RECOVERY_VISIBLE = false` em `artifacts/cursos/src/lib/password-reset-api.ts`. O menu, o link de login e as duas páginas por e-mail usam a mesma chave; acesso direto às páginas redireciona ao início enquanto estiver desativada. As implementações de frontend e backend permanecem preservadas. Após configurar e verificar a entrega real, alterar a chave para `true` e publicar a atualização. A redefinição administrativa e a troca obrigatória não dependem dessa chave.
+
 A recuperação por e-mail não está habilitada enquanto o envio transacional não estiver configurado. Nesse estado, a interface mostra a indisponibilidade e a API não gera novos links. A conclusão de links existentes é independente da disponibilidade do remetente. Isso não impede o uso da redefinição administrativa acima.
 
 ## Configuração para ativar
