@@ -5,6 +5,9 @@ import { eq, sql } from 'drizzle-orm';
 import { Router, type IRouter, type Request, type Response } from 'express';
 import * as oidc from 'openid-client';
 import passwordResetRouter from './password-reset';
+import temporaryPasswordRouter from './temporary-password';
+import { consumeRecoveryLimit } from '../lib/password-reset';
+import { publicAuthUser } from '../lib/temporary-password';
 
 import {
   clearSession,
@@ -20,6 +23,7 @@ const OIDC_COOKIE_TTL = 10 * 60 * 1000;
 
 const router: IRouter = Router();
 router.use(passwordResetRouter);
+router.use(temporaryPasswordRouter);
 
 function getOrigin(req: Request): string {
   const proto = req.headers['x-forwarded-proto'] || 'https';
@@ -128,6 +132,7 @@ async function upsertUser(claims: Record<string, unknown>) {
 }
 
 router.get('/auth/user', (req: Request, res: Response) => {
+  res.set("Cache-Control", "no-store");
   res.json(
     GetCurrentAuthUserResponse.parse({
       user: req.isAuthenticated() ? req.user : null,
@@ -235,7 +240,7 @@ router.get('/callback', async (req: Request, res: Response) => {
 
 router.post('/auth/register-local', async (req: Request, res: Response): Promise<void> => {
   const { email, password, firstName, lastName } = req.body ?? {};
-  if (!email || !password) {
+  if (typeof email !== "string" || typeof password !== "string" || !email || !password || password.length > 256) {
     res.status(400).json({ error: 'email e password são obrigatórios' });
     return;
   }
@@ -270,18 +275,24 @@ router.post('/auth/register-local', async (req: Request, res: Response): Promise
 
 router.post('/auth/login-local', async (req: Request, res: Response): Promise<void> => {
   const { email, password } = req.body ?? {};
-  if (!email || !password) {
+  res.set("Cache-Control", "no-store");
+  if (typeof email !== "string" || typeof password !== "string" || !email || !password || password.length > 256) {
     res.status(400).json({ error: 'email e password são obrigatórios' });
     return;
   }
 
+  if (!await consumeRecoveryLimit("local-login", email.trim().toLowerCase(), 10)) {
+    res.status(429).json({ error: "Muitas tentativas. Aguarde 15 minutos ou solicite ajuda ao administrador." });
+    return;
+  }
   // Serialize with password recovery so an in-flight login using the old hash
   // cannot create a valid session after recovery has revoked all old sessions.
   const result = await db.transaction(async (tx) => {
-    const [user] = await tx.select().from(usersTable).where(eq(usersTable.email, email)).for('update');
+    const [user] = await tx.select().from(usersTable).where(sql`lower(${usersTable.email}) = ${email.trim().toLowerCase()}`).for('update');
     if (!user?.passwordHash || !await bcrypt.compare(password, user.passwordHash)) return null;
+    if (user.mustChangePassword && (!user.temporaryPasswordExpiresAt || user.temporaryPasswordExpiresAt <= new Date())) return null;
     const sessionData: SessionData = {
-      user: { id: user.id, email: user.email, firstName: user.firstName, lastName: user.lastName, profileImageUrl: user.profileImageUrl, role: user.role },
+      user: publicAuthUser(user),
       access_token: '',
     };
     return { user, sid: await createSession(sessionData, tx) };
@@ -292,7 +303,7 @@ router.post('/auth/login-local', async (req: Request, res: Response): Promise<vo
   }
 
   setSessionCookie(res, result.sid);
-  res.json({ id: result.user.id, email: result.user.email, role: result.user.role });
+  res.json({ id: result.user.id, email: result.user.email, role: result.user.role, mustChangePassword: result.user.mustChangePassword });
 });
 
 // ─────────────────────────────────────────────────────────────────────────────

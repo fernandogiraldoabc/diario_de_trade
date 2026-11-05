@@ -234,7 +234,8 @@ export const GetCurrentAuthUserResponse = zod.object({
   "firstName": zod.string().nullable(),
   "lastName": zod.string().nullable(),
   "profileImageUrl": zod.string().nullable(),
-  "role": zod.enum(['admin', 'tutor', 'student'])
+  "role": zod.enum(['admin', 'tutor', 'student']),
+  "mustChangePassword": zod.boolean().optional()
 }),zod.null()])
 })
 
@@ -275,6 +276,52 @@ export const LogoutBrowserSessionHeader = zod.object({
 })
 
 export const LogoutBrowserSessionResponse = zod.void()
+
+
+export const ListPasswordAccessUsersResponseItem = zod.object({
+  "id": zod.string(),
+  "email": zod.string().nullable(),
+  "name": zod.string(),
+  "role": zod.enum(['student', 'tutor']),
+  "localAccount": zod.boolean(),
+  "mustChangePassword": zod.boolean(),
+  "temporaryPasswordExpiresAt": zod.coerce.date().nullable()
+})
+export const ListPasswordAccessUsersResponse = zod.array(ListPasswordAccessUsersResponseItem)
+
+
+
+
+
+export const ResetUserTemporaryPasswordParams = zod.object({
+  "userId": zod.coerce.string().min(1)
+})
+
+export const ResetUserTemporaryPasswordResponse = zod.object({
+  "temporaryPassword": zod.string(),
+  "expiresAt": zod.coerce.date()
+})
+
+
+export const changeTemporaryPasswordBodyPasswordMin = 12;
+export const changeTemporaryPasswordBodyPasswordMax = 72;
+
+export const changeTemporaryPasswordBodyConfirmPasswordMin = 12;
+export const changeTemporaryPasswordBodyConfirmPasswordMax = 72;
+
+
+
+export const ChangeTemporaryPasswordBody = zod.object({
+  "password": zod.string().min(changeTemporaryPasswordBodyPasswordMin).max(changeTemporaryPasswordBodyPasswordMax),
+  "confirmPassword": zod.string().min(changeTemporaryPasswordBodyConfirmPasswordMin).max(changeTemporaryPasswordBodyConfirmPasswordMax)
+})
+
+export const ChangeTemporaryPasswordResponse = zod.object({
+  "message": zod.string()
+})
+
+
+export const LogoutLocalResponse = zod.void()
 
 
 export const GetPasswordResetStatusResponse = zod.object({

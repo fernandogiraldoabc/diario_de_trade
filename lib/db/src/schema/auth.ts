@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { index, jsonb, pgEnum, pgTable, timestamp, varchar } from "drizzle-orm/pg-core";
+import { boolean, index, jsonb, pgEnum, pgTable, timestamp, varchar } from "drizzle-orm/pg-core";
 
 export const roleEnum = pgEnum("role", ["admin", "student", "tutor"]);
 
@@ -26,6 +26,8 @@ export const usersTable = pgTable("users", {
   role: roleEnum("role").notNull().default("student"),
   // Local (non-Replit) accounts store a bcrypt hash here; null = Replit SSO user
   passwordHash: varchar("password_hash"),
+  mustChangePassword: boolean("must_change_password").notNull().default(false),
+  temporaryPasswordExpiresAt: timestamp("temporary_password_expires_at", { withTimezone: true }),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true })
     .notNull()

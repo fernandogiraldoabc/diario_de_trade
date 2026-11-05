@@ -74,6 +74,11 @@ export default function RecuperarSenha() {
             </Notice>
           )}
 
+          <Notice tone="info" testId="admin-recovery-alternative">
+            Alunos e tutores também podem solicitar uma senha temporária ao administrador da plataforma.
+            Após entrar com ela, será necessário criar uma nova senha antes de continuar.
+          </Notice>
+
           <div className="space-y-1.5">
             <Label htmlFor="email">E-mail</Label>
             {isAuthenticated ? (

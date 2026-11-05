@@ -18,3 +18,12 @@ export const passwordResetLimitsTable = pgTable("password_reset_limits", {
 export const insertPasswordResetTokenSchema = createInsertSchema(passwordResetTokensTable);
 export type PasswordResetToken = typeof passwordResetTokensTable.$inferSelect;
 export type InsertPasswordResetToken = typeof passwordResetTokensTable.$inferInsert;
+
+// Audit only metadata; passwords and hashes never belong in the audit trail.
+export const passwordResetAuditTable = pgTable("password_reset_audit", {
+  id: varchar("id").primaryKey(),
+  actorId: varchar("actor_id").references(() => usersTable.id, { onDelete: "set null" }),
+  targetId: varchar("target_id").references(() => usersTable.id, { onDelete: "set null" }),
+  event: varchar("event").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});

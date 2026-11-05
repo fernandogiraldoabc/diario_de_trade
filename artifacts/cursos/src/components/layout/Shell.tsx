@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import { Link, useLocation } from "wouter";
 import { useAuth } from "@workspace/replit-auth-web";
 import { useUserRole } from "@/hooks/use-user-role";
-import { BookOpen, Compass, GraduationCap, LayoutDashboard, LogOut, TrendingUp, Users, Scale, BarChart3, KeyRound, Library, FolderCog } from "lucide-react";
+import { BookOpen, Compass, GraduationCap, LayoutDashboard, LogOut, TrendingUp, Users, Scale, BarChart3, KeyRound, Library, FolderCog, ShieldCheck } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -39,6 +39,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
     { href: "/admin", label: "Visão Geral", icon: LayoutDashboard },
     { href: "/admin/courses", label: "Gerenciar Cursos", icon: BookOpen },
     { href: "/admin/students", label: "Alunos", icon: Users },
+    { href: "/admin/acessos", label: "Acessos e senhas", icon: ShieldCheck },
   ];
 
   const tutorLinks = [

@@ -134,7 +134,7 @@ export async function finishRecovery(token: string, password: string, confirmPas
       gt(passwordResetTokensTable.expiresAt, new Date()),
     )).returning();
     if (!consumed) throw new RecoveryError(400, INVALID_LINK_MESSAGE);
-    await tx.update(usersTable).set({ passwordHash }).where(eq(usersTable.id, user.id));
+    await tx.update(usersTable).set({ passwordHash, mustChangePassword: false, temporaryPasswordExpiresAt: null }).where(eq(usersTable.id, user.id));
     await tx.delete(passwordResetTokensTable).where(eq(passwordResetTokensTable.userId, user.id));
     await tx.delete(sessionsTable).where(sql`${sessionsTable.sess}->'user'->>'id' = ${user.id}`);
     const session: SessionData = {

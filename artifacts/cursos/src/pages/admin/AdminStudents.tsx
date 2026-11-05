@@ -12,6 +12,7 @@ import { useState } from "react";
 import { useLocation } from "wouter";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
+import { Link } from "wouter";
 
 function useSetUserRole() {
   const queryClient = useQueryClient();
@@ -66,6 +67,9 @@ export default function AdminStudents() {
         <div>
           <h1 className="text-3xl font-serif font-bold tracking-tight">Alunos</h1>
           <p className="text-muted-foreground mt-1">Acompanhe o progresso dos alunos em todos os cursos.</p>
+          <Link href="/admin/acessos" className="mt-2 inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline" data-testid="link-password-access">
+            Gerenciar acessos e senhas
+          </Link>
         </div>
 
         <div className="relative w-full md:w-72">

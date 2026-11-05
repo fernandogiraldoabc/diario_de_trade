@@ -39,7 +39,7 @@ Plataforma de aprendizado online onde instrutores (admins) publicam cursos com m
 - PDFs são armazenados no Object Storage (GCS) com presigned URLs — nunca passam pelo backend
 - Formulários e checklists têm estrutura JSON armazenada na coluna `content` da tabela materials
 - Sessions são armazenadas no PostgreSQL (não em memória)
-- Role (admin/student) fica na sessão e também no DB para consultas admin
+- O papel e a exigência de troca de senha são consultados no banco a cada requisição autenticada; a cópia da sessão não é a fonte de autoridade.
 - O protótipo usa `SHARED_DATABASE_URL` como conexão canônica quando essa secret existe; dev e produção compartilham os mesmos dados
 
 ## Product
@@ -63,6 +63,7 @@ _Populate as you build — explicit user instructions worth remembering across s
 - Rollback do banco compartilhado: remover a secret `SHARED_DATABASE_URL` do escopo compartilhado para voltar ao fallback `DATABASE_URL` separado de cada ambiente; verificar os dados antes de publicar novamente
 - Não executar `pnpm --filter @workspace/db run push` enquanto `SHARED_DATABASE_URL` estiver configurada sem revisar o impacto, pois a migration pode atingir o banco usado pelo app publicado
 - Para instalar as tabelas de PA, usar `node lib/db/migrate-price-action.mjs`: migração aditiva e restrita às novas tabelas, índices e gatilhos de PA; o post-merge não executa mais um diff global do banco.
+- Para instalar os campos de senha temporária e a auditoria, usar `node lib/db/migrate-temporary-password.mjs`; não altera senhas de contas existentes. Procedimento e testes em `artifacts/api-server/PASSWORD_RECOVERY.md`.
 - `pnpm --filter @workspace/api-server run test:pa` valida PA em schema temporário separado, com contas e arquivos sintéticos; remove o schema e arquivos ao terminar.
 
 ## Pointers

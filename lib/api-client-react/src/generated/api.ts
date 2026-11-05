@@ -71,12 +71,15 @@ import type {
   PaTagInput,
   PaUpload,
   PaUploadInput,
+  PasswordAccessUser,
   PasswordResetInput,
   PasswordResetMessage,
   PasswordResetRequestInput,
   PasswordResetStatus,
   ProgressInput,
   RequestUploadUrl,
+  TemporaryPasswordChangeInput,
+  TemporaryPasswordResult,
   UploadUrlResponse
 } from './api.schemas';
 
@@ -1189,6 +1192,272 @@ export function useLogoutBrowserSession<TData = Awaited<ReturnType<typeof logout
 
 
 
+
+export const getListPasswordAccessUsersUrl = () => {
+
+
+
+
+  return `/api/admin/password-access/users`
+}
+
+export const listPasswordAccessUsers = async ( options?: RequestInit): Promise<PasswordAccessUser[]> => {
+
+  return customFetch<PasswordAccessUser[]>(getListPasswordAccessUsersUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListPasswordAccessUsersQueryKey = () => {
+    return [
+    `/api/admin/password-access/users`
+    ] as const;
+    }
+
+
+export const getListPasswordAccessUsersQueryOptions = <TData = Awaited<ReturnType<typeof listPasswordAccessUsers>>, TError = ErrorType<void>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listPasswordAccessUsers>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListPasswordAccessUsersQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listPasswordAccessUsers>>> = ({ signal }) => listPasswordAccessUsers({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listPasswordAccessUsers>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListPasswordAccessUsersQueryResult = NonNullable<Awaited<ReturnType<typeof listPasswordAccessUsers>>>
+export type ListPasswordAccessUsersQueryError = ErrorType<void>
+
+
+
+export function useListPasswordAccessUsers<TData = Awaited<ReturnType<typeof listPasswordAccessUsers>>, TError = ErrorType<void>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listPasswordAccessUsers>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListPasswordAccessUsersQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getResetUserTemporaryPasswordUrl = (userId: string,) => {
+
+
+
+
+  return `/api/admin/password-access/users/${userId}/reset`
+}
+
+export const resetUserTemporaryPassword = async (userId: string, options?: RequestInit): Promise<TemporaryPasswordResult> => {
+
+  return customFetch<TemporaryPasswordResult>(getResetUserTemporaryPasswordUrl(userId),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getResetUserTemporaryPasswordMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof resetUserTemporaryPassword>>, TError,{userId: string}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof resetUserTemporaryPassword>>, TError,{userId: string}, TContext> => {
+
+const mutationKey = ['resetUserTemporaryPassword'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof resetUserTemporaryPassword>>, {userId: string}> = (props) => {
+          const {userId} = props ?? {};
+
+          return  resetUserTemporaryPassword(userId,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ResetUserTemporaryPasswordMutationResult = NonNullable<Awaited<ReturnType<typeof resetUserTemporaryPassword>>>
+
+    export type ResetUserTemporaryPasswordMutationError = ErrorType<void>
+
+    export const useResetUserTemporaryPassword = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof resetUserTemporaryPassword>>, TError,{userId: string}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof resetUserTemporaryPassword>>,
+        TError,
+        {userId: string},
+        TContext
+      > => {
+      return useMutation(getResetUserTemporaryPasswordMutationOptions(options));
+    }
+
+export const getChangeTemporaryPasswordUrl = () => {
+
+
+
+
+  return `/api/auth/change-temporary-password`
+}
+
+export const changeTemporaryPassword = async (temporaryPasswordChangeInput: TemporaryPasswordChangeInput, options?: RequestInit): Promise<PasswordResetMessage> => {
+
+  return customFetch<PasswordResetMessage>(getChangeTemporaryPasswordUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(temporaryPasswordChangeInput)
+  }
+);}
+
+
+
+
+
+export const getChangeTemporaryPasswordMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof changeTemporaryPassword>>, TError,{data: BodyType<TemporaryPasswordChangeInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof changeTemporaryPassword>>, TError,{data: BodyType<TemporaryPasswordChangeInput>}, TContext> => {
+
+const mutationKey = ['changeTemporaryPassword'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof changeTemporaryPassword>>, {data: BodyType<TemporaryPasswordChangeInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  changeTemporaryPassword(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ChangeTemporaryPasswordMutationResult = NonNullable<Awaited<ReturnType<typeof changeTemporaryPassword>>>
+    export type ChangeTemporaryPasswordMutationBody = BodyType<TemporaryPasswordChangeInput>
+    export type ChangeTemporaryPasswordMutationError = ErrorType<void>
+
+    export const useChangeTemporaryPassword = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof changeTemporaryPassword>>, TError,{data: BodyType<TemporaryPasswordChangeInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof changeTemporaryPassword>>,
+        TError,
+        {data: BodyType<TemporaryPasswordChangeInput>},
+        TContext
+      > => {
+      return useMutation(getChangeTemporaryPasswordMutationOptions(options));
+    }
+
+export const getLogoutLocalUrl = () => {
+
+
+
+
+  return `/api/auth/logout-local`
+}
+
+export const logoutLocal = async ( options?: RequestInit): Promise<void> => {
+
+  return customFetch<void>(getLogoutLocalUrl(),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getLogoutLocalMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof logoutLocal>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof logoutLocal>>, TError,void, TContext> => {
+
+const mutationKey = ['logoutLocal'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof logoutLocal>>, void> = () => {
+
+
+          return  logoutLocal(requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type LogoutLocalMutationResult = NonNullable<Awaited<ReturnType<typeof logoutLocal>>>
+
+    export type LogoutLocalMutationError = ErrorType<unknown>
+
+    export const useLogoutLocal = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof logoutLocal>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof logoutLocal>>,
+        TError,
+        void,
+        TContext
+      > => {
+      return useMutation(getLogoutLocalMutationOptions(options));
+    }
 
 export const getGetPasswordResetStatusUrl = () => {
 

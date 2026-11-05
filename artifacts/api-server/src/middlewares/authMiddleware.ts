@@ -1,6 +1,9 @@
 import type { AuthUser } from '@workspace/api-zod';
 import { type NextFunction, type Request, type Response } from 'express';
 import * as oidc from 'openid-client';
+import { db, usersTable } from '@workspace/db';
+import { eq } from 'drizzle-orm';
+import { publicAuthUser } from '../lib/temporary-password';
 
 import {
   clearSession,
@@ -80,6 +83,25 @@ export async function authMiddleware(
     return;
   }
 
-  req.user = refreshed.user;
+  const [account] = await db.select().from(usersTable).where(eq(usersTable.id, refreshed.user.id));
+  if (!account || (account.mustChangePassword &&
+      (!account.temporaryPasswordExpiresAt || account.temporaryPasswordExpiresAt <= new Date()))) {
+    await clearSession(res, sid);
+    next();
+    return;
+  }
+  // Current DB state is authoritative, including forced changes and role changes.
+  req.user = publicAuthUser(account);
+  if (account.mustChangePassword) {
+    res.set("Cache-Control", "no-store");
+    const allowed = new Set([
+      "GET /api/auth/user", "POST /api/auth/change-temporary-password",
+      "POST /api/auth/logout-local", "GET /api/logout",
+    ]);
+    if (!allowed.has(`${req.method} ${req.path}`)) {
+      res.status(403).json({ error: "Crie sua nova senha antes de continuar.", code: "PASSWORD_CHANGE_REQUIRED" });
+      return;
+    }
+  }
   next();
 }

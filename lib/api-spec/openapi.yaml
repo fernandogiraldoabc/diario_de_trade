@@ -233,6 +233,69 @@ paths:
         "302":
           description: Redirect to OIDC provider logout URL
 
+  /admin/password-access/users:
+    get:
+      operationId: listPasswordAccessUsers
+      responses:
+        "200":
+          description: Alunos e tutores, inclusive sem matrícula
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PasswordAccessUser"
+        "403":
+          description: Acesso restrito ao administrador
+  /admin/password-access/users/{userId}/reset:
+    post:
+      operationId: resetUserTemporaryPassword
+      parameters:
+        - in: path
+          name: userId
+          required: true
+          schema: { type: string, minLength: 1 }
+      responses:
+        "200":
+          description: Senha temporária exibida uma única vez
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TemporaryPasswordResult"
+        "403":
+          description: Acesso negado
+        "409":
+          description: Conta incompatível
+        "429":
+          description: Muitas solicitações
+  /auth/change-temporary-password:
+    post:
+      operationId: changeTemporaryPassword
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TemporaryPasswordChangeInput"
+      responses:
+        "200":
+          description: Senha alterada e sessão renovada
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PasswordResetMessage"
+        "400":
+          description: Senha inválida
+        "401":
+          description: Sessão inválida ou vencida
+        "409":
+          description: Troca não está pendente
+  /auth/logout-local:
+    post:
+      operationId: logoutLocal
+      responses:
+        "204":
+          description: Sessão encerrada
   /auth/password-reset/status:
     get:
       tags: [Auth]
@@ -1475,6 +1538,29 @@ components:
         error:
           type: string
 
+    PasswordAccessUser:
+      type: object
+      required: [id, email, name, role, localAccount, mustChangePassword, temporaryPasswordExpiresAt]
+      properties:
+        id: { type: string }
+        email: { type: ["string", "null"] }
+        name: { type: string }
+        role: { type: string, enum: [student, tutor] }
+        localAccount: { type: boolean }
+        mustChangePassword: { type: boolean }
+        temporaryPasswordExpiresAt: { type: ["string", "null"], format: date-time }
+    TemporaryPasswordResult:
+      type: object
+      required: [temporaryPassword, expiresAt]
+      properties:
+        temporaryPassword: { type: string }
+        expiresAt: { type: string, format: date-time }
+    TemporaryPasswordChangeInput:
+      type: object
+      required: [password, confirmPassword]
+      properties:
+        password: { type: string, minLength: 12, maxLength: 72 }
+        confirmPassword: { type: string, minLength: 12, maxLength: 72 }
     # Auth schemas
     AuthUser:
       type: object
@@ -1493,6 +1579,8 @@ components:
         role:
           type: string
           enum: [admin, tutor, student]
+        mustChangePassword:
+          type: boolean
     AuthUserEnvelope:
       type: object
       required: [user]

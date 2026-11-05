@@ -122,6 +122,44 @@ export interface ErrorResponse {
   error: string;
 }
 
+export type PasswordAccessUserRole = typeof PasswordAccessUserRole[keyof typeof PasswordAccessUserRole];
+
+
+export const PasswordAccessUserRole = {
+  student: 'student',
+  tutor: 'tutor',
+} as const;
+
+export interface PasswordAccessUser {
+  id: string;
+  /** @nullable */
+  email: string | null;
+  name: string;
+  role: PasswordAccessUserRole;
+  localAccount: boolean;
+  mustChangePassword: boolean;
+  /** @nullable */
+  temporaryPasswordExpiresAt: string | null;
+}
+
+export interface TemporaryPasswordResult {
+  temporaryPassword: string;
+  expiresAt: string;
+}
+
+export interface TemporaryPasswordChangeInput {
+  /**
+     * @minLength 12
+     * @maxLength 72
+     */
+  password: string;
+  /**
+     * @minLength 12
+     * @maxLength 72
+     */
+  confirmPassword: string;
+}
+
 export type AuthUserRole = typeof AuthUserRole[keyof typeof AuthUserRole];
 
 
@@ -142,6 +180,7 @@ export interface AuthUser {
   /** @nullable */
   profileImageUrl: string | null;
   role: AuthUserRole;
+  mustChangePassword?: boolean;
 }
 
 export interface AuthUserEnvelope {
