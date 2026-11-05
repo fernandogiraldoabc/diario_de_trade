@@ -8,6 +8,210 @@
 import * as zod from 'zod';
 
 
+export const ListPaTagsResponseItem = zod.object({
+  "id": zod.number(),
+  "name": zod.string(),
+  "definition": zod.string()
+})
+export const ListPaTagsResponse = zod.array(ListPaTagsResponseItem)
+
+
+export const createPaTagBodyNameMax = 100;
+
+export const createPaTagBodyDefinitionMax = 3000;
+
+
+
+export const CreatePaTagBody = zod.object({
+  "name": zod.string().min(1).max(createPaTagBodyNameMax),
+  "definition": zod.string().max(createPaTagBodyDefinitionMax).optional()
+})
+
+export const CreatePaTagResponse = zod.object({
+  "id": zod.number(),
+  "name": zod.string(),
+  "definition": zod.string()
+})
+
+
+
+
+
+export const UpdatePaTagParams = zod.object({
+  "id": zod.coerce.number().min(1)
+})
+
+export const updatePaTagBodyNameMax = 100;
+
+export const updatePaTagBodyDefinitionMax = 3000;
+
+
+
+export const UpdatePaTagBody = zod.object({
+  "name": zod.string().min(1).max(updatePaTagBodyNameMax),
+  "definition": zod.string().max(updatePaTagBodyDefinitionMax).optional()
+})
+
+export const UpdatePaTagResponse = zod.object({
+  "id": zod.number(),
+  "name": zod.string(),
+  "definition": zod.string()
+})
+
+
+
+
+
+export const DeletePaTagParams = zod.object({
+  "id": zod.coerce.number().min(1)
+})
+
+export const DeletePaTagResponse = zod.void()
+
+
+export const requestPaUploadBodySizeMax = 10485760;
+
+
+
+export const RequestPaUploadBody = zod.object({
+  "contentType": zod.enum(['image/jpeg', 'image/png', 'image/webp']),
+  "size": zod.number().min(1).max(requestPaUploadBodySizeMax)
+})
+
+export const RequestPaUploadResponse = zod.object({
+  "uploadId": zod.string(),
+  "uploadURL": zod.string()
+})
+
+
+export const listPaImagesQueryPageDefault = 1;
+
+export const listPaImagesQueryPageSizeDefault = 12;
+export const listPaImagesQueryPageSizeMax = 48;
+
+export const listPaImagesQueryTagIdsRegExp = new RegExp('^[0-9]+(,[0-9]+)*$');
+
+
+export const ListPaImagesQueryParams = zod.object({
+  "page": zod.coerce.number().min(1).default(listPaImagesQueryPageDefault),
+  "pageSize": zod.coerce.number().min(1).max(listPaImagesQueryPageSizeMax).default(listPaImagesQueryPageSizeDefault),
+  "tagIds": zod.coerce.string().regex(listPaImagesQueryTagIdsRegExp).optional().describe('IDs separados por vírgula; interseção')
+})
+
+export const ListPaImagesResponse = zod.object({
+  "items": zod.array(zod.object({
+  "id": zod.number(),
+  "title": zod.string(),
+  "description": zod.string(),
+  "tags": zod.array(zod.object({
+  "id": zod.number(),
+  "name": zod.string(),
+  "definition": zod.string()
+})),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date(),
+  "createdBy": zod.string(),
+  "fileUrl": zod.string()
+})),
+  "total": zod.number(),
+  "page": zod.number(),
+  "pageSize": zod.number()
+})
+
+
+export const createPaImageBodyOneTitleMax = 200;
+
+export const createPaImageBodyOneDescriptionMax = 5000;
+
+
+export const createPaImageBodyOneTagIdsMax = 50;
+
+
+
+export const CreatePaImageBody = zod.object({
+  "title": zod.string().min(1).max(createPaImageBodyOneTitleMax),
+  "description": zod.string().max(createPaImageBodyOneDescriptionMax).optional(),
+  "tagIds": zod.array(zod.number().min(1)).min(1).max(createPaImageBodyOneTagIdsMax),
+  "uploadId": zod.string()
+}).and(zod.object({
+  "uploadId": zod.string()
+}))
+
+export const CreatePaImageResponse = zod.object({
+  "id": zod.number(),
+  "title": zod.string(),
+  "description": zod.string(),
+  "tags": zod.array(zod.object({
+  "id": zod.number(),
+  "name": zod.string(),
+  "definition": zod.string()
+})),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date(),
+  "createdBy": zod.string(),
+  "fileUrl": zod.string()
+})
+
+
+
+
+
+export const UpdatePaImageParams = zod.object({
+  "id": zod.coerce.number().min(1)
+})
+
+export const updatePaImageBodyTitleMax = 200;
+
+export const updatePaImageBodyDescriptionMax = 5000;
+
+
+export const updatePaImageBodyTagIdsMax = 50;
+
+
+
+export const UpdatePaImageBody = zod.object({
+  "title": zod.string().min(1).max(updatePaImageBodyTitleMax),
+  "description": zod.string().max(updatePaImageBodyDescriptionMax).optional(),
+  "tagIds": zod.array(zod.number().min(1)).min(1).max(updatePaImageBodyTagIdsMax),
+  "uploadId": zod.string().optional()
+})
+
+export const UpdatePaImageResponse = zod.object({
+  "id": zod.number(),
+  "title": zod.string(),
+  "description": zod.string(),
+  "tags": zod.array(zod.object({
+  "id": zod.number(),
+  "name": zod.string(),
+  "definition": zod.string()
+})),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date(),
+  "createdBy": zod.string(),
+  "fileUrl": zod.string()
+})
+
+
+
+
+
+export const DeletePaImageParams = zod.object({
+  "id": zod.coerce.number().min(1)
+})
+
+export const DeletePaImageResponse = zod.void()
+
+
+
+
+
+export const GetPaImageFileParams = zod.object({
+  "id": zod.coerce.number().min(1)
+})
+
+export const GetPaImageFileResponse = zod.unknown()
+
+
 /**
  * @summary Health check
  */

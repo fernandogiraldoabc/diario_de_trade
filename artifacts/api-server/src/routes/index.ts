@@ -11,6 +11,7 @@ import usersRouter from "./users";
 import adminRouter from "./admin";
 import journalRouter from "./journal";
 import analystOperatorRouter from "./analyst-operator";
+import priceActionRouter from "./price-action";
 
 const router: IRouter = Router();
 
@@ -26,5 +27,6 @@ router.use(usersRouter);
 router.use(adminRouter);
 router.use(journalRouter);
 router.use(analystOperatorRouter);
+router.use(priceActionRouter);
 
 export default router;

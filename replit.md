@@ -47,6 +47,7 @@ Plataforma de aprendizado online onde instrutores (admins) publicam cursos com m
 - **Alunos:** se matriculam em cursos, acessam materiais sequencialmente, marcam progresso, respondem formulários e checklists
 - **Admins:** criam cursos com módulos e materiais, publicam cursos, acompanham alunos e progresso
 - **Materiais suportados:** PDF (upload direto para GCS), Formulário (campos configuráveis), Checklist (itens marcáveis)
+- **Biblioteca PA:** acervo global para usuários autenticados, independente de matrículas. Administradores e tutores têm as mesmas permissões sobre todo o acervo. Seu vocabulário deve permanecer separado das tags do Analista x Operador, cursos e diário de trades.
 
 ## User preferences
 
@@ -61,6 +62,8 @@ _Populate as you build — explicit user instructions worth remembering across s
 - Como dev e produção compartilham o banco neste protótipo, tratar testes, exclusões, mudanças de papel e alterações de schema como operações produtivas
 - Rollback do banco compartilhado: remover a secret `SHARED_DATABASE_URL` do escopo compartilhado para voltar ao fallback `DATABASE_URL` separado de cada ambiente; verificar os dados antes de publicar novamente
 - Não executar `pnpm --filter @workspace/db run push` enquanto `SHARED_DATABASE_URL` estiver configurada sem revisar o impacto, pois a migration pode atingir o banco usado pelo app publicado
+- Para instalar as tabelas de PA, usar `node lib/db/migrate-price-action.mjs`: migração aditiva e restrita às novas tabelas, índices e gatilhos de PA; o post-merge não executa mais um diff global do banco.
+- `pnpm --filter @workspace/api-server run test:pa` valida PA em schema temporário separado, com contas e arquivos sintéticos; remove o schema e arquivos ao terminar.
 
 ## Pointers
 

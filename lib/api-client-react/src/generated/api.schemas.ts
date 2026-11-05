@@ -5,6 +5,84 @@
  * Plataforma de Cursos API
  * OpenAPI spec version: 0.1.0
  */
+export interface PaTagInput {
+  /**
+     * @minLength 1
+     * @maxLength 100
+     */
+  name: string;
+  /** @maxLength 3000 */
+  definition?: string;
+}
+
+export interface PaTag {
+  id: number;
+  name: string;
+  definition: string;
+}
+
+export type PaUploadInputContentType = typeof PaUploadInputContentType[keyof typeof PaUploadInputContentType];
+
+
+export const PaUploadInputContentType = {
+  'image/jpeg': 'image/jpeg',
+  'image/png': 'image/png',
+  'image/webp': 'image/webp',
+} as const;
+
+export interface PaUploadInput {
+  contentType: PaUploadInputContentType;
+  /**
+     * @minimum 1
+     * @maximum 10485760
+     */
+  size: number;
+}
+
+export interface PaUpload {
+  uploadId: string;
+  uploadURL: string;
+}
+
+export interface PaImageUpdate {
+  /**
+     * @minLength 1
+     * @maxLength 200
+     */
+  title: string;
+  /** @maxLength 5000 */
+  description?: string;
+  /**
+     * @minItems 1
+     * @maxItems 50
+     * @items.minimum 1
+     */
+  tagIds: number[];
+  uploadId?: string;
+}
+
+export type PaImageInput = PaImageUpdate & {
+  uploadId: string;
+};
+
+export interface PaImage {
+  id: number;
+  title: string;
+  description: string;
+  tags: PaTag[];
+  createdAt: string;
+  updatedAt: string;
+  createdBy: string;
+  fileUrl: string;
+}
+
+export interface PaImagePage {
+  items: PaImage[];
+  total: number;
+  page: number;
+  pageSize: number;
+}
+
 export interface PasswordResetStatus {
   available: boolean;
 }
@@ -504,6 +582,23 @@ export interface UploadUrlResponse {
  * Opaque session token — Bearer <sid>
  */
 export type AuthorizationSessionHeaderParameter = string;
+
+export type ListPaImagesParams = {
+/**
+ * @minimum 1
+ */
+page?: number;
+/**
+ * @minimum 1
+ * @maximum 48
+ */
+pageSize?: number;
+/**
+ * IDs separados por vírgula; interseção
+ * @pattern ^[0-9]+(,[0-9]+)*$
+ */
+tagIds?: string;
+};
 
 export type BeginBrowserLoginParams = {
 returnTo?: string;

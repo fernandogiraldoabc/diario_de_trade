@@ -123,6 +123,12 @@ router.get('/storage/objects/*path', async (req: Request, res: Response) => {
   try {
     const raw = req.params.path;
     const wildcardPath = Array.isArray(raw) ? raw.join('/') : raw;
+    // PA files are never exposed by the legacy permissive storage endpoint.
+    // Only /pa/images/:id/file may serve finalized catalog files.
+    if (wildcardPath.split("/").some(part => part === "pa-staging" || part === "pa-files")) {
+      res.status(404).json({ error: "Object not found" });
+      return;
+    }
     const objectPath = `/objects/${wildcardPath}`;
     const objectFile =
       await objectStorageService.getObjectEntityFile(objectPath);

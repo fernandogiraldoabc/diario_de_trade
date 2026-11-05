@@ -51,6 +51,7 @@ import type {
   JournalDayWithTrades,
   JournalTrade,
   JournalTradeInput,
+  ListPaImagesParams,
   LocalAuthResponse,
   LocalLoginInput,
   LocalRegisterInput,
@@ -62,6 +63,14 @@ import type {
   Module,
   ModuleInput,
   ModuleUpdate,
+  PaImage,
+  PaImageInput,
+  PaImagePage,
+  PaImageUpdate,
+  PaTag,
+  PaTagInput,
+  PaUpload,
+  PaUploadInput,
   PasswordResetInput,
   PasswordResetMessage,
   PasswordResetRequestInput,
@@ -97,6 +106,683 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   }
   return result;
 };
+
+export const getListPaTagsUrl = () => {
+
+
+
+
+  return `/api/pa/tags`
+}
+
+export const listPaTags = async ( options?: RequestInit): Promise<PaTag[]> => {
+
+  return customFetch<PaTag[]>(getListPaTagsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListPaTagsQueryKey = () => {
+    return [
+    `/api/pa/tags`
+    ] as const;
+    }
+
+
+export const getListPaTagsQueryOptions = <TData = Awaited<ReturnType<typeof listPaTags>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listPaTags>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListPaTagsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listPaTags>>> = ({ signal }) => listPaTags({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listPaTags>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListPaTagsQueryResult = NonNullable<Awaited<ReturnType<typeof listPaTags>>>
+export type ListPaTagsQueryError = ErrorType<unknown>
+
+
+
+export function useListPaTags<TData = Awaited<ReturnType<typeof listPaTags>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listPaTags>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListPaTagsQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getCreatePaTagUrl = () => {
+
+
+
+
+  return `/api/pa/tags`
+}
+
+export const createPaTag = async (paTagInput: PaTagInput, options?: RequestInit): Promise<PaTag> => {
+
+  return customFetch<PaTag>(getCreatePaTagUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(paTagInput)
+  }
+);}
+
+
+
+
+
+export const getCreatePaTagMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createPaTag>>, TError,{data: BodyType<PaTagInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createPaTag>>, TError,{data: BodyType<PaTagInput>}, TContext> => {
+
+const mutationKey = ['createPaTag'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createPaTag>>, {data: BodyType<PaTagInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  createPaTag(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreatePaTagMutationResult = NonNullable<Awaited<ReturnType<typeof createPaTag>>>
+    export type CreatePaTagMutationBody = BodyType<PaTagInput>
+    export type CreatePaTagMutationError = ErrorType<unknown>
+
+    export const useCreatePaTag = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createPaTag>>, TError,{data: BodyType<PaTagInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof createPaTag>>,
+        TError,
+        {data: BodyType<PaTagInput>},
+        TContext
+      > => {
+      return useMutation(getCreatePaTagMutationOptions(options));
+    }
+
+export const getUpdatePaTagUrl = (id: number,) => {
+
+
+
+
+  return `/api/pa/tags/${id}`
+}
+
+export const updatePaTag = async (id: number,
+    paTagInput: PaTagInput, options?: RequestInit): Promise<PaTag> => {
+
+  return customFetch<PaTag>(getUpdatePaTagUrl(id),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(paTagInput)
+  }
+);}
+
+
+
+
+
+export const getUpdatePaTagMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updatePaTag>>, TError,{id: number;data: BodyType<PaTagInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updatePaTag>>, TError,{id: number;data: BodyType<PaTagInput>}, TContext> => {
+
+const mutationKey = ['updatePaTag'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updatePaTag>>, {id: number;data: BodyType<PaTagInput>}> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  updatePaTag(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdatePaTagMutationResult = NonNullable<Awaited<ReturnType<typeof updatePaTag>>>
+    export type UpdatePaTagMutationBody = BodyType<PaTagInput>
+    export type UpdatePaTagMutationError = ErrorType<unknown>
+
+    export const useUpdatePaTag = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updatePaTag>>, TError,{id: number;data: BodyType<PaTagInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof updatePaTag>>,
+        TError,
+        {id: number;data: BodyType<PaTagInput>},
+        TContext
+      > => {
+      return useMutation(getUpdatePaTagMutationOptions(options));
+    }
+
+export const getDeletePaTagUrl = (id: number,) => {
+
+
+
+
+  return `/api/pa/tags/${id}`
+}
+
+export const deletePaTag = async (id: number, options?: RequestInit): Promise<void> => {
+
+  return customFetch<void>(getDeletePaTagUrl(id),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+
+export const getDeletePaTagMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deletePaTag>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof deletePaTag>>, TError,{id: number}, TContext> => {
+
+const mutationKey = ['deletePaTag'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deletePaTag>>, {id: number}> = (props) => {
+          const {id} = props ?? {};
+
+          return  deletePaTag(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeletePaTagMutationResult = NonNullable<Awaited<ReturnType<typeof deletePaTag>>>
+
+    export type DeletePaTagMutationError = ErrorType<unknown>
+
+    export const useDeletePaTag = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deletePaTag>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof deletePaTag>>,
+        TError,
+        {id: number},
+        TContext
+      > => {
+      return useMutation(getDeletePaTagMutationOptions(options));
+    }
+
+export const getRequestPaUploadUrl = () => {
+
+
+
+
+  return `/api/pa/uploads`
+}
+
+export const requestPaUpload = async (paUploadInput: PaUploadInput, options?: RequestInit): Promise<PaUpload> => {
+
+  return customFetch<PaUpload>(getRequestPaUploadUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(paUploadInput)
+  }
+);}
+
+
+
+
+
+export const getRequestPaUploadMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof requestPaUpload>>, TError,{data: BodyType<PaUploadInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof requestPaUpload>>, TError,{data: BodyType<PaUploadInput>}, TContext> => {
+
+const mutationKey = ['requestPaUpload'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof requestPaUpload>>, {data: BodyType<PaUploadInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  requestPaUpload(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RequestPaUploadMutationResult = NonNullable<Awaited<ReturnType<typeof requestPaUpload>>>
+    export type RequestPaUploadMutationBody = BodyType<PaUploadInput>
+    export type RequestPaUploadMutationError = ErrorType<unknown>
+
+    export const useRequestPaUpload = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof requestPaUpload>>, TError,{data: BodyType<PaUploadInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof requestPaUpload>>,
+        TError,
+        {data: BodyType<PaUploadInput>},
+        TContext
+      > => {
+      return useMutation(getRequestPaUploadMutationOptions(options));
+    }
+
+export const getListPaImagesUrl = (params?: ListPaImagesParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/pa/images?${stringifiedParams}` : `/api/pa/images`
+}
+
+export const listPaImages = async (params?: ListPaImagesParams, options?: RequestInit): Promise<PaImagePage> => {
+
+  return customFetch<PaImagePage>(getListPaImagesUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListPaImagesQueryKey = (params?: ListPaImagesParams,) => {
+    return [
+    `/api/pa/images`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getListPaImagesQueryOptions = <TData = Awaited<ReturnType<typeof listPaImages>>, TError = ErrorType<unknown>>(params?: ListPaImagesParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listPaImages>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListPaImagesQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listPaImages>>> = ({ signal }) => listPaImages(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listPaImages>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListPaImagesQueryResult = NonNullable<Awaited<ReturnType<typeof listPaImages>>>
+export type ListPaImagesQueryError = ErrorType<unknown>
+
+
+
+export function useListPaImages<TData = Awaited<ReturnType<typeof listPaImages>>, TError = ErrorType<unknown>>(
+ params?: ListPaImagesParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listPaImages>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListPaImagesQueryOptions(params,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getCreatePaImageUrl = () => {
+
+
+
+
+  return `/api/pa/images`
+}
+
+export const createPaImage = async (paImageInput: PaImageInput, options?: RequestInit): Promise<PaImage> => {
+
+  return customFetch<PaImage>(getCreatePaImageUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(paImageInput)
+  }
+);}
+
+
+
+
+
+export const getCreatePaImageMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createPaImage>>, TError,{data: BodyType<PaImageInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createPaImage>>, TError,{data: BodyType<PaImageInput>}, TContext> => {
+
+const mutationKey = ['createPaImage'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createPaImage>>, {data: BodyType<PaImageInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  createPaImage(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreatePaImageMutationResult = NonNullable<Awaited<ReturnType<typeof createPaImage>>>
+    export type CreatePaImageMutationBody = BodyType<PaImageInput>
+    export type CreatePaImageMutationError = ErrorType<unknown>
+
+    export const useCreatePaImage = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createPaImage>>, TError,{data: BodyType<PaImageInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof createPaImage>>,
+        TError,
+        {data: BodyType<PaImageInput>},
+        TContext
+      > => {
+      return useMutation(getCreatePaImageMutationOptions(options));
+    }
+
+export const getUpdatePaImageUrl = (id: number,) => {
+
+
+
+
+  return `/api/pa/images/${id}`
+}
+
+export const updatePaImage = async (id: number,
+    paImageUpdate: PaImageUpdate, options?: RequestInit): Promise<PaImage> => {
+
+  return customFetch<PaImage>(getUpdatePaImageUrl(id),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(paImageUpdate)
+  }
+);}
+
+
+
+
+
+export const getUpdatePaImageMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updatePaImage>>, TError,{id: number;data: BodyType<PaImageUpdate>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updatePaImage>>, TError,{id: number;data: BodyType<PaImageUpdate>}, TContext> => {
+
+const mutationKey = ['updatePaImage'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updatePaImage>>, {id: number;data: BodyType<PaImageUpdate>}> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  updatePaImage(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdatePaImageMutationResult = NonNullable<Awaited<ReturnType<typeof updatePaImage>>>
+    export type UpdatePaImageMutationBody = BodyType<PaImageUpdate>
+    export type UpdatePaImageMutationError = ErrorType<unknown>
+
+    export const useUpdatePaImage = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updatePaImage>>, TError,{id: number;data: BodyType<PaImageUpdate>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof updatePaImage>>,
+        TError,
+        {id: number;data: BodyType<PaImageUpdate>},
+        TContext
+      > => {
+      return useMutation(getUpdatePaImageMutationOptions(options));
+    }
+
+export const getDeletePaImageUrl = (id: number,) => {
+
+
+
+
+  return `/api/pa/images/${id}`
+}
+
+export const deletePaImage = async (id: number, options?: RequestInit): Promise<void> => {
+
+  return customFetch<void>(getDeletePaImageUrl(id),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+
+export const getDeletePaImageMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deletePaImage>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof deletePaImage>>, TError,{id: number}, TContext> => {
+
+const mutationKey = ['deletePaImage'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deletePaImage>>, {id: number}> = (props) => {
+          const {id} = props ?? {};
+
+          return  deletePaImage(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeletePaImageMutationResult = NonNullable<Awaited<ReturnType<typeof deletePaImage>>>
+
+    export type DeletePaImageMutationError = ErrorType<unknown>
+
+    export const useDeletePaImage = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deletePaImage>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof deletePaImage>>,
+        TError,
+        {id: number},
+        TContext
+      > => {
+      return useMutation(getDeletePaImageMutationOptions(options));
+    }
+
+export const getGetPaImageFileUrl = (id: number,) => {
+
+
+
+
+  return `/api/pa/images/${id}/file`
+}
+
+export const getPaImageFile = async (id: number, options?: RequestInit): Promise<Blob> => {
+
+  return customFetch<Blob>(getGetPaImageFileUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetPaImageFileQueryKey = (id: number,) => {
+    return [
+    `/api/pa/images/${id}/file`
+    ] as const;
+    }
+
+
+export const getGetPaImageFileQueryOptions = <TData = Awaited<ReturnType<typeof getPaImageFile>>, TError = ErrorType<unknown>>(id: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getPaImageFile>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetPaImageFileQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getPaImageFile>>> = ({ signal }) => getPaImageFile(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getPaImageFile>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetPaImageFileQueryResult = NonNullable<Awaited<ReturnType<typeof getPaImageFile>>>
+export type GetPaImageFileQueryError = ErrorType<unknown>
+
+
+
+export function useGetPaImageFile<TData = Awaited<ReturnType<typeof getPaImageFile>>, TError = ErrorType<unknown>>(
+ id: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getPaImageFile>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetPaImageFileQueryOptions(id,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 
 export const getHealthCheckUrl = () => {
 

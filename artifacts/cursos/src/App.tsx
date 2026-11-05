@@ -3,6 +3,9 @@ import { Route, Switch, Router as WouterRouter } from "wouter";
 import { ProtectedRoute } from "@/components/layout/ProtectedRoute";
 import { AdminRoute } from "@/components/layout/AdminRoute";
 import { TutorRoute } from "@/components/layout/TutorRoute";
+import { PaManagerRoute } from "@/components/layout/PaManagerRoute";
+import BibliotecaPA from "@/pages/BibliotecaPA";
+import GerenciarPA from "@/pages/GerenciarPA";
 import Home from "@/pages/Home";
 import Dashboard from "@/pages/Dashboard";
 import Catalog from "@/pages/Catalog";
@@ -79,6 +82,8 @@ function Router() {
               <ProtectedRoute path="/analista-operador" component={AnalystOperator} />
               <ProtectedRoute path="/analista-operador/:date" component={AnalystOperatorDay} />
               <ProtectedRoute path="/grafico-winfut" component={WinfutChart} />
+              <ProtectedRoute path="/biblioteca-pa" component={BibliotecaPA} />
+              <PaManagerRoute path="/gerenciar-pa" component={GerenciarPA} />
 
               <AdminRoute path="/admin" component={AdminDashboard} />
               <AdminRoute path="/admin/courses" component={AdminCourses} />

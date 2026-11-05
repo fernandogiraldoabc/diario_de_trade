@@ -13,5 +13,6 @@ if (!databaseUrl) {
 
 export const pool = new Pool({ connectionString: databaseUrl });
 export const db = drizzle(pool, { schema });
+export type { PoolClient } from "pg";
 
 export * from "./schema";
