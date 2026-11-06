@@ -1,11 +1,11 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   getListPaImagesQueryKey, getListPaTagsQueryKey,
   useCreatePaImage, useCreatePaTag, useDeletePaImage, useDeletePaTag, useListPaImages, useListPaTags,
   useRequestPaUpload, useUpdatePaImage, useUpdatePaTag,
   type PaImage, type PaTag,
 } from "@workspace/api-client-react";
-import { AlertTriangle, ChevronLeft, ChevronRight, ImagePlus, Images, Pencil, Plus, RotateCcw, Tags, Trash2, Upload, X } from "lucide-react";
+import { AlertTriangle, ArrowDown, ArrowUp, ChevronLeft, ChevronRight, ImagePlus, Images, Pencil, Plus, RotateCcw, Search, Tags, Trash2, Upload, X } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -13,6 +13,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Progress } from "@/components/ui/progress";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
@@ -25,11 +26,11 @@ import { PA_ACCEPTED, PA_POLL_MS, apiErrorMessage, formatBytes, formatDate, putW
 
 export default function GerenciarPA() {
   return (
-    <div className="max-w-7xl mx-auto px-4 md:px-8 py-8 md:py-12 space-y-8">
-      <header className="space-y-3 animate-in fade-in slide-in-from-bottom-2 duration-500">
+    <div className="max-w-[90rem] mx-auto px-4 md:px-8 py-5 md:py-7 space-y-5">
+      <header className="space-y-1.5 animate-in fade-in slide-in-from-bottom-2 duration-500">
         <p className="text-xs uppercase tracking-[0.2em] text-primary font-semibold">Curadoria</p>
-        <h1 className="text-4xl md:text-5xl font-serif font-semibold">Gerenciar Price Action</h1>
-        <p className="text-muted-foreground max-w-2xl">Defina o vocabulário de tags e publique exemplos. Tudo o que for salvo aqui aparece imediatamente na biblioteca de todos os alunos.</p>
+        <h1 className="text-3xl md:text-4xl font-serif font-semibold">Gerenciar Price Action</h1>
+        <p className="text-sm text-muted-foreground max-w-3xl">Defina o vocabulário de tags e publique exemplos. Tudo o que for salvo aqui aparece imediatamente na biblioteca de todos os alunos.</p>
       </header>
       <Tabs defaultValue="images">
         <TabsList className="mb-6">
@@ -51,54 +52,145 @@ function TagsTab() {
   const tagsQ = useListPaTags({ query: { refetchInterval: PA_POLL_MS, queryKey: getListPaTagsQueryKey() } });
   const [editing, setEditing] = useState<PaTag | "new" | null>(null);
   const [deleting, setDeleting] = useState<PaTag | null>(null);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
+  const [search, setSearch] = useState("");
+  const [sortDirection, setSortDirection] = useState<"asc" | "desc">("asc");
   const del = useDeletePaTag({
     mutation: {
       onSuccess: () => { invalidate(); toast({ title: "Tag excluída" }); setDeleting(null); },
-      onError: (e) => toast({ variant: "destructive", title: "Não foi possível excluir", description: apiErrorMessage(e, "Tente novamente.") }),
+      onError: (e) => setDeleteError(`${apiErrorMessage(e, "Não foi possível excluir esta tag.")} Se ela estiver associada a imagens, remova-a dos exemplos antes de tentar novamente.`),
     },
   });
-  const tags = [...(tagsQ.data ?? [])].sort((a, b) => a.name.localeCompare(b.name, "pt-BR"));
+  const normalize = (value: string) => value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase("pt-BR");
+  const tags = useMemo(() => {
+    const term = normalize(search.trim());
+    return [...(tagsQ.data ?? [])]
+      .filter((tag) => !term || normalize(`${tag.name} ${tag.definition}`).includes(term))
+      .sort((a, b) => a.name.localeCompare(b.name, "pt-BR", { sensitivity: "base" }) * (sortDirection === "asc" ? 1 : -1));
+  }, [tagsQ.data, search, sortDirection]);
+  const totalTags = tagsQ.data?.length ?? 0;
 
   return (
-    <div className="space-y-4">
-      <div className="flex items-center justify-between gap-3">
-        <p className="text-sm text-muted-foreground" data-testid="text-tag-count">{tagsQ.data ? `${tags.length} ${tags.length === 1 ? "tag" : "tags"}` : ""}</p>
-        <Button onClick={() => setEditing("new")} data-testid="button-new-tag"><Plus className="h-4 w-4 mr-2" />Nova tag</Button>
+    <div className="space-y-3">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+        <div className="flex items-center gap-3 min-w-0 flex-1">
+          <div className="relative w-full sm:max-w-md">
+            <Search aria-hidden="true" className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+            <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Buscar tag ou definição" aria-label="Buscar tags por nome ou definição" className="h-9 pl-9 pr-9" data-testid="input-search-tags" />
+            {search && <button type="button" onClick={() => setSearch("")} className="absolute right-2 top-1/2 -translate-y-1/2 rounded-sm p-1 text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" aria-label="Limpar busca" data-testid="button-clear-tag-search"><X className="h-3.5 w-3.5" /></button>}
+          </div>
+          <p className="shrink-0 text-xs text-muted-foreground tabular-nums" data-testid="text-tag-count">{tagsQ.data ? `${tags.length} de ${totalTags} ${totalTags === 1 ? "tag" : "tags"}` : ""}</p>
+        </div>
+        <Button className="h-9 shrink-0" onClick={() => setEditing("new")} data-testid="button-new-tag"><Plus className="h-4 w-4 mr-2" />Nova tag</Button>
       </div>
       {tagsQ.isLoading ? (
-        <div className="space-y-2">{Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="h-16 w-full" />)}</div>
+        <div className="space-y-1.5">{Array.from({ length: 6 }).map((_, i) => <Skeleton key={i} className="h-11 w-full" />)}</div>
       ) : tagsQ.isError ? (
         <State icon={AlertTriangle} title="Erro ao carregar tags" text="Não conseguimos buscar as tags agora.">
           <Button onClick={() => tagsQ.refetch()} data-testid="button-retry-tags"><RotateCcw className="h-4 w-4 mr-2" />Tentar novamente</Button>
         </State>
-      ) : tags.length === 0 ? (
+      ) : totalTags === 0 ? (
         <State icon={Tags} title="Nenhuma tag criada" text="Tags são o vocabulário da biblioteca. Crie a primeira, por exemplo 'Pivô de alta' ou 'Falso rompimento'.">
           <Button onClick={() => setEditing("new")}><Plus className="h-4 w-4 mr-2" />Criar primeira tag</Button>
         </State>
       ) : (
-        <ul className="divide-y rounded-xl border bg-card">
-          {tags.map((t) => (
-            <li key={t.id} className="flex items-start gap-3 p-4" data-testid={`row-tag-${t.id}`}>
-              <div className="flex-1 min-w-0">
-                <p className="font-medium">{t.name}</p>
-                <p className="text-sm text-muted-foreground line-clamp-2">{t.definition || <span className="italic">Sem definição</span>}</p>
-              </div>
-              <Button variant="ghost" size="icon" aria-label={`Editar ${t.name}`} onClick={() => setEditing(t)} data-testid={`button-edit-tag-${t.id}`}><Pencil className="h-4 w-4" /></Button>
-              <Button variant="ghost" size="icon" aria-label={`Excluir ${t.name}`} className="text-destructive hover:text-destructive" onClick={() => setDeleting(t)} data-testid={`button-delete-tag-${t.id}`}><Trash2 className="h-4 w-4" /></Button>
-            </li>
-          ))}
-        </ul>
+        tags.length === 0 ? (
+          <div className="rounded-lg border border-dashed bg-card/60 px-4 py-8 text-center">
+            <Search className="mx-auto mb-2 h-5 w-5 text-muted-foreground" />
+            <p className="font-medium">Nenhum resultado</p>
+            <p className="mt-1 text-sm text-muted-foreground">Tente outro termo ou limpe a busca.</p>
+            <Button variant="link" className="mt-1 h-auto" onClick={() => setSearch("")}>Limpar busca</Button>
+          </div>
+        ) : (
+          <div className="max-h-[min(66vh,680px)] overflow-auto rounded-lg border bg-card" data-testid="tag-list-scroll">
+            <table className="w-full table-fixed border-collapse text-left">
+              <thead className="sticky top-0 z-10 bg-muted/95 text-xs uppercase tracking-wide text-muted-foreground backdrop-blur">
+                <tr className="border-b">
+                  <th scope="col" aria-sort={sortDirection === "asc" ? "ascending" : "descending"} className="w-[29%] px-2.5 py-2 sm:px-4">
+                    <button type="button" onClick={() => setSortDirection((d) => d === "asc" ? "desc" : "asc")} className="inline-flex items-center gap-1.5 font-semibold hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm" aria-label={`Ordenar por nome ${sortDirection === "asc" ? "decrescente" : "crescente"}`} aria-pressed={sortDirection === "desc"} data-testid="button-sort-tags">
+                      Tag {sortDirection === "asc" ? <ArrowUp className="h-3.5 w-3.5" /> : <ArrowDown className="h-3.5 w-3.5" />}
+                    </button>
+                  </th>
+                  <th scope="col" className="px-2.5 py-2 sm:px-4">Descrição</th>
+                  <th scope="col" className="w-[88px] px-2 py-2 text-right sm:w-[112px] sm:px-3">Ações</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y">
+                {tags.map((t) => (
+                  <tr key={t.id} className="group/row h-12 hover:bg-muted/35" data-testid={`row-tag-${t.id}`}>
+                    <th scope="row" className="break-words px-2.5 py-2 text-sm font-bold leading-tight sm:px-4">{t.name}</th>
+                    <td className="relative min-w-0 px-2.5 py-2 sm:px-4">
+                      {t.definition.trim() ? (
+                        <div className="group/definition relative min-w-0">
+                          <TagDefinition name={t.name} definition={t.definition} testId={`button-definition-${t.id}`} />
+                        </div>
+                      ) : <span className="text-sm italic text-muted-foreground">Sem definição</span>}
+                    </td>
+                    <td className="px-2 py-1.5 sm:px-3">
+                      <div className="flex justify-end gap-0.5">
+                        <Button variant="ghost" size="icon" className="h-8 w-8" aria-label={`Editar ${t.name}`} onClick={() => setEditing(t)} data-testid={`button-edit-tag-${t.id}`}><Pencil className="h-4 w-4" /></Button>
+                        <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive hover:text-destructive" aria-label={`Excluir ${t.name}`} onClick={() => { setDeleteError(null); setDeleting(t); }} data-testid={`button-delete-tag-${t.id}`}><Trash2 className="h-4 w-4" /></Button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )
       )}
       <TagDialog target={editing} onClose={() => setEditing(null)} />
       <ConfirmDelete
         open={!!deleting}
         title={`Excluir a tag "${deleting?.name ?? ""}"?`}
-        text="Esta ação não pode ser desfeita. Se houver imagens usando esta tag, o servidor pode recusar a exclusão."
+        text="Esta ação não pode ser desfeita. Tags associadas a imagens não podem ser excluídas; remova a associação nos exemplos primeiro."
         pending={del.isPending}
+        error={deleteError}
         onCancel={() => setDeleting(null)}
-        onConfirm={() => deleting && del.mutate({ id: deleting.id })}
+        onConfirm={() => { if (deleting) del.mutate({ id: deleting.id }); }}
       />
     </div>
+  );
+}
+
+function TagDefinition({ name, definition, testId }: { name: string; definition: string; testId: string }) {
+  const [open, setOpen] = useState(false);
+  const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const clearClose = () => { if (closeTimer.current) clearTimeout(closeTimer.current); };
+  const show = () => { clearClose(); setOpen(true); };
+  const scheduleClose = () => { clearClose(); closeTimer.current = setTimeout(() => setOpen(false), 150); };
+  useEffect(() => () => { if (closeTimer.current) clearTimeout(closeTimer.current); }, []);
+  return (
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverTrigger asChild>
+        <button
+          type="button"
+          className="block w-full truncate rounded-sm text-left text-sm text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          aria-label={`Ver definição completa de ${name}`}
+          onMouseEnter={show}
+          onMouseLeave={scheduleClose}
+          onFocus={(event) => { if (event.currentTarget.matches(":focus-visible")) show(); }}
+          onBlur={scheduleClose}
+          data-testid={testId}
+        >
+          {definition}
+        </button>
+      </PopoverTrigger>
+      <PopoverContent
+        align="start"
+        onOpenAutoFocus={(event) => event.preventDefault()}
+        onCloseAutoFocus={(event) => event.preventDefault()}
+        onMouseEnter={clearClose}
+        onMouseLeave={scheduleClose}
+        onFocus={clearClose}
+        onBlur={scheduleClose}
+        tabIndex={0}
+        aria-label={`Definição de ${name}`}
+        className="max-h-[min(18rem,var(--radix-popover-content-available-height))] w-[min(32rem,calc(100vw-2rem))] overflow-y-auto overscroll-contain whitespace-pre-wrap break-words p-3 text-sm leading-relaxed"
+      >
+        {definition}
+      </PopoverContent>
+    </Popover>
   );
 }
 
@@ -108,6 +200,9 @@ function TagDialog({ target, onClose }: { target: PaTag | "new" | null; onClose:
   const [name, setName] = useState("");
   const [definition, setDefinition] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<{ name?: string; definition?: string }>({});
+  const createAnotherRef = useRef(false);
+  const nameRef = useRef<HTMLInputElement>(null);
   const isNew = target === "new";
 
   useEffect(() => {
@@ -115,13 +210,29 @@ function TagDialog({ target, onClose }: { target: PaTag | "new" | null; onClose:
       setName(target === "new" ? "" : target.name);
       setDefinition(target === "new" ? "" : target.definition);
       setError(null);
+      setFieldErrors({});
+      createAnotherRef.current = false;
     }
   }, [target]);
 
   const opts = {
     mutation: {
-      onSuccess: () => { invalidate(); toast({ title: isNew ? "Tag criada" : "Tag atualizada" }); onClose(); },
-      onError: (e: unknown) => setError(apiErrorMessage(e, "Não foi possível salvar a tag.")),
+      onSuccess: () => {
+        invalidate();
+        toast({ title: isNew ? "Tag criada" : "Tag atualizada" });
+        if (isNew && createAnotherRef.current) {
+          setName("");
+          setDefinition("");
+          setError(null);
+          setFieldErrors({});
+          createAnotherRef.current = false;
+          requestAnimationFrame(() => nameRef.current?.focus());
+        } else onClose();
+      },
+      onError: (e: unknown) => {
+        createAnotherRef.current = false;
+        setError(apiErrorMessage(e, "Não foi possível salvar a tag."));
+      },
     },
   };
   const create = useCreatePaTag(opts);
@@ -130,10 +241,14 @@ function TagDialog({ target, onClose }: { target: PaTag | "new" | null; onClose:
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
+    createAnotherRef.current = (e.nativeEvent as SubmitEvent).submitter?.getAttribute("data-testid") === "button-save-create-another";
     const n = name.trim();
-    if (!n) return setError("Informe o nome da tag.");
-    if (n.length > 100) return setError("O nome pode ter no máximo 100 caracteres.");
-    if (definition.length > 3000) return setError("A definição pode ter no máximo 3000 caracteres.");
+    const nextFieldErrors: { name?: string; definition?: string } = {};
+    if (!n) nextFieldErrors.name = "Informe o nome da tag.";
+    else if (n.length > 100) nextFieldErrors.name = "O nome pode ter no máximo 100 caracteres.";
+    if (definition.length > 3000) nextFieldErrors.definition = "A definição pode ter no máximo 3000 caracteres.";
+    setFieldErrors(nextFieldErrors);
+    if (Object.keys(nextFieldErrors).length) return;
     setError(null);
     const data = { name: n, definition: definition.trim() };
     if (isNew) create.mutate({ data });
@@ -142,7 +257,7 @@ function TagDialog({ target, onClose }: { target: PaTag | "new" | null; onClose:
 
   return (
     <Dialog open={!!target} onOpenChange={(o) => !o && !pending && onClose()}>
-      <DialogContent className="sm:max-w-lg">
+      <DialogContent className="sm:max-w-lg max-h-[92dvh] overflow-y-auto">
         <form onSubmit={submit} className="space-y-4">
           <DialogHeader>
             <DialogTitle className="font-serif">{isNew ? "Nova tag" : "Editar tag"}</DialogTitle>
@@ -150,17 +265,22 @@ function TagDialog({ target, onClose }: { target: PaTag | "new" | null; onClose:
           </DialogHeader>
           <div className="space-y-1.5">
             <Label htmlFor="tag-name">Nome</Label>
-            <Input id="tag-name" value={name} maxLength={100} onChange={(e) => setName(e.target.value)} autoFocus data-testid="input-tag-name" />
+            <Input ref={nameRef} id="tag-name" disabled={pending} value={name} maxLength={100} onChange={(e) => { setName(e.target.value); setFieldErrors((prev) => ({ ...prev, name: undefined })); }} autoFocus aria-invalid={!!fieldErrors.name} aria-describedby={fieldErrors.name ? "tag-name-error" : undefined} data-testid="input-tag-name" />
+            {fieldErrors.name && <p id="tag-name-error" className="text-sm text-destructive" data-testid="text-tag-name-error">{fieldErrors.name}</p>}
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="tag-def">Definição <span className="text-muted-foreground font-normal">(opcional)</span></Label>
-            <Textarea id="tag-def" rows={5} value={definition} maxLength={3000} onChange={(e) => setDefinition(e.target.value)} data-testid="input-tag-definition" />
-            <p className="text-xs text-muted-foreground text-right tabular-nums">{definition.length}/3000</p>
+            <Textarea id="tag-def" disabled={pending} rows={5} value={definition} maxLength={3000} onChange={(e) => { setDefinition(e.target.value); setFieldErrors((prev) => ({ ...prev, definition: undefined })); }} aria-invalid={!!fieldErrors.definition} aria-describedby={fieldErrors.definition ? "tag-definition-error" : undefined} data-testid="input-tag-definition" />
+            <div className="flex items-center justify-between text-xs text-muted-foreground">
+              {fieldErrors.definition ? <p id="tag-definition-error" className="text-destructive" data-testid="text-tag-definition-error">{fieldErrors.definition}</p> : <span>Até 3000 caracteres</span>}
+              <p className="text-right tabular-nums">{definition.length}/3000</p>
+            </div>
           </div>
           {error && <p role="alert" className="text-sm text-destructive" data-testid="text-tag-error">{error}</p>}
           <DialogFooter>
             <Button type="button" variant="ghost" onClick={onClose} disabled={pending}>Cancelar</Button>
-            <Button type="submit" disabled={pending} data-testid="button-save-tag">{pending ? "Salvando..." : "Salvar"}</Button>
+            <Button type="submit" disabled={pending} onClick={() => { createAnotherRef.current = false; }} data-testid="button-save-tag">{pending ? "Salvando..." : "Salvar"}</Button>
+            {isNew && <Button type="submit" variant="outline" disabled={pending} onClick={() => { createAnotherRef.current = true; }} data-testid="button-save-create-another">{pending ? "Salvando..." : "Salvar e criar outra"}</Button>}
           </DialogFooter>
         </form>
       </DialogContent>
@@ -393,7 +513,7 @@ function ImageDialog({ target, tags, onClose }: { target: PaImage | "new" | null
   );
 }
 
-function ConfirmDelete({ open, title, text, pending, onCancel, onConfirm }: { open: boolean; title: string; text: string; pending: boolean; onCancel: () => void; onConfirm: () => void }) {
+function ConfirmDelete({ open, title, text, pending, error, onCancel, onConfirm }: { open: boolean; title: string; text: string; pending: boolean; error?: string | null; onCancel: () => void; onConfirm: () => void }) {
   return (
     <AlertDialog open={open} onOpenChange={(o) => !o && !pending && onCancel()}>
       <AlertDialogContent>
@@ -401,6 +521,7 @@ function ConfirmDelete({ open, title, text, pending, onCancel, onConfirm }: { op
           <AlertDialogTitle className="font-serif">{title}</AlertDialogTitle>
           <AlertDialogDescription>{text}</AlertDialogDescription>
         </AlertDialogHeader>
+        {error && <p role="alert" className="rounded-md border border-destructive/30 bg-destructive/5 px-3 py-2 text-sm text-destructive" data-testid="text-tag-delete-error">{error}</p>}
         <AlertDialogFooter>
           <AlertDialogCancel disabled={pending}>Cancelar</AlertDialogCancel>
           <AlertDialogAction
