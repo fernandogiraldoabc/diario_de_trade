@@ -2,3 +2,4 @@
 - [OpenAPI email validation](openapi-email-validation.md) — current codegen emits a Zod 4 email helper although this workspace uses Zod 3.
 - [Compartilhamento da biblioteca](library-sharing.md) — o usuário escolheu uma galeria compartilhada entre administradores e tutores.
 - [Recuperação sem e-mail](password-recovery-policy.md) — o usuário escolheu reset administrativo com senha temporária e troca obrigatória para alunos e tutores.
+- [Comparativo semanal](weekly-comparison.md) — referência do tutor igual para todos; risco semanal definido pelo próprio aluno.
