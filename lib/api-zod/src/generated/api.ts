@@ -154,7 +154,8 @@ export const ExtractComparisonResultResponse = zod.object({
   "extractionId": zod.string(),
   "value": zod.number(),
   "date": zod.string(),
-  "label": zod.string()
+  "label": zod.string(),
+  "requiresDateConfirmation": zod.boolean()
 })
 
 
@@ -169,7 +170,8 @@ export const confirmComparisonResultBodyValueMax = 1000000000;
 
 export const ConfirmComparisonResultBody = zod.object({
   "value": zod.number().min(confirmComparisonResultBodyValueMin).max(confirmComparisonResultBodyValueMax),
-  "extractionId": zod.string().nullable()
+  "extractionId": zod.string().nullable(),
+  "dateConfirmed": zod.boolean().optional()
 })
 
 export const ConfirmComparisonResultResponse = zod.void()

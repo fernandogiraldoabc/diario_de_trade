@@ -20,3 +20,9 @@ O reconhecimento do relatório é local, sem integração de IA paga. Deve prese
 **Why:** o exemplo real é um print escuro com valores verdes; a inversão forçada de cores eliminou o texto na leitura, enquanto ampliar a imagem original funcionou. Leitura local evita enviar relatórios financeiros a outro serviço.
 
 **How to apply:** ao mudar o reconhecimento, validar o exemplo original e preservar a confirmação humana antes de gravar resultados.
+
+Prints sem data podem ser usados após o aluno confirmar explicitamente que pertencem exclusivamente ao dia selecionado. Antes de novos envios, avisar que a data deve estar visível.
+
+**Why:** o usuário confirmou que seus prints podem não incluir a data e pediu esse fluxo, em vez de bloquear a leitura.
+
+**How to apply:** não confundir ausência de data com uma data reconhecida incompatível; relatórios de outro dia ou de vários dias continuam bloqueados.

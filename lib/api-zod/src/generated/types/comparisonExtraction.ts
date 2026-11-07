@@ -11,4 +11,5 @@ export interface ComparisonExtraction {
   value: number;
   date: string;
   label: string;
+  requiresDateConfirmation: boolean;
 }

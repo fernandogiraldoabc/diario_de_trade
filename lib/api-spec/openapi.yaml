@@ -1608,18 +1608,20 @@ components:
         risk: { type: [number, "null"], exclusiveMinimum: 0, maximum: 1000000000 }
     ComparisonExtraction:
       type: object
-      required: [extractionId, value, date, label]
+      required: [extractionId, value, date, label, requiresDateConfirmation]
       properties:
         extractionId: { type: string }
         value: { type: number }
         date: { type: string }
         label: { type: string }
+        requiresDateConfirmation: { type: boolean }
     ComparisonResultInput:
       type: object
       required: [value, extractionId]
       properties:
         value: { type: number, minimum: -1000000000, maximum: 1000000000 }
         extractionId: { type: [string, "null"] }
+        dateConfirmed: { type: boolean }
     ComparisonUploadInput:
       type: object
       required: [contentType, size]

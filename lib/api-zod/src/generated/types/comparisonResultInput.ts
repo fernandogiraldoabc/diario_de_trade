@@ -14,4 +14,5 @@ export interface ComparisonResultInput {
   value: number;
   /** @nullable */
   extractionId: string | null;
+  dateConfirmed?: boolean;
 }

@@ -291,6 +291,9 @@ export default function MeuCaminhoDay({ params }: { params: { date: string } }) 
         </div>
 
         <div className="bg-card border border-border/60 rounded-xl p-5 space-y-4 shadow-sm">
+          <p className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950 dark:bg-amber-950/30 dark:text-amber-100" data-testid="performance-date-upload-notice">
+            Antes de enviar: deixe a data do relatório e o campo “Resultado Total” visíveis no print. Selecione apenas o dia deste registro, não um período com vários dias.
+          </p>
           <ImageUpload
             value={perfImage}
             onChange={(path) => { setPerfImage(path); setDirty(true); }}

@@ -133,13 +133,14 @@ router.post("/weekly-comparison/days/:date/extract", async (req, res): Promise<v
   if (path !== await journalReport(student, date)) throw new ComparisonError(409, "O relatório foi substituído durante a leitura. Leia o novo print.");
   const id = randomUUID();
   await pool.query("INSERT INTO comparison_extractions(id,student_id,date,source_path,value_cents,expires_at) VALUES($1,$2,$3,$4,$5,now()+interval '30 minutes')", [id, student, date, path, parsed.cents]);
-  res.json(ExtractComparisonResultResponse.parse({ extractionId: id, value: parsed.cents / 100, date, label: parsed.label }));
+  res.json(ExtractComparisonResultResponse.parse({ extractionId: id, value: parsed.cents / 100, date, label: parsed.label, requiresDateConfirmation: parsed.requiresDateConfirmation }));
 });
 
 router.put("/weekly-comparison/days/:date/result", async (req, res): Promise<void> => {
   const student = personal(req), date = dayParam(req);
   const body = ConfirmComparisonResultBody.safeParse(req.body);
   if (!body.success || (body.data.extractionId !== null && !/^[a-f0-9-]{36}$/.test(body.data.extractionId))) throw new ComparisonError(400, "Confira o resultado antes de confirmar.");
+  if (body.data.extractionId && body.data.dateConfirmed !== true) throw new ComparisonError(400, "Confirme que o relatório pertence exclusivamente ao dia selecionado antes de salvar.");
   const client = await pool.connect();
   try {
     await client.query("BEGIN");

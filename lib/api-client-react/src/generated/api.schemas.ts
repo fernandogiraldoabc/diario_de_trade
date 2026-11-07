@@ -109,6 +109,7 @@ export interface ComparisonExtraction {
   value: number;
   date: string;
   label: string;
+  requiresDateConfirmation: boolean;
 }
 
 export interface ComparisonResultInput {
@@ -119,6 +120,7 @@ export interface ComparisonResultInput {
   value: number;
   /** @nullable */
   extractionId: string | null;
+  dateConfirmed?: boolean;
 }
 
 export type ComparisonUploadInputContentType = typeof ComparisonUploadInputContentType[keyof typeof ComparisonUploadInputContentType];

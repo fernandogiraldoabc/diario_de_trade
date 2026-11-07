@@ -11,6 +11,7 @@ import {
   useSaveComparisonReference,
   useSaveComparisonRisk,
   type ComparisonDay,
+  type ComparisonExtraction,
 } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
 import {
@@ -142,7 +143,8 @@ function WeeklyDayDialog({ day, studentId, editablePersonal, editableReference, 
   const [reference, setReference] = useState({ potential: "", swings: "", scalps: "" });
   const [manualResult, setManualResult] = useState("");
   const [savedResult, setSavedResult] = useState<number | null>(day.result);
-  const [extraction, setExtraction] = useState<{ extractionId: string; value: number; date: string; label: string } | null>(null);
+  const [extraction, setExtraction] = useState<ComparisonExtraction | null>(null);
+  const [reportDateConfirmed, setReportDateConfirmed] = useState(false);
   const [resultEdit, setResultEdit] = useState("");
   const [resultError, setResultError] = useState("");
   const [localError, setLocalError] = useState("");
@@ -238,12 +240,17 @@ function WeeklyDayDialog({ day, studentId, editablePersonal, editableReference, 
   const doExtract = () => {
     setResultError("");
     setExtraction(null);
+    setReportDateConfirmed(false);
     extract.mutate({ date: day.date }, { onSuccess: (value) => { setExtraction(value); setResultEdit(String(value.value)); setResultError(""); }, onError: (e) => setResultError(errorText(e)) });
   };
   const confirmFinancialResult = (value: number, extractionId: string | null) => {
+    if (extractionId && extraction?.requiresDateConfirmation && !reportDateConfirmed) {
+      setResultError("Confirme a data do relatório antes de salvar.");
+      return;
+    }
     if (!extractionId && savedResult !== null && !window.confirm("Substituir o Resultado Total atual pelo valor manual informado?")) return;
     setResultError("");
-    confirmResult.mutate({ date: day.date, data: { value, extractionId } }, {
+    confirmResult.mutate({ date: day.date, data: { value, extractionId, dateConfirmed: !!extractionId && (!extraction?.requiresDateConfirmation || reportDateConfirmed) } }, {
       onSuccess: () => { setSavedResult(value); setSaveNotice("Resultado Total confirmado."); setExtraction(null); setManualResult(""); setResultEdit(""); onSaved(); },
       onError: (e) => setResultError(errorText(e)),
     });
@@ -319,7 +326,10 @@ function WeeklyDayDialog({ day, studentId, editablePersonal, editableReference, 
           {extraction && <div className="mt-4 rounded-lg border border-primary/20 bg-primary/5 p-4" data-testid="panel-extraction-preview">
             <div className="flex flex-wrap items-center justify-between gap-2"><p className="text-sm font-semibold">Prévia de extração · {extraction.label}</p><span className="text-xs text-muted-foreground">Confirme para salvar</span></div>
             {extraction.date !== day.date && <p role="alert" className="mt-2 text-sm text-destructive">A data lida ({extraction.date}) não corresponde a este dia. Não é possível confirmar esta extração.</p>}
-            <p className="mt-2 text-xs text-muted-foreground">Data da leitura: {extraction.date}</p>
+            {extraction.requiresDateConfirmation ? <div role="alert" className="mt-3 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950 dark:bg-amber-950/30 dark:text-amber-100">
+              <p>Não foi possível identificar a data no print. Antes de concluir, confirme que este relatório contém somente o resultado de {day.date.split("-").reverse().join("/")}.</p>
+              <label className="mt-3 flex cursor-pointer items-start gap-2 font-medium"><input type="checkbox" checked={reportDateConfirmed} disabled={busy} onChange={(event) => setReportDateConfirmed(event.target.checked)} className="mt-1" data-testid="checkbox-confirm-report-date" />Confirmo que o relatório é exclusivamente de {day.date.split("-").reverse().join("/")}.</label>
+            </div> : <p className="mt-2 text-xs text-muted-foreground">Data identificada no relatório: {extraction.date.split("-").reverse().join("/")}</p>}
             <label className="mt-3 block max-w-xs"><span className="mb-1 block text-xs font-medium">Resultado Total (R$)</span><input type="number" step="0.01" value={resultEdit} disabled={busy} onChange={(e) => setResultEdit(e.target.value)} className="h-10 w-full rounded-lg border border-input bg-background px-3 font-mono disabled:opacity-50" data-testid="input-extracted-result" /></label>
             <div className="mt-3 flex flex-wrap gap-2"><button type="button" onClick={() => { const n = Number(resultEdit.replace(",", ".")); if (!resultEdit.trim() || !Number.isFinite(n)) { setResultError("Informe um valor válido."); return; } confirmFinancialResult(n, extraction.extractionId); }} disabled={busy || extraction.date !== day.date} className="inline-flex h-10 items-center gap-2 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground disabled:opacity-50" data-testid="button-confirm-extraction"><Check className="h-4 w-4" />{confirmResult.isPending ? "Confirmando…" : day.result !== null ? "Confirmar / substituir resultado" : "Confirmar resultado"}</button><button type="button" disabled={busy} onClick={() => { setExtraction(null); setResultError(""); }} className="h-10 rounded-lg px-3 text-sm font-medium text-muted-foreground hover:bg-secondary disabled:opacity-50" data-testid="button-discard-extraction">Descartar prévia</button></div>
           </div>}

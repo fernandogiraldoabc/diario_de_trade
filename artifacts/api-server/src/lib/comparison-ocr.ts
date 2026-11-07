@@ -31,7 +31,6 @@ export function parsePerformanceText(text: string, expectedDate: string) {
   const normalized = text.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
   const dates = [...normalized.matchAll(/\b(\d{2})\s*\/\s*(\d{2})\s*\/\s*(\d{4})\b/g)]
     .map(m => `${m[3]}-${m[2]}-${m[1]}`);
-  if (!dates.length) throw new ComparisonError(422, "Não foi possível identificar o período do relatório. Confira o print ou informe o resultado manualmente.");
   if (dates.some(d => d !== expectedDate)) throw new ComparisonError(422, "O relatório abrange outro dia ou vários dias. Envie no Meu Caminho um relatório apenas deste dia; o total não pode ser distribuído automaticamente.");
   const matches = [...normalized.matchAll(/resultado\s+total\s*[:|]?\s*(?:R\s*)?\$?\s*(\(?\s*-?\s*\d[\d.]*,\d{2}\s*\)?)/gi)];
   const values = matches.map(m => {
@@ -41,7 +40,7 @@ export function parsePerformanceText(text: string, expectedDate: string) {
     return moneyCents(negative ? -numeric : numeric)!;
   });
   if (!values.length || new Set(values).size !== 1) throw new ComparisonError(422, "Não foi possível ler um único campo “Resultado Total”. Use um print mais nítido ou informe o resultado manualmente.");
-  return { cents: values[0], date: expectedDate, label: "Resultado Total" };
+  return { cents: values[0], date: expectedDate, label: "Resultado Total", requiresDateConfirmation: dates.length === 0 };
 }
 
 let busy = false;

@@ -45,7 +45,11 @@ test("weekly comparison: isolated schema, financial confirmation and private cha
       const text = "05/11/2026 - 05/11/2026 Resultado Liq Tot. R$ 197,64 Resultado Total R$ 199,00 Lucro Bruto R$ 199,00";
       assert.equal(parsePerformanceText(text, date).cents, 19900);
       assert.equal(parsePerformanceText(text.replace("Total R$ 199,00", "Total R$ -199,00"), date).cents, -19900);
-      for (const x of [text.replace("05/11/2026", "04/11/2026"), text.replaceAll("05/11/2026", ""), text.replace("Resultado Total", "Lucro Bruto"), `${text} Resultado Total R$ 999,00`]) assert.throws(() => parsePerformanceText(x, date));
+      assert.equal(parsePerformanceText(text, date).requiresDateConfirmation, false);
+      const undated = parsePerformanceText(text.replaceAll("05/11/2026", ""), date);
+      assert.equal(undated.cents, 19900);
+      assert.equal(undated.requiresDateConfirmation, true);
+      for (const x of [text.replace("05/11/2026", "04/11/2026"), text.replace("Resultado Total", "Lucro Bruto"), `${text} Resultado Total R$ 999,00`]) assert.throws(() => parsePerformanceText(x, date));
       for (const x of ["2026-02-30", "2026-11-07", "not-date"]) assert.throws(() => calendarDate(x));
     });
     await t.test("authentication, authorization, valid five-day interval and no data on GET", async () => {
@@ -95,18 +99,41 @@ test("weekly comparison: isolated schema, financial confirmation and private cha
       await pool.query("INSERT INTO journal_days(student_id,date,performance_image_url) VALUES($1,$2,$3)", [ids.a, date, reportPath]);
       const preview = await post("a", `${base}/days/${date}/extract`).expect(200);
       assert.equal(preview.body.value, 199);
+      assert.equal(preview.body.requiresDateConfirmation, false);
       assert.equal((await readWeek("a")).body.days[3].result, -20.35);
-      await put("b", `${base}/days/${date}/result`, { value: 199, extractionId: preview.body.extractionId }).expect(409);
+      await put("a", `${base}/days/${date}/result`, { value: 199, extractionId: preview.body.extractionId, dateConfirmed: false }).expect(400);
+      await put("b", `${base}/days/${date}/result`, { value: 199, extractionId: preview.body.extractionId, dateConfirmed: true }).expect(409);
       await pool.query("UPDATE journal_days SET performance_image_url=null WHERE student_id=$1", [ids.a]);
-      await put("a", `${base}/days/${date}/result`, { value: 199, extractionId: preview.body.extractionId }).expect(409);
+      await put("a", `${base}/days/${date}/result`, { value: 199, extractionId: preview.body.extractionId, dateConfirmed: true }).expect(409);
       await pool.query("UPDATE journal_days SET performance_image_url=$2 WHERE student_id=$1", [ids.a, reportPath]);
-      await put("a", `${base}/days/${date}/result`, { value: 199, extractionId: preview.body.extractionId }).expect(204);
-      await put("a", `${base}/days/${date}/result`, { value: 199, extractionId: preview.body.extractionId }).expect(409);
+      await put("a", `${base}/days/${date}/result`, { value: 199, extractionId: preview.body.extractionId, dateConfirmed: true }).expect(204);
+      await put("a", `${base}/days/${date}/result`, { value: 199, extractionId: preview.body.extractionId, dateConfirmed: true }).expect(409);
       const r = (await readWeek("a")).body.days[3];
       assert.equal(r.result, 199); assert.equal(r.resultSource, "print"); assert.equal(r.reportChanged, false);
       await pool.query("UPDATE journal_days SET performance_image_url=null WHERE student_id=$1", [ids.a]);
       assert.equal((await readWeek("a")).body.days[3].reportChanged, true);
       await get("b", `${base}/students/${ids.a}/days/${date}/report-file`).expect(403);
+    });
+    await t.test("undated print reads total but requires explicit date confirmation before saving", async () => {
+      const original = await readFile("attached_assets/image_1794065658788.png");
+      const meta = await sharp(original).metadata();
+      const headerMask = await sharp({ create: { width: meta.width!, height: 30, channels: 3, background: "#333333" } }).png().toBuffer();
+      const bytes = await sharp(original).composite([{ input: headerMask, top: 0, left: 0 }]).png().toBuffer();
+      const url = await storage.getObjectEntityUploadURL();
+      const path = storage.normalizeObjectEntityPath(url);
+      paths.add(path);
+      assert.ok((await fetch(url, { method: "PUT", body: bytes, headers: { "Content-Type": "image/png" } })).ok);
+      await pool.query("UPDATE journal_days SET performance_image_url=$2 WHERE student_id=$1", [ids.a, path]);
+      const preview = await post("a", `${base}/days/${date}/extract`).expect(200);
+      assert.equal(preview.body.value, 199);
+      assert.equal(preview.body.requiresDateConfirmation, true);
+      assert.equal(preview.body.date, date);
+      const input = { value: 198, extractionId: preview.body.extractionId };
+      await put("a", `${base}/days/${date}/result`, input).expect(400);
+      await put("a", `${base}/days/${date}/result`, { ...input, dateConfirmed: false }).expect(400);
+      assert.equal((await readWeek("a")).body.days[3].result, 199);
+      await put("a", `${base}/days/${date}/result`, { ...input, dateConfirmed: true }).expect(204);
+      assert.equal((await readWeek("a")).body.days[3].result, 198);
     });
     await t.test("chart uploads are owned, immutable after finalize and private; failed replacement preserves old", async () => {
       const png = await sharp({ create: { width: 64, height: 48, channels: 3, background: "#7799aa" } }).png().toBuffer();
