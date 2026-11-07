@@ -296,6 +296,7 @@ export default function MeuCaminhoDay({ params }: { params: { date: string } }) 
           </p>
           <ImageUpload
             value={perfImage}
+            fullSizePreview
             onChange={(path) => { setPerfImage(path); setDirty(true); }}
             label="Enviar print do relatório de performance"
           />

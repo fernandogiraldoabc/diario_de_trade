@@ -1,6 +1,7 @@
 import { useGetAdminEnrollmentJournalDay, useGetAdminEnrollmentProgress } from "@workspace/api-client-react";
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
+import { PerformanceReportImage } from "@/components/journal/PerformanceReportImage";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -137,7 +138,7 @@ export default function AdminStudentJournalDay({
         <div className="bg-card border border-border/60 rounded-xl p-5 space-y-4 shadow-sm">
           {perfSrc ? (
             <div className="rounded-xl overflow-hidden border border-border/60">
-              <img src={perfSrc} alt="relatório de performance" className="w-full object-contain max-h-[500px] bg-muted/20" />
+              <PerformanceReportImage src={perfSrc} className="w-full object-contain max-h-[500px] bg-muted/20" />
             </div>
           ) : (
             <div className="flex items-center gap-2 py-8 text-muted-foreground justify-center border-2 border-dashed border-border/40 rounded-xl">

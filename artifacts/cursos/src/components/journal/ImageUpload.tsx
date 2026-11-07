@@ -3,6 +3,7 @@ import { useRequestUploadUrl } from "@workspace/api-client-react";
 import { Button } from "@/components/ui/button";
 import { ImageIcon, Loader2, X } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { PerformanceReportImage } from "./PerformanceReportImage";
 
 interface ImageUploadProps {
   value?: string | null;
@@ -10,9 +11,10 @@ interface ImageUploadProps {
   disabled?: boolean;
   className?: string;
   label?: string;
+  fullSizePreview?: boolean;
 }
 
-export function ImageUpload({ value, onChange, disabled, className, label = "Enviar print" }: ImageUploadProps) {
+export function ImageUpload({ value, onChange, disabled, className, label = "Enviar print", fullSizePreview = false }: ImageUploadProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
   const requestUrl = useRequestUploadUrl();
@@ -61,11 +63,11 @@ export function ImageUpload({ value, onChange, disabled, className, label = "Env
 
       {imgSrc ? (
         <div className="image-upload-container relative group rounded-xl overflow-hidden border border-border/60 transition-shadow focus-within:ring-2 focus-within:ring-primary/20">
-          <img
+          {fullSizePreview ? <PerformanceReportImage src={imgSrc} className="w-full object-contain max-h-[420px] bg-muted/20" /> : <img
             src={imgSrc}
             alt="print"
             className="w-full object-contain max-h-[420px] bg-muted/20"
-          />
+          />}
           {!disabled && (
             <div
               className="image-upload-actions absolute top-3 right-3 flex translate-y-1 items-center gap-1 rounded-full border border-white/70 bg-white/85 p-1 opacity-0 shadow-sm backdrop-blur-sm transition-all duration-200 focus-within:translate-y-0 focus-within:opacity-100 group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:translate-y-0 group-focus-within:opacity-100 dark:border-white/15 dark:bg-black/60"
