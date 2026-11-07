@@ -495,14 +495,23 @@ export default function ComparativoSemanal() {
 
   return <main className="min-h-[100dvh] bg-background px-4 pb-12 pt-6 sm:px-7 lg:px-10">
     <div className="mx-auto max-w-[1480px]">
-      <div className="comparison-enter flex flex-col justify-between gap-5 border-b border-border/80 pb-6 lg:flex-row lg:items-end">
-        <div className="max-w-2xl">
+      <div className="comparison-enter flex flex-col justify-between gap-4 border-b border-border/80 pb-4 xl:flex-row xl:items-start">
+        <div className="min-w-0 flex-1">
           <p className="text-[10px] font-bold uppercase tracking-[.22em] text-primary">Rotina de consistência</p>
           <h1 className="mt-2 text-3xl font-semibold tracking-tight sm:text-[2.5rem]">Comparativo semanal</h1>
           <p className="mt-2 max-w-xl text-sm leading-6 text-muted-foreground">Coloque lado a lado o que o tutor enxergou, o que você planejou e o que executou.</p>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex w-[29rem] max-w-full shrink-0 flex-col gap-2">
+          {!staff && data?.canEditPersonal && <section className="rounded-xl border border-primary/20 bg-primary/5 px-3 py-2.5" aria-label="Risco semanal">
+            <div className="flex flex-wrap items-center gap-3">
+              <div className="min-w-[9rem] flex-1"><label htmlFor="weekly-risk" className="text-xs font-semibold">Seu risco por operação (R)</label><p className="mt-0.5 text-[11px] leading-snug text-muted-foreground">Defina uma referência pessoal para manter a disciplina nesta semana.</p></div>
+              <div className="flex shrink-0 items-center gap-2"><div className="relative"><span className="absolute left-2 top-2.5 text-xs text-muted-foreground">R$</span><input id="weekly-risk" type="number" min="0.01" step="0.01" value={risk} disabled={saveRisk.isPending} onChange={(e) => { setRisk(e.target.value); setRiskNotice(""); }} className="h-9 w-20 rounded-lg border border-input bg-card pl-7 pr-1 font-mono text-xs disabled:opacity-55" data-testid="input-weekly-risk" /></div><button type="button" onClick={saveRiskValue} disabled={saveRisk.isPending || !riskDirty} className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-primary px-3 text-xs font-semibold text-primary-foreground disabled:opacity-50" data-testid="button-save-risk"><Save className="h-3.5 w-3.5" />{saveRisk.isPending ? "Salvando…" : "Salvar"}</button></div>
+            </div>
+            {riskError && <p role="alert" className="mt-1.5 text-xs text-destructive">{riskError}</p>}
+            {riskNotice && <p role="status" className="mt-1.5 text-xs font-medium text-emerald-800 dark:text-emerald-300">{riskNotice}</p>}
+          </section>}
           {staff && <label className="relative min-w-[220px] flex-1 sm:flex-none"><span className="sr-only">Selecionar aluno para visualizar</span><select value={selectedStudent} onChange={(e) => selectStudent(e.target.value)} disabled={studentsQuery.isLoading || saveRisk.isPending || detailBusy} className="h-10 w-full appearance-none rounded-lg border border-input bg-card pl-3 pr-9 text-sm font-medium disabled:opacity-55" data-testid="select-comparison-student"><option value="">Referência semanal · sem aluno</option>{(studentsQuery.data ?? []).map((student) => <option key={student.id} value={student.id}>{student.name}</option>)}</select><ChevronDown className="pointer-events-none absolute right-3 top-3 h-4 w-4 text-muted-foreground" /></label>}
+          <div className="flex flex-wrap items-center gap-2">
           <div className="grid h-10 w-[22rem] max-w-full shrink-0 grid-cols-[2.25rem_minmax(0,1fr)_2.25rem] items-center gap-1 rounded-lg border border-border bg-card p-1" data-testid="week-navigation">
             <IconButton label="Semana anterior" disabled={saveRisk.isPending || detailBusy} onClick={() => safeWeekChange(shiftWeek(weekStart, -1))}><ArrowLeft className="h-4 w-4" /></IconButton>
             <label className="relative flex h-8 min-w-0 items-center justify-center gap-2 px-1 text-center text-[11px] font-semibold capitalize leading-tight sm:text-xs" title={rangeLabel}>
@@ -512,16 +521,11 @@ export default function ComparativoSemanal() {
             <IconButton label="Próxima semana" disabled={saveRisk.isPending || detailBusy} onClick={() => safeWeekChange(shiftWeek(weekStart, 1))}><ArrowRight className="h-4 w-4" /></IconButton>
           </div>
           <button type="button" disabled={saveRisk.isPending || detailBusy} onClick={() => safeWeekChange(iso(mondayOf(new Date())))} className="h-10 rounded-lg border border-border bg-card px-3 text-xs font-semibold hover:bg-secondary disabled:opacity-50" data-testid="button-current-week">Esta semana</button>
+          </div>
         </div>
       </div>
 
       {staff && studentsQuery.isError && <div role="alert" className="mt-5 flex items-center justify-between rounded-xl border border-destructive/25 bg-destructive/5 p-4 text-sm text-destructive"><span>Não foi possível carregar a lista de alunos.</span><button type="button" onClick={() => void studentsQuery.refetch()} className="font-semibold underline">Tentar novamente</button></div>}
-      {!staff && data?.canEditPersonal && <section className="comparison-enter mt-5 flex flex-col gap-3 rounded-xl border border-primary/20 bg-primary/5 p-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
-        <div><p className="text-sm font-semibold">Seu risco por operação</p><p className="mt-1 text-xs text-muted-foreground">Defina uma referência pessoal para manter a disciplina nesta semana.</p></div>
-        <div className="flex items-center gap-2"><div className="relative"><span className="absolute left-3 top-2.5 text-sm text-muted-foreground">R$</span><input type="number" min="0.01" step="0.01" value={risk} disabled={saveRisk.isPending} onChange={(e) => { setRisk(e.target.value); setRiskNotice(""); }} className="h-10 w-36 rounded-lg border border-input bg-card pl-9 pr-3 font-mono text-sm disabled:opacity-55" data-testid="input-weekly-risk" /></div><button type="button" onClick={saveRiskValue} disabled={saveRisk.isPending || !riskDirty} className="inline-flex h-10 items-center gap-2 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground disabled:opacity-50" data-testid="button-save-risk"><Save className="h-4 w-4" />{saveRisk.isPending ? "Salvando…" : "Salvar"}</button></div>
-        {riskError && <p role="alert" className="text-xs text-destructive sm:basis-full">{riskError}</p>}
-        {riskNotice && <p role="status" className="text-xs font-medium text-emerald-800 dark:text-emerald-300 sm:basis-full">{riskNotice}</p>}
-      </section>}
       {staff && selectedStudent && data && <p className="mt-4 text-xs text-muted-foreground">Risco semanal informado pelo aluno: <strong className="font-mono text-foreground">{formatMoney(data.risk)}</strong></p>}
 
       <div className="mt-6 flex flex-wrap items-center justify-between gap-2">
