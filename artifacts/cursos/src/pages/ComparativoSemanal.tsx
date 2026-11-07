@@ -25,7 +25,6 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 
-const dayLabels = ["Segunda-feira", "Terça-feira", "Quarta-feira", "Quinta-feira", "Sexta-feira"];
 const shortDays = ["SEG", "TER", "QUA", "QUI", "SEX"];
 const monthFmt = new Intl.DateTimeFormat("pt-BR", { month: "long", year: "numeric", timeZone: "UTC" });
 const dateFmt = new Intl.DateTimeFormat("pt-BR", { day: "2-digit", month: "short", timeZone: "UTC" });
@@ -103,8 +102,7 @@ function DayCard({ day, index, onOpen, onChart, canViewChart }: { day: Compariso
     <div className="absolute left-0 top-0 h-1 w-full bg-primary/70" />
     <div className="flex items-start justify-between gap-3">
       <button type="button" onClick={onOpen} data-testid={`button-open-day-${day.date}`} className="min-w-0 flex-1 text-left">
-        <span className="text-[10px] font-bold tracking-[.2em] text-primary">{shortDays[index] ?? "DIA"}</span>
-        <h2 className="mt-1 text-lg font-semibold capitalize leading-tight">{dayLabels[index] ?? fullDateFmt.format(date)}</h2>
+        <h2 className="text-sm font-bold tracking-[.2em] text-primary">{shortDays[index] ?? "DIA"}</h2>
         <p className="mt-1 text-xs text-muted-foreground">{dateFmt.format(date)}</p>
       </button>
       {day.hasChart && canViewChart ? <IconButton label="Abrir gráfico do aluno" onClick={onChart}><Maximize2 className="h-4 w-4" /></IconButton> : <button type="button" onClick={onOpen} className="flex h-9 items-center gap-1.5 rounded-lg px-2.5 text-xs font-medium text-muted-foreground hover:bg-secondary hover:text-foreground" data-testid={`button-detail-day-${day.date}`}><FileText className="h-4 w-4" /> Detalhes</button>}
@@ -505,10 +503,10 @@ export default function ComparativoSemanal() {
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {staff && <label className="relative min-w-[220px] flex-1 sm:flex-none"><span className="sr-only">Selecionar aluno para visualizar</span><select value={selectedStudent} onChange={(e) => selectStudent(e.target.value)} disabled={studentsQuery.isLoading || saveRisk.isPending || detailBusy} className="h-10 w-full appearance-none rounded-lg border border-input bg-card pl-3 pr-9 text-sm font-medium disabled:opacity-55" data-testid="select-comparison-student"><option value="">Referência semanal · sem aluno</option>{(studentsQuery.data ?? []).map((student) => <option key={student.id} value={student.id}>{student.name}</option>)}</select><ChevronDown className="pointer-events-none absolute right-3 top-3 h-4 w-4 text-muted-foreground" /></label>}
-          <div className="inline-flex h-10 items-center gap-1 rounded-lg border border-border bg-card p-1">
+          <div className="grid h-10 w-[22rem] max-w-full shrink-0 grid-cols-[2.25rem_minmax(0,1fr)_2.25rem] items-center gap-1 rounded-lg border border-border bg-card p-1" data-testid="week-navigation">
             <IconButton label="Semana anterior" disabled={saveRisk.isPending || detailBusy} onClick={() => safeWeekChange(shiftWeek(weekStart, -1))}><ArrowLeft className="h-4 w-4" /></IconButton>
-            <label className="relative flex h-8 items-center gap-2 px-2 text-xs font-semibold capitalize">
-              <CalendarDays className="h-4 w-4 text-primary" />{rangeLabel}
+            <label className="relative flex h-8 min-w-0 items-center justify-center gap-2 px-1 text-center text-[11px] font-semibold capitalize leading-tight sm:text-xs" title={rangeLabel}>
+              <CalendarDays className="h-4 w-4 shrink-0 text-primary" /><span className="min-w-0">{rangeLabel}</span>
               <input aria-label="Escolher semana" type="date" disabled={saveRisk.isPending || detailBusy} value={weekStart} onChange={(e) => { if (e.target.value) { const [year, month, day] = e.target.value.split("-").map(Number); safeWeekChange(iso(mondayOf(new Date(year, month - 1, day)))); } }} className="absolute inset-0 cursor-pointer opacity-0 disabled:cursor-not-allowed" data-testid="input-week-picker" />
             </label>
             <IconButton label="Próxima semana" disabled={saveRisk.isPending || detailBusy} onClick={() => safeWeekChange(shiftWeek(weekStart, 1))}><ArrowRight className="h-4 w-4" /></IconButton>
