@@ -84,7 +84,7 @@ function CountTable({ day }: { day: ComparisonDay }) {
   ];
   return <div className="mt-4 overflow-hidden rounded-lg border border-border/80">
     <div className="grid grid-cols-[minmax(0,.62fr)_repeat(3,minmax(0,1fr))] bg-secondary/55 px-2 py-2 text-[9px] font-semibold uppercase tracking-[.06em] leading-tight text-muted-foreground sm:px-3 2xl:text-[8px]">
-      <span>Operação</span><span className="break-words text-center">Tutor</span><span className="break-words text-center">Eu analista</span><span className="break-words text-center">Eu trader</span>
+      <span aria-hidden="true" /><span className="break-words text-center">Tutor</span><span className="break-words text-center">Eu analista</span><span className="break-words text-center">Eu trader</span>
     </div>
     {rows.map((row) => <div key={row.name} className="grid grid-cols-[minmax(0,.62fr)_repeat(3,minmax(0,1fr))] items-center border-t border-border/70 px-2 py-3 text-xs sm:px-3 2xl:text-[11px]">
       <span className="font-medium">{row.name}</span>
