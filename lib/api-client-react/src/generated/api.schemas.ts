@@ -5,6 +5,149 @@
  * Plataforma de Cursos API
  * OpenAPI spec version: 0.1.0
  */
+export interface ComparisonStudent {
+  id: string;
+  name: string;
+  email: string;
+}
+
+export interface ComparisonReferenceInput {
+  /**
+     * @minimum 0
+     * @maximum 1000000000
+     * @nullable
+     */
+  potential: number | null;
+  /**
+     * @minimum 0
+     * @maximum 10000
+     * @nullable
+     */
+  swings: number | null;
+  /**
+     * @minimum 0
+     * @maximum 10000
+     * @nullable
+     */
+  scalps: number | null;
+}
+
+export interface ComparisonDayInput {
+  /**
+     * @minimum 0
+     * @maximum 10000
+     * @nullable
+     */
+  analystSwings: number | null;
+  /**
+     * @minimum 0
+     * @maximum 10000
+     * @nullable
+     */
+  analystScalps: number | null;
+  /**
+     * @minimum 0
+     * @maximum 10000
+     * @nullable
+     */
+  traderSwings: number | null;
+  /**
+     * @minimum 0
+     * @maximum 10000
+     * @nullable
+     */
+  traderScalps: number | null;
+  /** @maxLength 10000 */
+  notes: string;
+}
+
+/**
+ * @nullable
+ */
+export type ComparisonDayResultSource = typeof ComparisonDayResultSource[keyof typeof ComparisonDayResultSource] | null;
+
+
+export const ComparisonDayResultSource = {
+  print: 'print',
+  manual: 'manual',
+} as const;
+
+export type ComparisonDay = ComparisonDayInput & ({
+  date: string;
+  reference: ComparisonReferenceInput;
+  /** @nullable */
+  result: number | null;
+  /** @nullable */
+  resultSource: ComparisonDayResultSource;
+  reportChanged: boolean;
+  hasPerformanceReport: boolean;
+  hasChart: boolean;
+});
+
+export interface WeeklyComparison {
+  weekStart: string;
+  weekEnd: string;
+  studentId: string;
+  /** @nullable */
+  risk: number | null;
+  canEditPersonal: boolean;
+  canEditReference: boolean;
+  days: ComparisonDay[];
+}
+
+export interface ComparisonRiskInput {
+  /**
+     * @maximum 1000000000
+     * @exclusiveMinimum 0
+     * @nullable
+     */
+  risk: number | null;
+}
+
+export interface ComparisonExtraction {
+  extractionId: string;
+  value: number;
+  date: string;
+  label: string;
+}
+
+export interface ComparisonResultInput {
+  /**
+     * @minimum -1000000000
+     * @maximum 1000000000
+     */
+  value: number;
+  /** @nullable */
+  extractionId: string | null;
+}
+
+export type ComparisonUploadInputContentType = typeof ComparisonUploadInputContentType[keyof typeof ComparisonUploadInputContentType];
+
+
+export const ComparisonUploadInputContentType = {
+  'image/jpeg': 'image/jpeg',
+  'image/png': 'image/png',
+  'image/webp': 'image/webp',
+} as const;
+
+export interface ComparisonUploadInput {
+  contentType: ComparisonUploadInputContentType;
+  /**
+     * @minimum 1
+     * @maximum 10485760
+     */
+  size: number;
+}
+
+export interface ComparisonUpload {
+  uploadId: string;
+  uploadURL: string;
+}
+
+export interface ComparisonChartInput {
+  uploadId: string;
+}
+
 export interface PaTagInput {
   /**
      * @minLength 1
@@ -621,6 +764,11 @@ export interface UploadUrlResponse {
  * Opaque session token — Bearer <sid>
  */
 export type AuthorizationSessionHeaderParameter = string;
+
+export type GetWeeklyComparisonParams = {
+weekStart: string;
+studentId?: string;
+};
 
 export type ListPaImagesParams = {
 /**

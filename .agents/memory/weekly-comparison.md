@@ -8,3 +8,15 @@ A referência diária do tutor (potencial financeiro e quantidades de swings e s
 **Why:** o usuário escolheu explicitamente “Igual para todos” para a referência e “O próprio aluno” para definir o risco semanal.
 
 **How to apply:** manter os dados de referência compartilhados e o risco semanal individual ao desenvolver o comparativo. Não presumir referências por tutor ou por aluno.
+
+O resultado financeiro deve usar o campo “Resultado Total”, não o líquido, reaproveitando o print que o aluno já envia em Meu Caminho.
+
+**Why:** o usuário solicitou reaproveitar esse envio e destacou o total no cabeçalho do relatório de exemplo.
+
+**How to apply:** não exigir outro upload do mesmo relatório para alimentar o comparativo.
+
+O reconhecimento do relatório é local, sem integração de IA paga. Deve preservar o contraste original da imagem ao ampliar o cabeçalho.
+
+**Why:** o exemplo real é um print escuro com valores verdes; a inversão forçada de cores eliminou o texto na leitura, enquanto ampliar a imagem original funcionou. Leitura local evita enviar relatórios financeiros a outro serviço.
+
+**How to apply:** ao mudar o reconhecimento, validar o exemplo original e preservar a confirmação humana antes de gravar resultados.

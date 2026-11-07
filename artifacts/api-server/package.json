@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "test:comparison": "node test-weekly-comparison.mjs",
     "test:pa": "node test-price-action.mjs",
     "dev": "export NODE_ENV=development && pnpm run build && pnpm run start",
     "build": "node ./build.mjs",
@@ -12,6 +13,7 @@
   },
   "dependencies": {
     "@google-cloud/storage": "^7.21.0",
+    "@tesseract.js-data/eng": "^1.0.0",
     "@workspace/api-zod": "workspace:*",
     "@workspace/db": "workspace:*",
     "bcryptjs": "^3.0.3",
@@ -23,7 +25,8 @@
     "openid-client": "^6.8.4",
     "pino": "^9.14.0",
     "pino-http": "^10.5.0",
-    "sharp": "^0.35.5"
+    "sharp": "^0.35.5",
+    "tesseract.js": "^7.0.0"
   },
   "devDependencies": {
     "@types/bcryptjs": "^3.0.0",

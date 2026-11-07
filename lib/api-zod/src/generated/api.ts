@@ -8,6 +8,215 @@
 import * as zod from 'zod';
 
 
+export const ListComparisonStudentsResponseItem = zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "email": zod.string()
+})
+export const ListComparisonStudentsResponse = zod.array(ListComparisonStudentsResponseItem)
+
+
+export const GetWeeklyComparisonQueryParams = zod.object({
+  "weekStart": zod.coerce.string(),
+  "studentId": zod.coerce.string().optional()
+})
+
+export const getWeeklyComparisonResponseDaysItemOneAnalystSwingsMin = 0;
+export const getWeeklyComparisonResponseDaysItemOneAnalystSwingsMax = 10000;
+
+export const getWeeklyComparisonResponseDaysItemOneAnalystScalpsMin = 0;
+export const getWeeklyComparisonResponseDaysItemOneAnalystScalpsMax = 10000;
+
+export const getWeeklyComparisonResponseDaysItemOneTraderSwingsMin = 0;
+export const getWeeklyComparisonResponseDaysItemOneTraderSwingsMax = 10000;
+
+export const getWeeklyComparisonResponseDaysItemOneTraderScalpsMin = 0;
+export const getWeeklyComparisonResponseDaysItemOneTraderScalpsMax = 10000;
+
+export const getWeeklyComparisonResponseDaysItemOneNotesMax = 10000;
+
+export const getWeeklyComparisonResponseDaysItemTwoReferencePotentialMin = 0;
+export const getWeeklyComparisonResponseDaysItemTwoReferencePotentialMax = 1000000000;
+
+export const getWeeklyComparisonResponseDaysItemTwoReferenceSwingsMin = 0;
+export const getWeeklyComparisonResponseDaysItemTwoReferenceSwingsMax = 10000;
+
+export const getWeeklyComparisonResponseDaysItemTwoReferenceScalpsMin = 0;
+export const getWeeklyComparisonResponseDaysItemTwoReferenceScalpsMax = 10000;
+
+
+
+export const GetWeeklyComparisonResponse = zod.object({
+  "weekStart": zod.string(),
+  "weekEnd": zod.string(),
+  "studentId": zod.string(),
+  "risk": zod.number().nullable(),
+  "canEditPersonal": zod.boolean(),
+  "canEditReference": zod.boolean(),
+  "days": zod.array(zod.object({
+  "analystSwings": zod.number().min(getWeeklyComparisonResponseDaysItemOneAnalystSwingsMin).max(getWeeklyComparisonResponseDaysItemOneAnalystSwingsMax).nullable(),
+  "analystScalps": zod.number().min(getWeeklyComparisonResponseDaysItemOneAnalystScalpsMin).max(getWeeklyComparisonResponseDaysItemOneAnalystScalpsMax).nullable(),
+  "traderSwings": zod.number().min(getWeeklyComparisonResponseDaysItemOneTraderSwingsMin).max(getWeeklyComparisonResponseDaysItemOneTraderSwingsMax).nullable(),
+  "traderScalps": zod.number().min(getWeeklyComparisonResponseDaysItemOneTraderScalpsMin).max(getWeeklyComparisonResponseDaysItemOneTraderScalpsMax).nullable(),
+  "notes": zod.string().max(getWeeklyComparisonResponseDaysItemOneNotesMax)
+}).and(zod.object({
+  "date": zod.string(),
+  "reference": zod.object({
+  "potential": zod.number().min(getWeeklyComparisonResponseDaysItemTwoReferencePotentialMin).max(getWeeklyComparisonResponseDaysItemTwoReferencePotentialMax).nullable(),
+  "swings": zod.number().min(getWeeklyComparisonResponseDaysItemTwoReferenceSwingsMin).max(getWeeklyComparisonResponseDaysItemTwoReferenceSwingsMax).nullable(),
+  "scalps": zod.number().min(getWeeklyComparisonResponseDaysItemTwoReferenceScalpsMin).max(getWeeklyComparisonResponseDaysItemTwoReferenceScalpsMax).nullable()
+}),
+  "result": zod.number().nullable(),
+  "resultSource": zod.union([zod.literal('print'),zod.literal('manual'),zod.literal(null)]).nullable(),
+  "reportChanged": zod.boolean(),
+  "hasPerformanceReport": zod.boolean(),
+  "hasChart": zod.boolean()
+})))
+})
+
+
+export const SaveComparisonRiskParams = zod.object({
+  "weekStart": zod.coerce.string()
+})
+
+export const saveComparisonRiskBodyRiskExclusiveMin = 0;
+export const saveComparisonRiskBodyRiskMax = 1000000000;
+
+
+
+export const SaveComparisonRiskBody = zod.object({
+  "risk": zod.number().gt(saveComparisonRiskBodyRiskExclusiveMin).max(saveComparisonRiskBodyRiskMax).nullable()
+})
+
+export const SaveComparisonRiskResponse = zod.void()
+
+
+export const SaveComparisonDayParams = zod.object({
+  "date": zod.coerce.string()
+})
+
+export const saveComparisonDayBodyAnalystSwingsMin = 0;
+export const saveComparisonDayBodyAnalystSwingsMax = 10000;
+
+export const saveComparisonDayBodyAnalystScalpsMin = 0;
+export const saveComparisonDayBodyAnalystScalpsMax = 10000;
+
+export const saveComparisonDayBodyTraderSwingsMin = 0;
+export const saveComparisonDayBodyTraderSwingsMax = 10000;
+
+export const saveComparisonDayBodyTraderScalpsMin = 0;
+export const saveComparisonDayBodyTraderScalpsMax = 10000;
+
+export const saveComparisonDayBodyNotesMax = 10000;
+
+
+
+export const SaveComparisonDayBody = zod.object({
+  "analystSwings": zod.number().min(saveComparisonDayBodyAnalystSwingsMin).max(saveComparisonDayBodyAnalystSwingsMax).nullable(),
+  "analystScalps": zod.number().min(saveComparisonDayBodyAnalystScalpsMin).max(saveComparisonDayBodyAnalystScalpsMax).nullable(),
+  "traderSwings": zod.number().min(saveComparisonDayBodyTraderSwingsMin).max(saveComparisonDayBodyTraderSwingsMax).nullable(),
+  "traderScalps": zod.number().min(saveComparisonDayBodyTraderScalpsMin).max(saveComparisonDayBodyTraderScalpsMax).nullable(),
+  "notes": zod.string().max(saveComparisonDayBodyNotesMax)
+})
+
+export const SaveComparisonDayResponse = zod.void()
+
+
+export const SaveComparisonReferenceParams = zod.object({
+  "date": zod.coerce.string()
+})
+
+export const saveComparisonReferenceBodyPotentialMin = 0;
+export const saveComparisonReferenceBodyPotentialMax = 1000000000;
+
+export const saveComparisonReferenceBodySwingsMin = 0;
+export const saveComparisonReferenceBodySwingsMax = 10000;
+
+export const saveComparisonReferenceBodyScalpsMin = 0;
+export const saveComparisonReferenceBodyScalpsMax = 10000;
+
+
+
+export const SaveComparisonReferenceBody = zod.object({
+  "potential": zod.number().min(saveComparisonReferenceBodyPotentialMin).max(saveComparisonReferenceBodyPotentialMax).nullable(),
+  "swings": zod.number().min(saveComparisonReferenceBodySwingsMin).max(saveComparisonReferenceBodySwingsMax).nullable(),
+  "scalps": zod.number().min(saveComparisonReferenceBodyScalpsMin).max(saveComparisonReferenceBodyScalpsMax).nullable()
+})
+
+export const SaveComparisonReferenceResponse = zod.void()
+
+
+export const ExtractComparisonResultParams = zod.object({
+  "date": zod.coerce.string()
+})
+
+export const ExtractComparisonResultResponse = zod.object({
+  "extractionId": zod.string(),
+  "value": zod.number(),
+  "date": zod.string(),
+  "label": zod.string()
+})
+
+
+export const ConfirmComparisonResultParams = zod.object({
+  "date": zod.coerce.string()
+})
+
+export const confirmComparisonResultBodyValueMin = -1000000000;
+export const confirmComparisonResultBodyValueMax = 1000000000;
+
+
+
+export const ConfirmComparisonResultBody = zod.object({
+  "value": zod.number().min(confirmComparisonResultBodyValueMin).max(confirmComparisonResultBodyValueMax),
+  "extractionId": zod.string().nullable()
+})
+
+export const ConfirmComparisonResultResponse = zod.void()
+
+
+export const requestComparisonUploadBodySizeMax = 10485760;
+
+
+
+export const RequestComparisonUploadBody = zod.object({
+  "contentType": zod.enum(['image/jpeg', 'image/png', 'image/webp']),
+  "size": zod.number().min(1).max(requestComparisonUploadBodySizeMax)
+})
+
+export const RequestComparisonUploadResponse = zod.object({
+  "uploadId": zod.string(),
+  "uploadURL": zod.string()
+})
+
+
+export const SaveComparisonChartParams = zod.object({
+  "date": zod.coerce.string()
+})
+
+export const SaveComparisonChartBody = zod.object({
+  "uploadId": zod.string()
+})
+
+export const SaveComparisonChartResponse = zod.void()
+
+
+export const GetComparisonChartParams = zod.object({
+  "date": zod.coerce.string(),
+  "studentId": zod.coerce.string()
+})
+
+export const GetComparisonChartResponse = zod.unknown()
+
+
+export const GetComparisonReportParams = zod.object({
+  "date": zod.coerce.string(),
+  "studentId": zod.coerce.string()
+})
+
+export const GetComparisonReportResponse = zod.unknown()
+
+
 export const ListPaTagsResponseItem = zod.object({
   "id": zod.number(),
   "name": zod.string(),

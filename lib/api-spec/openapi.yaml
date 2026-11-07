@@ -30,6 +30,138 @@ tags:
     description: File storage
 
 paths:
+  /weekly-comparison/students:
+    get:
+      operationId: listComparisonStudents
+      responses:
+        "200":
+          description: Students visible to the current tutor or administrator
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/ComparisonStudent" }
+  /weekly-comparison:
+    get:
+      operationId: getWeeklyComparison
+      parameters:
+        - { name: weekStart, in: query, required: true, schema: { type: string } }
+        - { name: studentId, in: query, schema: { type: string } }
+      responses:
+        "200":
+          description: Five weekdays and shared tutor reference
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/WeeklyComparison" }
+  /weekly-comparison/weeks/{weekStart}/risk:
+    put:
+      operationId: saveComparisonRisk
+      parameters:
+        - { name: weekStart, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ComparisonRiskInput" }
+      responses:
+        "204": { description: Saved }
+  /weekly-comparison/days/{date}:
+    put:
+      operationId: saveComparisonDay
+      parameters:
+        - { name: date, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ComparisonDayInput" }
+      responses:
+        "204": { description: Saved }
+  /weekly-comparison/days/{date}/reference:
+    put:
+      operationId: saveComparisonReference
+      parameters:
+        - { name: date, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ComparisonReferenceInput" }
+      responses:
+        "204": { description: Shared reference saved }
+  /weekly-comparison/days/{date}/extract:
+    post:
+      operationId: extractComparisonResult
+      parameters:
+        - { name: date, in: path, required: true, schema: { type: string } }
+      responses:
+        "200":
+          description: Preview only, requires student confirmation
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ComparisonExtraction" }
+  /weekly-comparison/days/{date}/result:
+    put:
+      operationId: confirmComparisonResult
+      parameters:
+        - { name: date, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ComparisonResultInput" }
+      responses:
+        "204": { description: Confirmed }
+  /weekly-comparison/uploads:
+    post:
+      operationId: requestComparisonUpload
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ComparisonUploadInput" }
+      responses:
+        "201":
+          description: Private chart upload reservation
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ComparisonUpload" }
+  /weekly-comparison/days/{date}/chart:
+    put:
+      operationId: saveComparisonChart
+      parameters:
+        - { name: date, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ComparisonChartInput" }
+      responses:
+        "204": { description: Chart atomically replaced }
+  /weekly-comparison/students/{studentId}/days/{date}/chart-file:
+    get:
+      operationId: getComparisonChart
+      parameters:
+        - { name: date, in: path, required: true, schema: { type: string } }
+        - { name: studentId, in: path, required: true, schema: { type: string } }
+      responses:
+        "200":
+          description: Protected chart image
+          content:
+            image/webp:
+              schema: { type: string, format: binary }
+  /weekly-comparison/students/{studentId}/days/{date}/report-file:
+    get:
+      operationId: getComparisonReport
+      parameters:
+        - { name: date, in: path, required: true, schema: { type: string } }
+        - { name: studentId, in: path, required: true, schema: { type: string } }
+      responses:
+        "200":
+          description: Protected original Meu Caminho performance print
+          content:
+            image/png:
+              schema: { type: string, format: binary }
   /pa/tags:
     get:
       operationId: listPaTags
@@ -1420,6 +1552,91 @@ components:
         type: string
 
   schemas:
+    ComparisonStudent:
+      type: object
+      required: [id, name, email]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        email: { type: string }
+    ComparisonReferenceInput:
+      type: object
+      required: [potential, swings, scalps]
+      properties:
+        potential: { type: [number, "null"], minimum: 0, maximum: 1000000000 }
+        swings: { type: [integer, "null"], minimum: 0, maximum: 10000 }
+        scalps: { type: [integer, "null"], minimum: 0, maximum: 10000 }
+    ComparisonDayInput:
+      type: object
+      required: [analystSwings, analystScalps, traderSwings, traderScalps, notes]
+      properties:
+        analystSwings: { type: [integer, "null"], minimum: 0, maximum: 10000 }
+        analystScalps: { type: [integer, "null"], minimum: 0, maximum: 10000 }
+        traderSwings: { type: [integer, "null"], minimum: 0, maximum: 10000 }
+        traderScalps: { type: [integer, "null"], minimum: 0, maximum: 10000 }
+        notes: { type: string, maxLength: 10000 }
+    ComparisonDay:
+      allOf:
+        - { $ref: "#/components/schemas/ComparisonDayInput" }
+        - type: object
+          required: [date, reference, result, resultSource, reportChanged, hasPerformanceReport, hasChart]
+          properties:
+            date: { type: string }
+            reference: { $ref: "#/components/schemas/ComparisonReferenceInput" }
+            result: { type: [number, "null"] }
+            resultSource: { type: [string, "null"], enum: [print, manual, null] }
+            reportChanged: { type: boolean }
+            hasPerformanceReport: { type: boolean }
+            hasChart: { type: boolean }
+    WeeklyComparison:
+      type: object
+      required: [weekStart, weekEnd, studentId, risk, canEditPersonal, canEditReference, days]
+      properties:
+        weekStart: { type: string }
+        weekEnd: { type: string }
+        studentId: { type: string }
+        risk: { type: [number, "null"] }
+        canEditPersonal: { type: boolean }
+        canEditReference: { type: boolean }
+        days:
+          type: array
+          items: { $ref: "#/components/schemas/ComparisonDay" }
+    ComparisonRiskInput:
+      type: object
+      required: [risk]
+      properties:
+        risk: { type: [number, "null"], exclusiveMinimum: 0, maximum: 1000000000 }
+    ComparisonExtraction:
+      type: object
+      required: [extractionId, value, date, label]
+      properties:
+        extractionId: { type: string }
+        value: { type: number }
+        date: { type: string }
+        label: { type: string }
+    ComparisonResultInput:
+      type: object
+      required: [value, extractionId]
+      properties:
+        value: { type: number, minimum: -1000000000, maximum: 1000000000 }
+        extractionId: { type: [string, "null"] }
+    ComparisonUploadInput:
+      type: object
+      required: [contentType, size]
+      properties:
+        contentType: { type: string, enum: [image/jpeg, image/png, image/webp] }
+        size: { type: integer, minimum: 1, maximum: 10485760 }
+    ComparisonUpload:
+      type: object
+      required: [uploadId, uploadURL]
+      properties:
+        uploadId: { type: string }
+        uploadURL: { type: string }
+    ComparisonChartInput:
+      type: object
+      required: [uploadId]
+      properties:
+        uploadId: { type: string }
     PaTagInput:
       type: object
       required: [name]

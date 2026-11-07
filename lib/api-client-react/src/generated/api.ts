@@ -33,6 +33,15 @@ import type {
   BeginBrowserLoginParams,
   ChecklistResponse,
   ChecklistResponseInput,
+  ComparisonChartInput,
+  ComparisonDayInput,
+  ComparisonExtraction,
+  ComparisonReferenceInput,
+  ComparisonResultInput,
+  ComparisonRiskInput,
+  ComparisonStudent,
+  ComparisonUpload,
+  ComparisonUploadInput,
   Course,
   CourseDetail,
   CourseInput,
@@ -44,6 +53,7 @@ import type {
   FormResponse,
   FormResponseInput,
   GetAnalystOperatorChartParams,
+  GetWeeklyComparisonParams,
   HandleBrowserLoginCallbackParams,
   HealthStatus,
   JournalDay,
@@ -80,7 +90,8 @@ import type {
   RequestUploadUrl,
   TemporaryPasswordChangeInput,
   TemporaryPasswordResult,
-  UploadUrlResponse
+  UploadUrlResponse,
+  WeeklyComparison
 } from './api.schemas';
 
 import { customFetch } from '../custom-fetch';
@@ -109,6 +120,767 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   }
   return result;
 };
+
+export const getListComparisonStudentsUrl = () => {
+
+
+
+
+  return `/api/weekly-comparison/students`
+}
+
+export const listComparisonStudents = async ( options?: RequestInit): Promise<ComparisonStudent[]> => {
+
+  return customFetch<ComparisonStudent[]>(getListComparisonStudentsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListComparisonStudentsQueryKey = () => {
+    return [
+    `/api/weekly-comparison/students`
+    ] as const;
+    }
+
+
+export const getListComparisonStudentsQueryOptions = <TData = Awaited<ReturnType<typeof listComparisonStudents>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listComparisonStudents>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListComparisonStudentsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listComparisonStudents>>> = ({ signal }) => listComparisonStudents({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listComparisonStudents>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListComparisonStudentsQueryResult = NonNullable<Awaited<ReturnType<typeof listComparisonStudents>>>
+export type ListComparisonStudentsQueryError = ErrorType<unknown>
+
+
+
+export function useListComparisonStudents<TData = Awaited<ReturnType<typeof listComparisonStudents>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listComparisonStudents>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListComparisonStudentsQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetWeeklyComparisonUrl = (params: GetWeeklyComparisonParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/weekly-comparison?${stringifiedParams}` : `/api/weekly-comparison`
+}
+
+export const getWeeklyComparison = async (params: GetWeeklyComparisonParams, options?: RequestInit): Promise<WeeklyComparison> => {
+
+  return customFetch<WeeklyComparison>(getGetWeeklyComparisonUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetWeeklyComparisonQueryKey = (params?: GetWeeklyComparisonParams,) => {
+    return [
+    `/api/weekly-comparison`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getGetWeeklyComparisonQueryOptions = <TData = Awaited<ReturnType<typeof getWeeklyComparison>>, TError = ErrorType<unknown>>(params: GetWeeklyComparisonParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getWeeklyComparison>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetWeeklyComparisonQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getWeeklyComparison>>> = ({ signal }) => getWeeklyComparison(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getWeeklyComparison>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetWeeklyComparisonQueryResult = NonNullable<Awaited<ReturnType<typeof getWeeklyComparison>>>
+export type GetWeeklyComparisonQueryError = ErrorType<unknown>
+
+
+
+export function useGetWeeklyComparison<TData = Awaited<ReturnType<typeof getWeeklyComparison>>, TError = ErrorType<unknown>>(
+ params: GetWeeklyComparisonParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getWeeklyComparison>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetWeeklyComparisonQueryOptions(params,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getSaveComparisonRiskUrl = (weekStart: string,) => {
+
+
+
+
+  return `/api/weekly-comparison/weeks/${weekStart}/risk`
+}
+
+export const saveComparisonRisk = async (weekStart: string,
+    comparisonRiskInput: ComparisonRiskInput, options?: RequestInit): Promise<void> => {
+
+  return customFetch<void>(getSaveComparisonRiskUrl(weekStart),
+  {
+    ...options,
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(comparisonRiskInput)
+  }
+);}
+
+
+
+
+
+export const getSaveComparisonRiskMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof saveComparisonRisk>>, TError,{weekStart: string;data: BodyType<ComparisonRiskInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof saveComparisonRisk>>, TError,{weekStart: string;data: BodyType<ComparisonRiskInput>}, TContext> => {
+
+const mutationKey = ['saveComparisonRisk'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof saveComparisonRisk>>, {weekStart: string;data: BodyType<ComparisonRiskInput>}> = (props) => {
+          const {weekStart,data} = props ?? {};
+
+          return  saveComparisonRisk(weekStart,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SaveComparisonRiskMutationResult = NonNullable<Awaited<ReturnType<typeof saveComparisonRisk>>>
+    export type SaveComparisonRiskMutationBody = BodyType<ComparisonRiskInput>
+    export type SaveComparisonRiskMutationError = ErrorType<unknown>
+
+    export const useSaveComparisonRisk = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof saveComparisonRisk>>, TError,{weekStart: string;data: BodyType<ComparisonRiskInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof saveComparisonRisk>>,
+        TError,
+        {weekStart: string;data: BodyType<ComparisonRiskInput>},
+        TContext
+      > => {
+      return useMutation(getSaveComparisonRiskMutationOptions(options));
+    }
+
+export const getSaveComparisonDayUrl = (date: string,) => {
+
+
+
+
+  return `/api/weekly-comparison/days/${date}`
+}
+
+export const saveComparisonDay = async (date: string,
+    comparisonDayInput: ComparisonDayInput, options?: RequestInit): Promise<void> => {
+
+  return customFetch<void>(getSaveComparisonDayUrl(date),
+  {
+    ...options,
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(comparisonDayInput)
+  }
+);}
+
+
+
+
+
+export const getSaveComparisonDayMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof saveComparisonDay>>, TError,{date: string;data: BodyType<ComparisonDayInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof saveComparisonDay>>, TError,{date: string;data: BodyType<ComparisonDayInput>}, TContext> => {
+
+const mutationKey = ['saveComparisonDay'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof saveComparisonDay>>, {date: string;data: BodyType<ComparisonDayInput>}> = (props) => {
+          const {date,data} = props ?? {};
+
+          return  saveComparisonDay(date,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SaveComparisonDayMutationResult = NonNullable<Awaited<ReturnType<typeof saveComparisonDay>>>
+    export type SaveComparisonDayMutationBody = BodyType<ComparisonDayInput>
+    export type SaveComparisonDayMutationError = ErrorType<unknown>
+
+    export const useSaveComparisonDay = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof saveComparisonDay>>, TError,{date: string;data: BodyType<ComparisonDayInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof saveComparisonDay>>,
+        TError,
+        {date: string;data: BodyType<ComparisonDayInput>},
+        TContext
+      > => {
+      return useMutation(getSaveComparisonDayMutationOptions(options));
+    }
+
+export const getSaveComparisonReferenceUrl = (date: string,) => {
+
+
+
+
+  return `/api/weekly-comparison/days/${date}/reference`
+}
+
+export const saveComparisonReference = async (date: string,
+    comparisonReferenceInput: ComparisonReferenceInput, options?: RequestInit): Promise<void> => {
+
+  return customFetch<void>(getSaveComparisonReferenceUrl(date),
+  {
+    ...options,
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(comparisonReferenceInput)
+  }
+);}
+
+
+
+
+
+export const getSaveComparisonReferenceMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof saveComparisonReference>>, TError,{date: string;data: BodyType<ComparisonReferenceInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof saveComparisonReference>>, TError,{date: string;data: BodyType<ComparisonReferenceInput>}, TContext> => {
+
+const mutationKey = ['saveComparisonReference'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof saveComparisonReference>>, {date: string;data: BodyType<ComparisonReferenceInput>}> = (props) => {
+          const {date,data} = props ?? {};
+
+          return  saveComparisonReference(date,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SaveComparisonReferenceMutationResult = NonNullable<Awaited<ReturnType<typeof saveComparisonReference>>>
+    export type SaveComparisonReferenceMutationBody = BodyType<ComparisonReferenceInput>
+    export type SaveComparisonReferenceMutationError = ErrorType<unknown>
+
+    export const useSaveComparisonReference = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof saveComparisonReference>>, TError,{date: string;data: BodyType<ComparisonReferenceInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof saveComparisonReference>>,
+        TError,
+        {date: string;data: BodyType<ComparisonReferenceInput>},
+        TContext
+      > => {
+      return useMutation(getSaveComparisonReferenceMutationOptions(options));
+    }
+
+export const getExtractComparisonResultUrl = (date: string,) => {
+
+
+
+
+  return `/api/weekly-comparison/days/${date}/extract`
+}
+
+export const extractComparisonResult = async (date: string, options?: RequestInit): Promise<ComparisonExtraction> => {
+
+  return customFetch<ComparisonExtraction>(getExtractComparisonResultUrl(date),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getExtractComparisonResultMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof extractComparisonResult>>, TError,{date: string}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof extractComparisonResult>>, TError,{date: string}, TContext> => {
+
+const mutationKey = ['extractComparisonResult'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof extractComparisonResult>>, {date: string}> = (props) => {
+          const {date} = props ?? {};
+
+          return  extractComparisonResult(date,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ExtractComparisonResultMutationResult = NonNullable<Awaited<ReturnType<typeof extractComparisonResult>>>
+
+    export type ExtractComparisonResultMutationError = ErrorType<unknown>
+
+    export const useExtractComparisonResult = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof extractComparisonResult>>, TError,{date: string}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof extractComparisonResult>>,
+        TError,
+        {date: string},
+        TContext
+      > => {
+      return useMutation(getExtractComparisonResultMutationOptions(options));
+    }
+
+export const getConfirmComparisonResultUrl = (date: string,) => {
+
+
+
+
+  return `/api/weekly-comparison/days/${date}/result`
+}
+
+export const confirmComparisonResult = async (date: string,
+    comparisonResultInput: ComparisonResultInput, options?: RequestInit): Promise<void> => {
+
+  return customFetch<void>(getConfirmComparisonResultUrl(date),
+  {
+    ...options,
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(comparisonResultInput)
+  }
+);}
+
+
+
+
+
+export const getConfirmComparisonResultMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof confirmComparisonResult>>, TError,{date: string;data: BodyType<ComparisonResultInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof confirmComparisonResult>>, TError,{date: string;data: BodyType<ComparisonResultInput>}, TContext> => {
+
+const mutationKey = ['confirmComparisonResult'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof confirmComparisonResult>>, {date: string;data: BodyType<ComparisonResultInput>}> = (props) => {
+          const {date,data} = props ?? {};
+
+          return  confirmComparisonResult(date,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ConfirmComparisonResultMutationResult = NonNullable<Awaited<ReturnType<typeof confirmComparisonResult>>>
+    export type ConfirmComparisonResultMutationBody = BodyType<ComparisonResultInput>
+    export type ConfirmComparisonResultMutationError = ErrorType<unknown>
+
+    export const useConfirmComparisonResult = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof confirmComparisonResult>>, TError,{date: string;data: BodyType<ComparisonResultInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof confirmComparisonResult>>,
+        TError,
+        {date: string;data: BodyType<ComparisonResultInput>},
+        TContext
+      > => {
+      return useMutation(getConfirmComparisonResultMutationOptions(options));
+    }
+
+export const getRequestComparisonUploadUrl = () => {
+
+
+
+
+  return `/api/weekly-comparison/uploads`
+}
+
+export const requestComparisonUpload = async (comparisonUploadInput: ComparisonUploadInput, options?: RequestInit): Promise<ComparisonUpload> => {
+
+  return customFetch<ComparisonUpload>(getRequestComparisonUploadUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(comparisonUploadInput)
+  }
+);}
+
+
+
+
+
+export const getRequestComparisonUploadMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof requestComparisonUpload>>, TError,{data: BodyType<ComparisonUploadInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof requestComparisonUpload>>, TError,{data: BodyType<ComparisonUploadInput>}, TContext> => {
+
+const mutationKey = ['requestComparisonUpload'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof requestComparisonUpload>>, {data: BodyType<ComparisonUploadInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  requestComparisonUpload(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RequestComparisonUploadMutationResult = NonNullable<Awaited<ReturnType<typeof requestComparisonUpload>>>
+    export type RequestComparisonUploadMutationBody = BodyType<ComparisonUploadInput>
+    export type RequestComparisonUploadMutationError = ErrorType<unknown>
+
+    export const useRequestComparisonUpload = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof requestComparisonUpload>>, TError,{data: BodyType<ComparisonUploadInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof requestComparisonUpload>>,
+        TError,
+        {data: BodyType<ComparisonUploadInput>},
+        TContext
+      > => {
+      return useMutation(getRequestComparisonUploadMutationOptions(options));
+    }
+
+export const getSaveComparisonChartUrl = (date: string,) => {
+
+
+
+
+  return `/api/weekly-comparison/days/${date}/chart`
+}
+
+export const saveComparisonChart = async (date: string,
+    comparisonChartInput: ComparisonChartInput, options?: RequestInit): Promise<void> => {
+
+  return customFetch<void>(getSaveComparisonChartUrl(date),
+  {
+    ...options,
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(comparisonChartInput)
+  }
+);}
+
+
+
+
+
+export const getSaveComparisonChartMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof saveComparisonChart>>, TError,{date: string;data: BodyType<ComparisonChartInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof saveComparisonChart>>, TError,{date: string;data: BodyType<ComparisonChartInput>}, TContext> => {
+
+const mutationKey = ['saveComparisonChart'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof saveComparisonChart>>, {date: string;data: BodyType<ComparisonChartInput>}> = (props) => {
+          const {date,data} = props ?? {};
+
+          return  saveComparisonChart(date,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SaveComparisonChartMutationResult = NonNullable<Awaited<ReturnType<typeof saveComparisonChart>>>
+    export type SaveComparisonChartMutationBody = BodyType<ComparisonChartInput>
+    export type SaveComparisonChartMutationError = ErrorType<unknown>
+
+    export const useSaveComparisonChart = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof saveComparisonChart>>, TError,{date: string;data: BodyType<ComparisonChartInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof saveComparisonChart>>,
+        TError,
+        {date: string;data: BodyType<ComparisonChartInput>},
+        TContext
+      > => {
+      return useMutation(getSaveComparisonChartMutationOptions(options));
+    }
+
+export const getGetComparisonChartUrl = (studentId: string,
+    date: string,) => {
+
+
+
+
+  return `/api/weekly-comparison/students/${studentId}/days/${date}/chart-file`
+}
+
+export const getComparisonChart = async (studentId: string,
+    date: string, options?: RequestInit): Promise<Blob> => {
+
+  return customFetch<Blob>(getGetComparisonChartUrl(studentId,date),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetComparisonChartQueryKey = (studentId: string,
+    date: string,) => {
+    return [
+    `/api/weekly-comparison/students/${studentId}/days/${date}/chart-file`
+    ] as const;
+    }
+
+
+export const getGetComparisonChartQueryOptions = <TData = Awaited<ReturnType<typeof getComparisonChart>>, TError = ErrorType<unknown>>(studentId: string,
+    date: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getComparisonChart>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetComparisonChartQueryKey(studentId,date);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getComparisonChart>>> = ({ signal }) => getComparisonChart(studentId,date, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: studentId !== null && studentId !== undefined && date !== null && date !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getComparisonChart>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetComparisonChartQueryResult = NonNullable<Awaited<ReturnType<typeof getComparisonChart>>>
+export type GetComparisonChartQueryError = ErrorType<unknown>
+
+
+
+export function useGetComparisonChart<TData = Awaited<ReturnType<typeof getComparisonChart>>, TError = ErrorType<unknown>>(
+ studentId: string,
+    date: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getComparisonChart>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetComparisonChartQueryOptions(studentId,date,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetComparisonReportUrl = (studentId: string,
+    date: string,) => {
+
+
+
+
+  return `/api/weekly-comparison/students/${studentId}/days/${date}/report-file`
+}
+
+export const getComparisonReport = async (studentId: string,
+    date: string, options?: RequestInit): Promise<Blob> => {
+
+  return customFetch<Blob>(getGetComparisonReportUrl(studentId,date),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetComparisonReportQueryKey = (studentId: string,
+    date: string,) => {
+    return [
+    `/api/weekly-comparison/students/${studentId}/days/${date}/report-file`
+    ] as const;
+    }
+
+
+export const getGetComparisonReportQueryOptions = <TData = Awaited<ReturnType<typeof getComparisonReport>>, TError = ErrorType<unknown>>(studentId: string,
+    date: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getComparisonReport>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetComparisonReportQueryKey(studentId,date);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getComparisonReport>>> = ({ signal }) => getComparisonReport(studentId,date, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: studentId !== null && studentId !== undefined && date !== null && date !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getComparisonReport>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetComparisonReportQueryResult = NonNullable<Awaited<ReturnType<typeof getComparisonReport>>>
+export type GetComparisonReportQueryError = ErrorType<unknown>
+
+
+
+export function useGetComparisonReport<TData = Awaited<ReturnType<typeof getComparisonReport>>, TError = ErrorType<unknown>>(
+ studentId: string,
+    date: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getComparisonReport>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetComparisonReportQueryOptions(studentId,date,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 
 export const getListPaTagsUrl = () => {
 

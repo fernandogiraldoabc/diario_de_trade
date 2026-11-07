@@ -26,6 +26,7 @@ import TutorStudentJournal from "@/pages/tutor/TutorStudentJournal";
 import TutorStudentJournalDay from "@/pages/tutor/TutorStudentJournalDay";
 import AnalystOperator from "@/pages/AnalystOperator";
 import AnalystOperatorDay from "@/pages/AnalystOperatorDay";
+import ComparativoSemanal from "@/pages/ComparativoSemanal";
 import AdminAnalystOperator from "@/pages/admin/AdminAnalystOperator";
 import AdminAnalystOperatorDay from "@/pages/admin/AdminAnalystOperatorDay";
 import AdminAcessos from "@/pages/admin/AdminAcessos";
@@ -178,6 +179,7 @@ function Router() {
               <ProtectedRoute path="/meu-caminho/:date" component={MeuCaminhoDay} />
               <ProtectedRoute path="/analista-operador" component={AnalystOperator} />
               <ProtectedRoute path="/analista-operador/:date" component={AnalystOperatorDay} />
+              <ProtectedRoute path="/comparativo-semanal" component={ComparativoSemanal} />
               <ProtectedRoute path="/grafico-winfut" component={WinfutChart} />
               <ProtectedRoute path="/biblioteca-pa" component={BibliotecaPA} />
               <PaManagerRoute path="/gerenciar-pa" component={GerenciarPA} />
