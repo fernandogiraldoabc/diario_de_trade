@@ -1,4 +1,6 @@
 import { useState, useMemo } from "react";
+import { useAuth } from "@workspace/replit-auth-web";
+import { readDateRange, persistDateRange, type DateRange } from "@/lib/persisted-date-range";
 import {
   AnalystOperatorTag,
   useGetAnalystOperatorChart,
@@ -102,11 +104,24 @@ const ERROR_FILTERS: Array<{ value: AnalystOperatorTag; code: string; label: str
 ];
 
 export default function AnalystOperator() {
+  const { user } = useAuth();
+  if (!user) return null;
+  const storageKey = `analyst-operator:date-range:v1:${user.id}`;
+  return <AnalystOperatorContent key={storageKey} storageKey={storageKey} />;
+}
+
+function AnalystOperatorContent({ storageKey }: { storageKey: string }) {
   const { data: days, isLoading } = useListAnalystOperatorDays();
   const [, setLocation] = useLocation();
   const today = todayDate();
 
-  const [dateRange, setDateRange] = useState<[string, string]>(() => getRange("this-month"));
+  const [dateRange, updateDateRange] = useState<DateRange>(
+    () => readDateRange(storageKey, getRange("this-month"), today),
+  );
+  const setDateRange = (range: DateRange) => {
+    updateDateRange(range);
+    persistDateRange(storageKey, range, today);
+  };
   const [startDate, endDate] = dateRange;
   const [selectedErrorTags, setSelectedErrorTags] = useState<AnalystOperatorTag[]>(
     () => ERROR_FILTERS.map((filter) => filter.value),
