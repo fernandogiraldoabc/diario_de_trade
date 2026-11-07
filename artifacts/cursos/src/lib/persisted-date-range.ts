@@ -1,5 +1,23 @@
 export type DateRange = [string, string];
 
+export function readSelectedDate(key: string, today: string): string {
+  try {
+    const value = window.localStorage.getItem(key);
+    return validDate(value) && value <= today ? value : "";
+  } catch {
+    return "";
+  }
+}
+
+export function persistSelectedDate(key: string, value: string, today: string): void {
+  try {
+    if (value === "") window.localStorage.removeItem(key);
+    else if (validDate(value) && value <= today) window.localStorage.setItem(key, value);
+  } catch {
+    // A blocked or full storage must not prevent date selection.
+  }
+}
+
 function validDate(value: unknown): value is string {
   if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
   const date = new Date(`${value}T00:00:00Z`);

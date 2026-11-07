@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { useAuth } from "@workspace/replit-auth-web";
+import { readSelectedDate, persistSelectedDate } from "@/lib/persisted-date-range";
 import { useListJournalDays } from "@workspace/api-client-react";
 import { Link, useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
@@ -15,10 +17,21 @@ function todayDate(): string {
 }
 
 export default function MeuCaminho() {
+  const { user } = useAuth();
+  if (!user) return null;
+  const storageKey = `meu-caminho:selected-date:v1:${user.id}`;
+  return <MeuCaminhoContent key={storageKey} storageKey={storageKey} />;
+}
+
+function MeuCaminhoContent({ storageKey }: { storageKey: string }) {
   const { data: days, isLoading } = useListJournalDays();
   const [, setLocation] = useLocation();
   const today = todayDate();
-  const [pickedDate, setPickedDate] = useState("");
+  const [pickedDate, updatePickedDate] = useState(() => readSelectedDate(storageKey, today));
+  const setPickedDate = (date: string) => {
+    updatePickedDate(date);
+    persistSelectedDate(storageKey, date, today);
+  };
 
   const handleNew = () => setLocation(`/meu-caminho/${today}`);
   const handleGo = () => { if (pickedDate) setLocation(`/meu-caminho/${pickedDate}`); };
