@@ -14,6 +14,8 @@ Nova tela `/comparativo-semanal`, sem substituir Meu Caminho ou Analista x Opera
 
 O print salvo em `journal_days.performance_image_url` é reaproveitado sem novo upload. Tesseract executa localmente no servidor com dados de idioma empacotados; não precisa de chave de IA, serviço externo de reconhecimento ou download de modelo em tempo de execução.
 
+O reconhecimento usa as coordenadas das palavras para reconstruir cada linha da esquerda para a direita. A ordem dos blocos de texto do OCR não é confiável para relatórios com várias colunas. O valor do total deve estar na mesma linha visual do rótulo; não se busca um valor financeiro em outra linha.
+
 A leitura procura **Resultado Total**, não Resultado Líquido. Todos os dias reconhecidos devem coincidir com o dia selecionado. Sem data reconhecível, a prévia exige uma confirmação adicional de que o relatório é exclusivamente do dia selecionado. Relatórios com outra data ou multidia e valores ambíguos continuam bloqueados, nunca zero automático. Meu Caminho avisa antes do upload para incluir a data e o total no print.
 
 A leitura gera prévia com validade de 30 minutos; não altera o resultado. Confirmação explícita grava o valor e a origem. A prévia pertence ao aluno e ao dia, é consumida uma única vez e fica inválida se o caminho do relatório mudar. O aluno pode corrigir o valor antes de confirmar. Entrada manual é identificada como manual. Substituição posterior do print sinaliza revisão necessária sem sobrescrever o valor.

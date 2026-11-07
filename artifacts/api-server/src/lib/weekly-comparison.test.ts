@@ -7,7 +7,7 @@ import sharp from "sharp";
 import { pool } from "@workspace/db";
 import app from "../app";
 import { createSession } from "./auth";
-import { calendarDate, parsePerformanceText } from "./comparison-ocr";
+import { calendarDate, parsePerformanceText, performanceTextInReadingOrder } from "./comparison-ocr";
 import { comparisonFile } from "./comparison-storage";
 import { ObjectStorageService } from "./objectStorage";
 
@@ -51,6 +51,21 @@ test("weekly comparison: isolated schema, financial confirmation and private cha
       assert.equal(undated.requiresDateConfirmation, true);
       for (const x of [text.replace("05/11/2026", "04/11/2026"), text.replace("Resultado Total", "Lucro Bruto"), `${text} Resultado Total R$ 999,00`]) assert.throws(() => parsePerformanceText(x, date));
       for (const x of ["2026-02-30", "2026-11-07", "not-date"]) assert.throws(() => calendarDate(x));
+    });
+    await t.test("sparse OCR columns are paired by visual position, not block order", () => {
+      const word = (text: string, x: number, y = 100) => ({ text, bbox: { x0: x, y0: y, x1: x + 40, y1: y + 24 } });
+      const words = [
+        word("Resultado", 450), word("Total", 580),
+        word("Lucro", 850), word("Bruto", 920), word("R$", 1010), word("200,00", 1050),
+        word("Resultado", 20), word("Liq", 150), word("Tot.", 190), word("R$", 270), word("148,04", 310),
+        word("R$", 665, 102), word("163,00", 710, 103), word("04/11/2026", 500, 10),
+      ];
+      assert.equal(parsePerformanceText(performanceTextInReadingOrder(words), "2026-11-04").cents, 16300);
+      const negative = words.map(w => ({ ...w, text: w.text === "163,00" ? "-324,00" : w.text }));
+      assert.equal(parsePerformanceText(performanceTextInReadingOrder(negative), "2026-11-04").cents, -32400);
+      const missing = words.filter(w => !["R$", "163,00"].includes(w.text) || w.bbox.x0 < 600 || w.bbox.x0 > 800);
+      assert.throws(() => parsePerformanceText(performanceTextInReadingOrder(missing), "2026-11-04"));
+      assert.throws(() => parsePerformanceText("04/11/2026\nResultado Total\nR$ 500,00", "2026-11-04"));
     });
     await t.test("authentication, authorization, valid five-day interval and no data on GET", async () => {
       await get("anon", `${base}?weekStart=${week}`).expect(401);

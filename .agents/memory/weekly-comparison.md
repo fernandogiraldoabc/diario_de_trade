@@ -21,6 +21,12 @@ O reconhecimento do relatório é local, sem integração de IA paga. Deve prese
 
 **How to apply:** ao mudar o reconhecimento, validar o exemplo original e preservar a confirmação humana antes de gravar resultados.
 
+O texto bruto do OCR pode separar o rótulo “Resultado Total” do seu valor e inserir outros indicadores entre eles, mesmo quando a imagem está nítida.
+
+**Why:** os relatórios reais com várias colunas geram blocos fora da ordem visual; interpretar apenas o texto concatenado falha ou pode associar o valor errado.
+
+**How to apply:** reconstruir linhas pelas coordenadas das palavras, ordenar horizontalmente e nunca buscar o valor em outra linha. Manter testes com colunas fora de ordem e resultados negativos.
+
 Prints sem data podem ser usados após o aluno confirmar explicitamente que pertencem exclusivamente ao dia selecionado. Antes de novos envios, avisar que a data deve estar visível.
 
 **Why:** o usuário confirmou que seus prints podem não incluir a data e pediu esse fluxo, em vez de bloquear a leitura.

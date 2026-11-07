@@ -27,12 +27,34 @@ export function moneyCents(value: number | null) {
   return Math.round(value * 100);
 }
 
+interface PositionedWord {
+  text: string;
+  bbox: { x0: number; y0: number; x1: number; y1: number };
+}
+
+// Sparse OCR returns separate columns/blocks in an arbitrary order. Rebuild
+// visual rows before pairing a financial label with the amount to its right.
+export function performanceTextInReadingOrder(words: PositionedWord[]) {
+  const rows: Array<{ center: number; height: number; words: PositionedWord[] }> = [];
+  const sorted = words.filter(word => word.text.trim() && word.bbox.y1 > word.bbox.y0)
+    .sort((a, b) => (a.bbox.y0 + a.bbox.y1) - (b.bbox.y0 + b.bbox.y1) || a.bbox.x0 - b.bbox.x0);
+  for (const word of sorted) {
+    const center = (word.bbox.y0 + word.bbox.y1) / 2;
+    const height = word.bbox.y1 - word.bbox.y0;
+    const row = rows.find(candidate => Math.abs(candidate.center - center) <= Math.min(candidate.height, height) * 0.55);
+    if (row) row.words.push(word);
+    else rows.push({ center, height, words: [word] });
+  }
+  return rows.map(row => row.words.sort((a, b) => a.bbox.x0 - b.bbox.x0).map(word => word.text).join(" ")).join("\n");
+}
+
 export function parsePerformanceText(text: string, expectedDate: string) {
   const normalized = text.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
   const dates = [...normalized.matchAll(/\b(\d{2})\s*\/\s*(\d{2})\s*\/\s*(\d{4})\b/g)]
     .map(m => `${m[3]}-${m[2]}-${m[1]}`);
   if (dates.some(d => d !== expectedDate)) throw new ComparisonError(422, "O relatório abrange outro dia ou vários dias. Envie no Meu Caminho um relatório apenas deste dia; o total não pode ser distribuído automaticamente.");
-  const matches = [...normalized.matchAll(/resultado\s+total\s*[:|]?\s*(?:R\s*)?\$?\s*(\(?\s*-?\s*\d[\d.]*,\d{2}\s*\)?)/gi)];
+  // Never cross a visual row to pick up a different metric's value.
+  const matches = [...normalized.matchAll(/resultado[ \t]+total[ \t]*[:|]?[ \t]*(?:R[ \t]*)?\$?[ \t]*(\(?[ \t]*-?[ \t]*\d[\d.]*,\d{2}[ \t]*\)?)/gi)];
   const values = matches.map(m => {
     const raw = m[1].replace(/\s/g, "");
     const negative = raw.startsWith("(") || raw.startsWith("-");
@@ -65,8 +87,9 @@ export async function recognizePerformance(bytes: Buffer, date: string) {
       const langPath = join(dirname(require.resolve("@tesseract.js-data/eng/package.json")), "4.0.0");
       worker = await createWorker("eng", 1, { langPath, gzip: true, cacheMethod: "none", errorHandler: () => {} });
       await worker.setParameters({ tessedit_pageseg_mode: PSM.SPARSE_TEXT });
-      const { data } = await worker.recognize(prepared);
-      return parsePerformanceText(data.text, date);
+      const { data } = await worker.recognize(prepared, {}, { blocks: true });
+      const words = (data.blocks ?? []).flatMap(block => block.paragraphs.flatMap(paragraph => paragraph.lines.flatMap(line => line.words)));
+      return parsePerformanceText(performanceTextInReadingOrder(words), date);
     };
     return await Promise.race([
       job(),
