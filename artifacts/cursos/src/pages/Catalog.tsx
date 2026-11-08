@@ -57,9 +57,11 @@ export default function Catalog() {
                     </div>
                   )}
                   {isEnrolled && (
-                    <Badge className="absolute top-4 right-4 bg-primary text-primary-foreground shadow-sm">
-                      Matriculado
-                    </Badge>
+                    <div className="absolute top-4 right-4">
+                      <Badge className="bg-primary text-primary-foreground shadow-sm">
+                        Matriculado
+                      </Badge>
+                    </div>
                   )}
                 </div>
                 
