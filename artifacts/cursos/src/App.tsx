@@ -7,6 +7,8 @@ import { TutorRoute } from "@/components/layout/TutorRoute";
 import { PaManagerRoute } from "@/components/layout/PaManagerRoute";
 import BibliotecaPA from "@/pages/BibliotecaPA";
 import GerenciarPA from "@/pages/GerenciarPA";
+import TempoReal from "@/pages/TempoReal";
+import TempoRealGerenciar from "@/pages/TempoRealGerenciar";
 import Home from "@/pages/Home";
 import Dashboard from "@/pages/Dashboard";
 import Catalog from "@/pages/Catalog";
@@ -183,6 +185,8 @@ function Router() {
               <ProtectedRoute path="/grafico-winfut" component={WinfutChart} />
               <ProtectedRoute path="/biblioteca-pa" component={BibliotecaPA} />
               <PaManagerRoute path="/gerenciar-pa" component={GerenciarPA} />
+              <PaManagerRoute path="/tempo-real/gerenciar" component={TempoRealGerenciar} />
+              <ProtectedRoute path="/tempo-real" component={TempoReal} />
 
               <AdminRoute path="/admin" component={AdminDashboard} />
               <AdminRoute path="/admin/courses" component={AdminCourses} />

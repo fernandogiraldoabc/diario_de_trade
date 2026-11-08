@@ -5,3 +5,4 @@ pnpm install --frozen-lockfile
 node lib/db/migrate-price-action.mjs
 node lib/db/migrate-temporary-password.mjs
 node lib/db/migrate-weekly-comparison.mjs
+node lib/db/migrate-real-time.mjs

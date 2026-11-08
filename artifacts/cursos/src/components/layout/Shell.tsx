@@ -3,7 +3,7 @@ import { Link, useLocation } from "wouter";
 import { useAuth } from "@workspace/replit-auth-web";
 import { useUserRole } from "@/hooks/use-user-role";
 import { EMAIL_PASSWORD_RECOVERY_VISIBLE } from "@/lib/password-reset-api";
-import { BookOpen, Compass, GraduationCap, LayoutDashboard, LogOut, TrendingUp, Users, Scale, BarChart3, KeyRound, Library, FolderCog, ShieldCheck, CalendarDays } from "lucide-react";
+import { BookOpen, Compass, GraduationCap, LayoutDashboard, LogOut, TrendingUp, Users, Scale, BarChart3, KeyRound, Library, FolderCog, ShieldCheck, CalendarDays, Activity } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -52,6 +52,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
 
   const links = [
     ...(isAdmin ? adminLinks : isTutor ? tutorLinks : studentLinks),
+    { href: "/tempo-real", label: "Tempo real", icon: Activity },
     { href: "/biblioteca-pa", label: "Biblioteca PA", icon: Library },
     ...(isAdmin || isTutor ? [{ href: "/gerenciar-pa", label: "Gerenciar PA", icon: FolderCog }] : []),
     ...(EMAIL_PASSWORD_RECOVERY_VISIBLE ? [{ href: "/recuperar-senha", label: "Redefinir senha", icon: KeyRound }] : []),

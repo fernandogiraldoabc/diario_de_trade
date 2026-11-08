@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "test:real-time": "node test-real-time.mjs",
     "test:comparison": "node test-weekly-comparison.mjs",
     "test:pa": "node test-price-action.mjs",
     "dev": "export NODE_ENV=development && pnpm run build && pnpm run start",

@@ -66,6 +66,7 @@ _Populate as you build — explicit user instructions worth remembering across s
 - Para instalar os campos de senha temporária e a auditoria, usar `node lib/db/migrate-temporary-password.mjs`; não altera senhas de contas existentes. Procedimento e testes em `artifacts/api-server/PASSWORD_RECOVERY.md`.
 - `pnpm --filter @workspace/api-server run test:pa` valida PA em schema temporário separado, com contas e arquivos sintéticos; remove o schema e arquivos ao terminar.
 - Comparativo semanal: migração aditiva `node lib/db/migrate-weekly-comparison.mjs`; testes isolados `pnpm --filter @workspace/api-server run test:comparison`. Regras e OCR em `artifacts/api-server/WEEKLY_COMPARISON.md`.
+- Tempo real: migração aditiva `node lib/db/migrate-real-time.mjs`; testes isolados `pnpm --filter @workspace/api-server run test:real-time`. Permissões e histórico em `artifacts/api-server/REAL_TIME.md`.
 
 ## Pointers
 

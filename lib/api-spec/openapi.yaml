@@ -30,6 +30,135 @@ tags:
     description: File storage
 
 paths:
+  /real-time/catalog:
+    get:
+      operationId: getRtCatalog
+      responses:
+        "200":
+          description: Event catalog; students see active items only
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RtCatalog" }
+  /real-time/categories:
+    post:
+      operationId: createRtCategory
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/RtCategoryInput" }
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RtCategory" }
+  /real-time/categories/{id}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: integer, minimum: 1 } }
+    put:
+      operationId: updateRtCategory
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/RtCategoryInput" }
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RtCategory" }
+    delete:
+      operationId: deleteRtCategory
+      responses:
+        "204": { description: Unused category deleted; used category deactivated }
+  /real-time/events:
+    post:
+      operationId: createRtEvent
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/RtEventInput" }
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RtEvent" }
+  /real-time/events/{id}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: integer, minimum: 1 } }
+    put:
+      operationId: updateRtEvent
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/RtEventInput" }
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RtEvent" }
+    delete:
+      operationId: deleteRtEvent
+      responses:
+        "204": { description: Unused event deleted; used event deactivated }
+  /real-time/entries:
+    get:
+      operationId: listRtEntries
+      parameters:
+        - { name: date, in: query, required: true, schema: { type: string } }
+        - { name: studentId, in: query, schema: { type: string, maxLength: 100 } }
+      responses:
+        "200":
+          description: Student entries for a calendar day
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/RtEntry" }
+    post:
+      operationId: createRtEntry
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/RtEntryInput" }
+      responses:
+        "201":
+          description: Saved, idempotent by UUID
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RtEntry" }
+  /real-time/entries/{id}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string, pattern: '^[a-f0-9-]{36}$' } }
+    put:
+      operationId: updateRtEntry
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/RtEntryUpdate" }
+      responses:
+        "200":
+          description: Saved without changing historical event attributes
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RtEntry" }
+    delete:
+      operationId: deleteRtEntry
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/RtEntryDeletionInput" }
+      responses:
+        "204": { description: Deleted by owner }
   /weekly-comparison/students:
     get:
       operationId: listComparisonStudents
@@ -1552,6 +1681,105 @@ components:
         type: string
 
   schemas:
+    RtCategoryInput:
+      type: object
+      required: [name, active, position]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 100 }
+        active: { type: boolean }
+        position: { type: integer, minimum: 0, maximum: 10000 }
+    RtCategory:
+      type: object
+      required: [id, name, active, position]
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        active: { type: boolean }
+        position: { type: integer }
+    RtKind:
+      type: string
+      enum: [boolean, integer, decimal, text, choice]
+    RtEventInput:
+      type: object
+      required: [name, categoryId, kind, reminder, unit, minimum, maximum, options, active, position]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 200 }
+        categoryId: { type: integer, minimum: 1 }
+        kind: { $ref: "#/components/schemas/RtKind" }
+        reminder: { type: string, maxLength: 2000 }
+        unit: { type: string, maxLength: 40 }
+        minimum: { type: [number, "null"] }
+        maximum: { type: [number, "null"] }
+        options:
+          type: array
+          maxItems: 50
+          items: { type: string, minLength: 1, maxLength: 150 }
+        active: { type: boolean }
+        position: { type: integer, minimum: 0, maximum: 10000 }
+        version: { type: integer, minimum: 1 }
+    RtEvent:
+      type: object
+      required: [id, name, categoryId, categoryName, categoryActive, kind, reminder, unit, minimum, maximum, options, active, position, version]
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        categoryId: { type: integer }
+        categoryName: { type: string }
+        categoryActive: { type: boolean }
+        kind: { $ref: "#/components/schemas/RtKind" }
+        reminder: { type: string }
+        unit: { type: string }
+        minimum: { type: [number, "null"] }
+        maximum: { type: [number, "null"] }
+        options:
+          type: array
+          items: { type: string }
+        active: { type: boolean }
+        position: { type: integer }
+        version: { type: integer }
+    RtCatalog:
+      type: object
+      required: [categories, events]
+      properties:
+        categories:
+          type: array
+          items: { $ref: "#/components/schemas/RtCategory" }
+        events:
+          type: array
+          items: { $ref: "#/components/schemas/RtEvent" }
+    RtEntryInput:
+      type: object
+      required: [id, date, eventId, eventVersion, value]
+      properties:
+        id: { type: string, pattern: '^[a-f0-9-]{36}$' }
+        date: { type: string }
+        eventId: { type: integer, minimum: 1 }
+        eventVersion: { type: integer, minimum: 1 }
+        value: { type: string, minLength: 1, maxLength: 2000 }
+    RtEntryUpdate:
+      type: object
+      required: [value, revision]
+      properties:
+        value: { type: string, minLength: 1, maxLength: 2000 }
+        revision: { type: integer, minimum: 1 }
+    RtEntryDeletionInput:
+      type: object
+      required: [revision]
+      properties:
+        revision: { type: integer, minimum: 1 }
+    RtEntry:
+      type: object
+      required: [id, studentId, date, eventId, snapshot, value, revision, createdAt, updatedAt]
+      properties:
+        id: { type: string }
+        studentId: { type: string }
+        date: { type: string }
+        eventId: { type: integer }
+        snapshot: { $ref: "#/components/schemas/RtEvent" }
+        value: { type: string }
+        revision: { type: integer }
+        createdAt: { type: string }
+        updatedAt: { type: string }
     ComparisonStudent:
       type: object
       required: [id, name, email]

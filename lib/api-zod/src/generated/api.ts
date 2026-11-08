@@ -8,6 +8,349 @@
 import * as zod from 'zod';
 
 
+export const GetRtCatalogResponse = zod.object({
+  "categories": zod.array(zod.object({
+  "id": zod.number(),
+  "name": zod.string(),
+  "active": zod.boolean(),
+  "position": zod.number()
+})),
+  "events": zod.array(zod.object({
+  "id": zod.number(),
+  "name": zod.string(),
+  "categoryId": zod.number(),
+  "categoryName": zod.string(),
+  "categoryActive": zod.boolean(),
+  "kind": zod.enum(['boolean', 'integer', 'decimal', 'text', 'choice']),
+  "reminder": zod.string(),
+  "unit": zod.string(),
+  "minimum": zod.number().nullable(),
+  "maximum": zod.number().nullable(),
+  "options": zod.array(zod.string()),
+  "active": zod.boolean(),
+  "position": zod.number(),
+  "version": zod.number()
+}))
+})
+
+
+export const createRtCategoryBodyNameMax = 100;
+
+export const createRtCategoryBodyPositionMin = 0;
+export const createRtCategoryBodyPositionMax = 10000;
+
+
+
+export const CreateRtCategoryBody = zod.object({
+  "name": zod.string().min(1).max(createRtCategoryBodyNameMax),
+  "active": zod.boolean(),
+  "position": zod.number().min(createRtCategoryBodyPositionMin).max(createRtCategoryBodyPositionMax)
+})
+
+export const CreateRtCategoryResponse = zod.object({
+  "id": zod.number(),
+  "name": zod.string(),
+  "active": zod.boolean(),
+  "position": zod.number()
+})
+
+
+
+
+
+export const UpdateRtCategoryParams = zod.object({
+  "id": zod.coerce.number().min(1)
+})
+
+export const updateRtCategoryBodyNameMax = 100;
+
+export const updateRtCategoryBodyPositionMin = 0;
+export const updateRtCategoryBodyPositionMax = 10000;
+
+
+
+export const UpdateRtCategoryBody = zod.object({
+  "name": zod.string().min(1).max(updateRtCategoryBodyNameMax),
+  "active": zod.boolean(),
+  "position": zod.number().min(updateRtCategoryBodyPositionMin).max(updateRtCategoryBodyPositionMax)
+})
+
+export const UpdateRtCategoryResponse = zod.object({
+  "id": zod.number(),
+  "name": zod.string(),
+  "active": zod.boolean(),
+  "position": zod.number()
+})
+
+
+
+
+
+export const DeleteRtCategoryParams = zod.object({
+  "id": zod.coerce.number().min(1)
+})
+
+export const DeleteRtCategoryResponse = zod.void()
+
+
+export const createRtEventBodyNameMax = 200;
+
+
+export const createRtEventBodyReminderMax = 2000;
+
+export const createRtEventBodyUnitMax = 40;
+
+export const createRtEventBodyOptionsItemMax = 150;
+
+export const createRtEventBodyOptionsMax = 50;
+
+export const createRtEventBodyPositionMin = 0;
+export const createRtEventBodyPositionMax = 10000;
+
+
+
+
+export const CreateRtEventBody = zod.object({
+  "name": zod.string().min(1).max(createRtEventBodyNameMax),
+  "categoryId": zod.number().min(1),
+  "kind": zod.enum(['boolean', 'integer', 'decimal', 'text', 'choice']),
+  "reminder": zod.string().max(createRtEventBodyReminderMax),
+  "unit": zod.string().max(createRtEventBodyUnitMax),
+  "minimum": zod.number().nullable(),
+  "maximum": zod.number().nullable(),
+  "options": zod.array(zod.string().min(1).max(createRtEventBodyOptionsItemMax)).max(createRtEventBodyOptionsMax),
+  "active": zod.boolean(),
+  "position": zod.number().min(createRtEventBodyPositionMin).max(createRtEventBodyPositionMax),
+  "version": zod.number().min(1).optional()
+})
+
+export const CreateRtEventResponse = zod.object({
+  "id": zod.number(),
+  "name": zod.string(),
+  "categoryId": zod.number(),
+  "categoryName": zod.string(),
+  "categoryActive": zod.boolean(),
+  "kind": zod.enum(['boolean', 'integer', 'decimal', 'text', 'choice']),
+  "reminder": zod.string(),
+  "unit": zod.string(),
+  "minimum": zod.number().nullable(),
+  "maximum": zod.number().nullable(),
+  "options": zod.array(zod.string()),
+  "active": zod.boolean(),
+  "position": zod.number(),
+  "version": zod.number()
+})
+
+
+
+
+
+export const UpdateRtEventParams = zod.object({
+  "id": zod.coerce.number().min(1)
+})
+
+export const updateRtEventBodyNameMax = 200;
+
+
+export const updateRtEventBodyReminderMax = 2000;
+
+export const updateRtEventBodyUnitMax = 40;
+
+export const updateRtEventBodyOptionsItemMax = 150;
+
+export const updateRtEventBodyOptionsMax = 50;
+
+export const updateRtEventBodyPositionMin = 0;
+export const updateRtEventBodyPositionMax = 10000;
+
+
+
+
+export const UpdateRtEventBody = zod.object({
+  "name": zod.string().min(1).max(updateRtEventBodyNameMax),
+  "categoryId": zod.number().min(1),
+  "kind": zod.enum(['boolean', 'integer', 'decimal', 'text', 'choice']),
+  "reminder": zod.string().max(updateRtEventBodyReminderMax),
+  "unit": zod.string().max(updateRtEventBodyUnitMax),
+  "minimum": zod.number().nullable(),
+  "maximum": zod.number().nullable(),
+  "options": zod.array(zod.string().min(1).max(updateRtEventBodyOptionsItemMax)).max(updateRtEventBodyOptionsMax),
+  "active": zod.boolean(),
+  "position": zod.number().min(updateRtEventBodyPositionMin).max(updateRtEventBodyPositionMax),
+  "version": zod.number().min(1).optional()
+})
+
+export const UpdateRtEventResponse = zod.object({
+  "id": zod.number(),
+  "name": zod.string(),
+  "categoryId": zod.number(),
+  "categoryName": zod.string(),
+  "categoryActive": zod.boolean(),
+  "kind": zod.enum(['boolean', 'integer', 'decimal', 'text', 'choice']),
+  "reminder": zod.string(),
+  "unit": zod.string(),
+  "minimum": zod.number().nullable(),
+  "maximum": zod.number().nullable(),
+  "options": zod.array(zod.string()),
+  "active": zod.boolean(),
+  "position": zod.number(),
+  "version": zod.number()
+})
+
+
+
+
+
+export const DeleteRtEventParams = zod.object({
+  "id": zod.coerce.number().min(1)
+})
+
+export const DeleteRtEventResponse = zod.void()
+
+
+export const listRtEntriesQueryStudentIdMax = 100;
+
+
+
+export const ListRtEntriesQueryParams = zod.object({
+  "date": zod.coerce.string(),
+  "studentId": zod.coerce.string().max(listRtEntriesQueryStudentIdMax).optional()
+})
+
+export const ListRtEntriesResponseItem = zod.object({
+  "id": zod.string(),
+  "studentId": zod.string(),
+  "date": zod.string(),
+  "eventId": zod.number(),
+  "snapshot": zod.object({
+  "id": zod.number(),
+  "name": zod.string(),
+  "categoryId": zod.number(),
+  "categoryName": zod.string(),
+  "categoryActive": zod.boolean(),
+  "kind": zod.enum(['boolean', 'integer', 'decimal', 'text', 'choice']),
+  "reminder": zod.string(),
+  "unit": zod.string(),
+  "minimum": zod.number().nullable(),
+  "maximum": zod.number().nullable(),
+  "options": zod.array(zod.string()),
+  "active": zod.boolean(),
+  "position": zod.number(),
+  "version": zod.number()
+}),
+  "value": zod.string(),
+  "revision": zod.number(),
+  "createdAt": zod.string(),
+  "updatedAt": zod.string()
+})
+export const ListRtEntriesResponse = zod.array(ListRtEntriesResponseItem)
+
+
+export const createRtEntryBodyIdRegExp = new RegExp('^[a-f0-9-]{36}$');
+
+
+export const createRtEntryBodyValueMax = 2000;
+
+
+
+export const CreateRtEntryBody = zod.object({
+  "id": zod.string().regex(createRtEntryBodyIdRegExp),
+  "date": zod.string(),
+  "eventId": zod.number().min(1),
+  "eventVersion": zod.number().min(1),
+  "value": zod.string().min(1).max(createRtEntryBodyValueMax)
+})
+
+export const CreateRtEntryResponse = zod.object({
+  "id": zod.string(),
+  "studentId": zod.string(),
+  "date": zod.string(),
+  "eventId": zod.number(),
+  "snapshot": zod.object({
+  "id": zod.number(),
+  "name": zod.string(),
+  "categoryId": zod.number(),
+  "categoryName": zod.string(),
+  "categoryActive": zod.boolean(),
+  "kind": zod.enum(['boolean', 'integer', 'decimal', 'text', 'choice']),
+  "reminder": zod.string(),
+  "unit": zod.string(),
+  "minimum": zod.number().nullable(),
+  "maximum": zod.number().nullable(),
+  "options": zod.array(zod.string()),
+  "active": zod.boolean(),
+  "position": zod.number(),
+  "version": zod.number()
+}),
+  "value": zod.string(),
+  "revision": zod.number(),
+  "createdAt": zod.string(),
+  "updatedAt": zod.string()
+})
+
+
+export const updateRtEntryPathIdRegExp = new RegExp('^[a-f0-9-]{36}$');
+
+
+export const UpdateRtEntryParams = zod.object({
+  "id": zod.coerce.string().regex(updateRtEntryPathIdRegExp)
+})
+
+export const updateRtEntryBodyValueMax = 2000;
+
+
+
+
+export const UpdateRtEntryBody = zod.object({
+  "value": zod.string().min(1).max(updateRtEntryBodyValueMax),
+  "revision": zod.number().min(1)
+})
+
+export const UpdateRtEntryResponse = zod.object({
+  "id": zod.string(),
+  "studentId": zod.string(),
+  "date": zod.string(),
+  "eventId": zod.number(),
+  "snapshot": zod.object({
+  "id": zod.number(),
+  "name": zod.string(),
+  "categoryId": zod.number(),
+  "categoryName": zod.string(),
+  "categoryActive": zod.boolean(),
+  "kind": zod.enum(['boolean', 'integer', 'decimal', 'text', 'choice']),
+  "reminder": zod.string(),
+  "unit": zod.string(),
+  "minimum": zod.number().nullable(),
+  "maximum": zod.number().nullable(),
+  "options": zod.array(zod.string()),
+  "active": zod.boolean(),
+  "position": zod.number(),
+  "version": zod.number()
+}),
+  "value": zod.string(),
+  "revision": zod.number(),
+  "createdAt": zod.string(),
+  "updatedAt": zod.string()
+})
+
+
+export const deleteRtEntryPathIdRegExp = new RegExp('^[a-f0-9-]{36}$');
+
+
+export const DeleteRtEntryParams = zod.object({
+  "id": zod.coerce.string().regex(deleteRtEntryPathIdRegExp)
+})
+
+
+
+
+export const DeleteRtEntryBody = zod.object({
+  "revision": zod.number().min(1)
+})
+
+export const DeleteRtEntryResponse = zod.void()
+
+
 export const ListComparisonStudentsResponseItem = zod.object({
   "id": zod.string(),
   "name": zod.string(),

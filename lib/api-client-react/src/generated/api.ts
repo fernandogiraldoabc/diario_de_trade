@@ -62,6 +62,7 @@ import type {
   JournalTrade,
   JournalTradeInput,
   ListPaImagesParams,
+  ListRtEntriesParams,
   LocalAuthResponse,
   LocalLoginInput,
   LocalRegisterInput,
@@ -88,6 +89,15 @@ import type {
   PasswordResetStatus,
   ProgressInput,
   RequestUploadUrl,
+  RtCatalog,
+  RtCategory,
+  RtCategoryInput,
+  RtEntry,
+  RtEntryDeletionInput,
+  RtEntryInput,
+  RtEntryUpdate,
+  RtEvent,
+  RtEventInput,
   TemporaryPasswordChangeInput,
   TemporaryPasswordResult,
   UploadUrlResponse,
@@ -120,6 +130,744 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   }
   return result;
 };
+
+export const getGetRtCatalogUrl = () => {
+
+
+
+
+  return `/api/real-time/catalog`
+}
+
+export const getRtCatalog = async ( options?: RequestInit): Promise<RtCatalog> => {
+
+  return customFetch<RtCatalog>(getGetRtCatalogUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetRtCatalogQueryKey = () => {
+    return [
+    `/api/real-time/catalog`
+    ] as const;
+    }
+
+
+export const getGetRtCatalogQueryOptions = <TData = Awaited<ReturnType<typeof getRtCatalog>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getRtCatalog>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetRtCatalogQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getRtCatalog>>> = ({ signal }) => getRtCatalog({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getRtCatalog>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetRtCatalogQueryResult = NonNullable<Awaited<ReturnType<typeof getRtCatalog>>>
+export type GetRtCatalogQueryError = ErrorType<unknown>
+
+
+
+export function useGetRtCatalog<TData = Awaited<ReturnType<typeof getRtCatalog>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getRtCatalog>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetRtCatalogQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getCreateRtCategoryUrl = () => {
+
+
+
+
+  return `/api/real-time/categories`
+}
+
+export const createRtCategory = async (rtCategoryInput: RtCategoryInput, options?: RequestInit): Promise<RtCategory> => {
+
+  return customFetch<RtCategory>(getCreateRtCategoryUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(rtCategoryInput)
+  }
+);}
+
+
+
+
+
+export const getCreateRtCategoryMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createRtCategory>>, TError,{data: BodyType<RtCategoryInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createRtCategory>>, TError,{data: BodyType<RtCategoryInput>}, TContext> => {
+
+const mutationKey = ['createRtCategory'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createRtCategory>>, {data: BodyType<RtCategoryInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  createRtCategory(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateRtCategoryMutationResult = NonNullable<Awaited<ReturnType<typeof createRtCategory>>>
+    export type CreateRtCategoryMutationBody = BodyType<RtCategoryInput>
+    export type CreateRtCategoryMutationError = ErrorType<unknown>
+
+    export const useCreateRtCategory = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createRtCategory>>, TError,{data: BodyType<RtCategoryInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof createRtCategory>>,
+        TError,
+        {data: BodyType<RtCategoryInput>},
+        TContext
+      > => {
+      return useMutation(getCreateRtCategoryMutationOptions(options));
+    }
+
+export const getUpdateRtCategoryUrl = (id: number,) => {
+
+
+
+
+  return `/api/real-time/categories/${id}`
+}
+
+export const updateRtCategory = async (id: number,
+    rtCategoryInput: RtCategoryInput, options?: RequestInit): Promise<RtCategory> => {
+
+  return customFetch<RtCategory>(getUpdateRtCategoryUrl(id),
+  {
+    ...options,
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(rtCategoryInput)
+  }
+);}
+
+
+
+
+
+export const getUpdateRtCategoryMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateRtCategory>>, TError,{id: number;data: BodyType<RtCategoryInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateRtCategory>>, TError,{id: number;data: BodyType<RtCategoryInput>}, TContext> => {
+
+const mutationKey = ['updateRtCategory'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateRtCategory>>, {id: number;data: BodyType<RtCategoryInput>}> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  updateRtCategory(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateRtCategoryMutationResult = NonNullable<Awaited<ReturnType<typeof updateRtCategory>>>
+    export type UpdateRtCategoryMutationBody = BodyType<RtCategoryInput>
+    export type UpdateRtCategoryMutationError = ErrorType<unknown>
+
+    export const useUpdateRtCategory = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateRtCategory>>, TError,{id: number;data: BodyType<RtCategoryInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof updateRtCategory>>,
+        TError,
+        {id: number;data: BodyType<RtCategoryInput>},
+        TContext
+      > => {
+      return useMutation(getUpdateRtCategoryMutationOptions(options));
+    }
+
+export const getDeleteRtCategoryUrl = (id: number,) => {
+
+
+
+
+  return `/api/real-time/categories/${id}`
+}
+
+export const deleteRtCategory = async (id: number, options?: RequestInit): Promise<void> => {
+
+  return customFetch<void>(getDeleteRtCategoryUrl(id),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+
+export const getDeleteRtCategoryMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteRtCategory>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof deleteRtCategory>>, TError,{id: number}, TContext> => {
+
+const mutationKey = ['deleteRtCategory'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteRtCategory>>, {id: number}> = (props) => {
+          const {id} = props ?? {};
+
+          return  deleteRtCategory(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteRtCategoryMutationResult = NonNullable<Awaited<ReturnType<typeof deleteRtCategory>>>
+
+    export type DeleteRtCategoryMutationError = ErrorType<unknown>
+
+    export const useDeleteRtCategory = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteRtCategory>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof deleteRtCategory>>,
+        TError,
+        {id: number},
+        TContext
+      > => {
+      return useMutation(getDeleteRtCategoryMutationOptions(options));
+    }
+
+export const getCreateRtEventUrl = () => {
+
+
+
+
+  return `/api/real-time/events`
+}
+
+export const createRtEvent = async (rtEventInput: RtEventInput, options?: RequestInit): Promise<RtEvent> => {
+
+  return customFetch<RtEvent>(getCreateRtEventUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(rtEventInput)
+  }
+);}
+
+
+
+
+
+export const getCreateRtEventMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createRtEvent>>, TError,{data: BodyType<RtEventInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createRtEvent>>, TError,{data: BodyType<RtEventInput>}, TContext> => {
+
+const mutationKey = ['createRtEvent'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createRtEvent>>, {data: BodyType<RtEventInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  createRtEvent(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateRtEventMutationResult = NonNullable<Awaited<ReturnType<typeof createRtEvent>>>
+    export type CreateRtEventMutationBody = BodyType<RtEventInput>
+    export type CreateRtEventMutationError = ErrorType<unknown>
+
+    export const useCreateRtEvent = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createRtEvent>>, TError,{data: BodyType<RtEventInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof createRtEvent>>,
+        TError,
+        {data: BodyType<RtEventInput>},
+        TContext
+      > => {
+      return useMutation(getCreateRtEventMutationOptions(options));
+    }
+
+export const getUpdateRtEventUrl = (id: number,) => {
+
+
+
+
+  return `/api/real-time/events/${id}`
+}
+
+export const updateRtEvent = async (id: number,
+    rtEventInput: RtEventInput, options?: RequestInit): Promise<RtEvent> => {
+
+  return customFetch<RtEvent>(getUpdateRtEventUrl(id),
+  {
+    ...options,
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(rtEventInput)
+  }
+);}
+
+
+
+
+
+export const getUpdateRtEventMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateRtEvent>>, TError,{id: number;data: BodyType<RtEventInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateRtEvent>>, TError,{id: number;data: BodyType<RtEventInput>}, TContext> => {
+
+const mutationKey = ['updateRtEvent'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateRtEvent>>, {id: number;data: BodyType<RtEventInput>}> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  updateRtEvent(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateRtEventMutationResult = NonNullable<Awaited<ReturnType<typeof updateRtEvent>>>
+    export type UpdateRtEventMutationBody = BodyType<RtEventInput>
+    export type UpdateRtEventMutationError = ErrorType<unknown>
+
+    export const useUpdateRtEvent = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateRtEvent>>, TError,{id: number;data: BodyType<RtEventInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof updateRtEvent>>,
+        TError,
+        {id: number;data: BodyType<RtEventInput>},
+        TContext
+      > => {
+      return useMutation(getUpdateRtEventMutationOptions(options));
+    }
+
+export const getDeleteRtEventUrl = (id: number,) => {
+
+
+
+
+  return `/api/real-time/events/${id}`
+}
+
+export const deleteRtEvent = async (id: number, options?: RequestInit): Promise<void> => {
+
+  return customFetch<void>(getDeleteRtEventUrl(id),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+
+export const getDeleteRtEventMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteRtEvent>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof deleteRtEvent>>, TError,{id: number}, TContext> => {
+
+const mutationKey = ['deleteRtEvent'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteRtEvent>>, {id: number}> = (props) => {
+          const {id} = props ?? {};
+
+          return  deleteRtEvent(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteRtEventMutationResult = NonNullable<Awaited<ReturnType<typeof deleteRtEvent>>>
+
+    export type DeleteRtEventMutationError = ErrorType<unknown>
+
+    export const useDeleteRtEvent = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteRtEvent>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof deleteRtEvent>>,
+        TError,
+        {id: number},
+        TContext
+      > => {
+      return useMutation(getDeleteRtEventMutationOptions(options));
+    }
+
+export const getListRtEntriesUrl = (params: ListRtEntriesParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/real-time/entries?${stringifiedParams}` : `/api/real-time/entries`
+}
+
+export const listRtEntries = async (params: ListRtEntriesParams, options?: RequestInit): Promise<RtEntry[]> => {
+
+  return customFetch<RtEntry[]>(getListRtEntriesUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListRtEntriesQueryKey = (params?: ListRtEntriesParams,) => {
+    return [
+    `/api/real-time/entries`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getListRtEntriesQueryOptions = <TData = Awaited<ReturnType<typeof listRtEntries>>, TError = ErrorType<unknown>>(params: ListRtEntriesParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listRtEntries>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListRtEntriesQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listRtEntries>>> = ({ signal }) => listRtEntries(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listRtEntries>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListRtEntriesQueryResult = NonNullable<Awaited<ReturnType<typeof listRtEntries>>>
+export type ListRtEntriesQueryError = ErrorType<unknown>
+
+
+
+export function useListRtEntries<TData = Awaited<ReturnType<typeof listRtEntries>>, TError = ErrorType<unknown>>(
+ params: ListRtEntriesParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listRtEntries>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListRtEntriesQueryOptions(params,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getCreateRtEntryUrl = () => {
+
+
+
+
+  return `/api/real-time/entries`
+}
+
+export const createRtEntry = async (rtEntryInput: RtEntryInput, options?: RequestInit): Promise<RtEntry> => {
+
+  return customFetch<RtEntry>(getCreateRtEntryUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(rtEntryInput)
+  }
+);}
+
+
+
+
+
+export const getCreateRtEntryMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createRtEntry>>, TError,{data: BodyType<RtEntryInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createRtEntry>>, TError,{data: BodyType<RtEntryInput>}, TContext> => {
+
+const mutationKey = ['createRtEntry'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createRtEntry>>, {data: BodyType<RtEntryInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  createRtEntry(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateRtEntryMutationResult = NonNullable<Awaited<ReturnType<typeof createRtEntry>>>
+    export type CreateRtEntryMutationBody = BodyType<RtEntryInput>
+    export type CreateRtEntryMutationError = ErrorType<unknown>
+
+    export const useCreateRtEntry = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createRtEntry>>, TError,{data: BodyType<RtEntryInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof createRtEntry>>,
+        TError,
+        {data: BodyType<RtEntryInput>},
+        TContext
+      > => {
+      return useMutation(getCreateRtEntryMutationOptions(options));
+    }
+
+export const getUpdateRtEntryUrl = (id: string,) => {
+
+
+
+
+  return `/api/real-time/entries/${id}`
+}
+
+export const updateRtEntry = async (id: string,
+    rtEntryUpdate: RtEntryUpdate, options?: RequestInit): Promise<RtEntry> => {
+
+  return customFetch<RtEntry>(getUpdateRtEntryUrl(id),
+  {
+    ...options,
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(rtEntryUpdate)
+  }
+);}
+
+
+
+
+
+export const getUpdateRtEntryMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateRtEntry>>, TError,{id: string;data: BodyType<RtEntryUpdate>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateRtEntry>>, TError,{id: string;data: BodyType<RtEntryUpdate>}, TContext> => {
+
+const mutationKey = ['updateRtEntry'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateRtEntry>>, {id: string;data: BodyType<RtEntryUpdate>}> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  updateRtEntry(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateRtEntryMutationResult = NonNullable<Awaited<ReturnType<typeof updateRtEntry>>>
+    export type UpdateRtEntryMutationBody = BodyType<RtEntryUpdate>
+    export type UpdateRtEntryMutationError = ErrorType<unknown>
+
+    export const useUpdateRtEntry = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateRtEntry>>, TError,{id: string;data: BodyType<RtEntryUpdate>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof updateRtEntry>>,
+        TError,
+        {id: string;data: BodyType<RtEntryUpdate>},
+        TContext
+      > => {
+      return useMutation(getUpdateRtEntryMutationOptions(options));
+    }
+
+export const getDeleteRtEntryUrl = (id: string,) => {
+
+
+
+
+  return `/api/real-time/entries/${id}`
+}
+
+export const deleteRtEntry = async (id: string,
+    rtEntryDeletionInput: RtEntryDeletionInput, options?: RequestInit): Promise<void> => {
+
+  return customFetch<void>(getDeleteRtEntryUrl(id),
+  {
+    ...options,
+    method: 'DELETE',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(rtEntryDeletionInput)
+  }
+);}
+
+
+
+
+
+export const getDeleteRtEntryMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteRtEntry>>, TError,{id: string;data: BodyType<RtEntryDeletionInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof deleteRtEntry>>, TError,{id: string;data: BodyType<RtEntryDeletionInput>}, TContext> => {
+
+const mutationKey = ['deleteRtEntry'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteRtEntry>>, {id: string;data: BodyType<RtEntryDeletionInput>}> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  deleteRtEntry(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteRtEntryMutationResult = NonNullable<Awaited<ReturnType<typeof deleteRtEntry>>>
+    export type DeleteRtEntryMutationBody = BodyType<RtEntryDeletionInput>
+    export type DeleteRtEntryMutationError = ErrorType<unknown>
+
+    export const useDeleteRtEntry = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteRtEntry>>, TError,{id: string;data: BodyType<RtEntryDeletionInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof deleteRtEntry>>,
+        TError,
+        {id: string;data: BodyType<RtEntryDeletionInput>},
+        TContext
+      > => {
+      return useMutation(getDeleteRtEntryMutationOptions(options));
+    }
 
 export const getListComparisonStudentsUrl = () => {
 

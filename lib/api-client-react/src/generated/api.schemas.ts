@@ -5,6 +5,137 @@
  * Plataforma de Cursos API
  * OpenAPI spec version: 0.1.0
  */
+export interface RtCategoryInput {
+  /**
+     * @minLength 1
+     * @maxLength 100
+     */
+  name: string;
+  active: boolean;
+  /**
+     * @minimum 0
+     * @maximum 10000
+     */
+  position: number;
+}
+
+export interface RtCategory {
+  id: number;
+  name: string;
+  active: boolean;
+  position: number;
+}
+
+export type RtKind = typeof RtKind[keyof typeof RtKind];
+
+
+export const RtKind = {
+  boolean: 'boolean',
+  integer: 'integer',
+  decimal: 'decimal',
+  text: 'text',
+  choice: 'choice',
+} as const;
+
+export interface RtEventInput {
+  /**
+     * @minLength 1
+     * @maxLength 200
+     */
+  name: string;
+  /** @minimum 1 */
+  categoryId: number;
+  kind: RtKind;
+  /** @maxLength 2000 */
+  reminder: string;
+  /** @maxLength 40 */
+  unit: string;
+  /** @nullable */
+  minimum: number | null;
+  /** @nullable */
+  maximum: number | null;
+  /**
+     * @maxItems 50
+     * @items.minLength 1
+     * @items.maxLength 150
+     */
+  options: string[];
+  active: boolean;
+  /**
+     * @minimum 0
+     * @maximum 10000
+     */
+  position: number;
+  /** @minimum 1 */
+  version?: number;
+}
+
+export interface RtEvent {
+  id: number;
+  name: string;
+  categoryId: number;
+  categoryName: string;
+  categoryActive: boolean;
+  kind: RtKind;
+  reminder: string;
+  unit: string;
+  /** @nullable */
+  minimum: number | null;
+  /** @nullable */
+  maximum: number | null;
+  options: string[];
+  active: boolean;
+  position: number;
+  version: number;
+}
+
+export interface RtCatalog {
+  categories: RtCategory[];
+  events: RtEvent[];
+}
+
+export interface RtEntryInput {
+  /** @pattern ^[a-f0-9-]{36}$ */
+  id: string;
+  date: string;
+  /** @minimum 1 */
+  eventId: number;
+  /** @minimum 1 */
+  eventVersion: number;
+  /**
+     * @minLength 1
+     * @maxLength 2000
+     */
+  value: string;
+}
+
+export interface RtEntryUpdate {
+  /**
+     * @minLength 1
+     * @maxLength 2000
+     */
+  value: string;
+  /** @minimum 1 */
+  revision: number;
+}
+
+export interface RtEntryDeletionInput {
+  /** @minimum 1 */
+  revision: number;
+}
+
+export interface RtEntry {
+  id: string;
+  studentId: string;
+  date: string;
+  eventId: number;
+  snapshot: RtEvent;
+  value: string;
+  revision: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
 export interface ComparisonStudent {
   id: string;
   name: string;
@@ -766,6 +897,14 @@ export interface UploadUrlResponse {
  * Opaque session token — Bearer <sid>
  */
 export type AuthorizationSessionHeaderParameter = string;
+
+export type ListRtEntriesParams = {
+date: string;
+/**
+ * @maxLength 100
+ */
+studentId?: string;
+};
 
 export type GetWeeklyComparisonParams = {
 weekStart: string;

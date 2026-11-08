@@ -4,3 +4,5 @@
 - [Recuperação sem e-mail](password-recovery-policy.md) — o usuário escolheu reset administrativo com senha temporária e troca obrigatória para alunos e tutores.
 - [Comparativo semanal](weekly-comparison.md) — referência do tutor igual para todos; risco semanal definido pelo próprio aluno.
 - [Contas de teste nas listas](test-account-visibility.md) — não exibir usuários criados pelo sistema para testes nas listas de alunos.
+- [Escopo de Tempo real](real-time-purpose.md) — apoio manual ao pregão com eventos e lembretes do tutor, não transmissão de cotações.
+- [Persistência e autenticação](persisted-state-auth-hydration.md) — restaurar preferências por usuário apenas depois que a identidade estiver disponível.
