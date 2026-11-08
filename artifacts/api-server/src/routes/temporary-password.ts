@@ -8,6 +8,7 @@ import {
 import { changeTemporaryPassword, resetTemporaryPassword } from "../lib/temporary-password";
 import { consumeRecoveryLimit, RecoveryError } from "../lib/password-reset";
 import { clearSession, getSessionId, SESSION_COOKIE, SESSION_TTL } from "../lib/auth";
+import { isSystemTestAccount } from "../lib/system-test-account";
 
 const router: IRouter = Router();
 
@@ -46,7 +47,7 @@ router.get("/admin/password-access/users", async (req, res): Promise<void> => {
     role: usersTable.role, localAccount: usersTable.passwordHash,
     mustChangePassword: usersTable.mustChangePassword, temporaryPasswordExpiresAt: usersTable.temporaryPasswordExpiresAt,
   }).from(usersTable).where(inArray(usersTable.role, ["student", "tutor"])).orderBy(asc(usersTable.firstName));
-  res.json(ListPasswordAccessUsersResponse.parse(users.map((u) => ({
+  res.json(ListPasswordAccessUsersResponse.parse(users.filter(u => !isSystemTestAccount(u)).map((u) => ({
     id: u.id, email: u.email, name: [u.firstName, u.lastName].filter(Boolean).join(" ") || u.email || "Sem nome",
     role: u.role, localAccount: !!u.localAccount, mustChangePassword: u.mustChangePassword,
     temporaryPasswordExpiresAt: u.temporaryPasswordExpiresAt?.toISOString() ?? null,

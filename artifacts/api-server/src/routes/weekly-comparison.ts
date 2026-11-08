@@ -10,6 +10,7 @@ import {
 import { calendarDate, ComparisonError, moneyCents, plusDays, recognizePerformance } from "../lib/comparison-ocr";
 import { comparisonFile, finalizeComparisonChart, performanceBytes, reserveComparisonUpload } from "../lib/comparison-storage";
 import { consumeRecoveryLimit } from "../lib/password-reset";
+import { isSystemTestAccount } from "../lib/system-test-account";
 
 const router: IRouter = Router();
 const staff = (req: Request) => ["admin", "tutor"].includes(req.user!.role);
@@ -58,7 +59,7 @@ async function journalReport(student: string, date: string) {
 router.get("/weekly-comparison/students", async (req, res): Promise<void> => {
   requireStaff(req);
   const { rows } = await pool.query("SELECT id,trim(concat_ws(' ',first_name,last_name)) AS name,coalesce(email,'') AS email FROM users u WHERE role='student' AND ($1::boolean OR EXISTS(SELECT 1 FROM enrollments e WHERE e.student_id=u.id)) ORDER BY lower(first_name),id", [req.user!.role === "admin"]);
-  res.json(ListComparisonStudentsResponse.parse(rows));
+  res.json(ListComparisonStudentsResponse.parse(rows.filter(user => !isSystemTestAccount(user))));
 });
 
 router.get("/weekly-comparison", async (req, res): Promise<void> => {
